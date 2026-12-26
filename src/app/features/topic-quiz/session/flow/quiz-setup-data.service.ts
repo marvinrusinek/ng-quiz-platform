@@ -202,7 +202,6 @@ export class QuizSetupDataService {
       host.questionToDisplaySig.set('');
       host.currentQuestion.set(null);
       host.optionsToDisplaySig.set([]);
-      host.hasOptionsLoaded.set(false);
       host.shouldRenderOptions.set(false);
       host.explanationToDisplay.set('');
       this.explanationTextService.setExplanationText('', {
@@ -214,8 +213,7 @@ export class QuizSetupDataService {
     host.currentQuestion.set(result.question);
     host.questionToDisplaySig.set(result.trimmedQuestionText);
     host.optionsToDisplaySig.set([...result.normalizedOptions]);
-    host.hasOptionsLoaded.set(result.normalizedOptions.length > 0);
-    host.shouldRenderOptions.set(host.hasOptionsLoaded());
+    host.shouldRenderOptions.set(result.normalizedOptions.length > 0);
     host.explanationToDisplay.set(result.trimmedExplanation);
     const qqc = host.quizQuestionComponent?.();
     if (qqc) qqc.optionsToDisplay.set([...result.normalizedOptions]);
@@ -224,6 +222,9 @@ export class QuizSetupDataService {
   // â”€â”€ Quiz initialization â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   resolveQuizData(host: Host): void {
+    // Once per component instance: this subscription lives and dies with it (takeUntilDestroyed), and so does this flag, so later route-data
+    // emissions (a quiz switch, a Restart) skip the initialization exactly as the old per-instance signal made them.
+    let initialized = false;
     host.activatedRoute.data
       .pipe(takeUntilDestroyed(host.destroyRef))
       .subscribe(async (data: any) => {
@@ -236,15 +237,14 @@ export class QuizSetupDataService {
           return;
         }
         this.quizContentLoaderService.initializeFetForQuizData(quizData);
-        await this.initializeQuiz(host);
+        const firstEmission = !initialized;
+        initialized = true;
+        await (firstEmission ? this.initializeQuiz(host) : undefined);
         this.quizContentLoaderService.initializeFetForShuffledQuiz();
       });
   }
 
   private async initializeQuiz(host: Host): Promise<void> {
-    if (host.quizAlreadyInitialized()) return;
-    host.quizAlreadyInitialized.set(true);
-
     await this.prepareQuizSession(host);
 
     // Honour the URL-derived question index. host.currentQuestionIndex is

@@ -350,7 +350,6 @@ export class QuizSetupService {
     host._lastClickTime = now;
     host._lastOptionId = id;
 
-    host._processingOptionClick = true;
     const idx = this.normalizeQuestionIndex(host, option?.questionIndex);
 
     const _isShuf =
@@ -430,7 +429,6 @@ export class QuizSetupService {
     }
 
     host.cdRef.markForCheck();
-    host._processingOptionClick = false;
 
     setTimeout(() => {
       this.nextButtonStateService.evaluateNextButtonState(

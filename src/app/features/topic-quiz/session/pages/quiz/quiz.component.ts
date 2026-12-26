@@ -529,8 +529,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
   readonly isQuizLoaded = signal<boolean>(false);
   readonly isQuizDataLoaded = signal<boolean>(false);
   public isQuizRenderReadySig = signal<boolean>(false);
-  readonly quizAlreadyInitialized = signal<boolean>(false);
-  readonly hasOptionsLoaded = signal<boolean>(false);
   public readonly shouldRenderOptions = signal<boolean>(false);
   readonly previousIndex = signal<number | null>(null);
   readonly isNavigatedByUrl = signal<boolean>(false);
@@ -686,7 +684,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
   displayState$ = this.quizStateService.displayState$;
   lastLoggedIndex = -1;
   public answeredQuestionIndices = new Set<number>();
-  public _processingOptionClick = false;
   public _lastClickTime = 0;
   public _lastOptionId = -1;
   private scrollIndicatorEl: HTMLElement | null = null;

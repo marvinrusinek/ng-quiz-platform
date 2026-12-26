@@ -14,7 +14,6 @@ import type { SharedOptionComponent } from '@features/topic-quiz/session/compone
 export interface QuizSetupHost {
   _lastClickTime: number;
   _lastOptionId: number;
-  _processingOptionClick: boolean;
   activatedRoute: ActivatedRoute;
   advanceToNextQuestion: () => Promise<void>;
   advanceToPreviousQuestion: () => Promise<void>;
@@ -29,7 +28,6 @@ export interface QuizSetupHost {
   explanationToDisplay: WritableSignal<string>;
   getDotClass: (index: number) => string;
   getSelectionsForQuestion: (index: number) => SelectedOption[];
-  hasOptionsLoaded: WritableSignal<boolean>;
   isNavigatedByUrl: WritableSignal<boolean>;
   isQuizDataLoaded: WritableSignal<boolean>;
   isQuizLoaded: WritableSignal<boolean>;
@@ -47,7 +45,6 @@ export interface QuizSetupHost {
   questions$: Observable<QuizQuestion[]>;
   questionsArray: WritableSignal<QuizQuestion[]>;
   quiz: WritableSignal<Quiz | null>;
-  quizAlreadyInitialized: WritableSignal<boolean>;
   quizId: WritableSignal<string>;
   quizQuestionComponent: Signal<QuizQuestionComponent | undefined>;
   sharedOptionComponent: Signal<SharedOptionComponent | undefined>;
@@ -74,7 +71,6 @@ export type QuizSetupDataHost = Pick<
   | 'currentQuestionIndex'
   | 'destroyRef'
   | 'explanationToDisplay'
-  | 'hasOptionsLoaded'
   | 'isQuizDataLoaded'
   | 'isQuizLoaded'
   | 'optionsToDisplaySig'
@@ -85,7 +81,6 @@ export type QuizSetupDataHost = Pick<
   | 'questions$'
   | 'questionsArray'
   | 'quiz'
-  | 'quizAlreadyInitialized'
   | 'quizId'
   | 'quizQuestionComponent'
   | 'shouldRenderOptions'
