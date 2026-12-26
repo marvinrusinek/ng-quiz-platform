@@ -1,6 +1,6 @@
 import type { ActivatedRoute } from '@angular/router';
 import type { ChangeDetectorRef, DestroyRef, Signal, WritableSignal } from '@angular/core';
-import type { Option, QuestionPayload, Quiz, QuizQuestion, SelectedOption } from '@shared/models';
+import type { Option, QuestionPayload, Quiz, QuizQuestion } from '@shared/models';
 import type { QuizProgress } from '@features/topic-quiz/session/state/quiz-progress';
 import type { MatTooltip } from '@angular/material/tooltip';
 import type { Observable, Subscription } from 'rxjs';
@@ -24,7 +24,6 @@ export interface QuizSetupHost {
   destroyRef: DestroyRef;
   explanationToDisplay: WritableSignal<string>;
   getDotClass: (index: number) => string;
-  getSelectionsForQuestion: (index: number) => SelectedOption[];
   isNavigatedByUrl: WritableSignal<boolean>;
   isQuizDataLoaded: WritableSignal<boolean>;
   isQuizLoaded: WritableSignal<boolean>;

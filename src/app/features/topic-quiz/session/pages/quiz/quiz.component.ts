@@ -29,8 +29,7 @@ import {
   Option,
   QuestionPayload,
   Quiz,
-  QuizQuestion,
-  SelectedOption
+  QuizQuestion
 } from '@shared/models';
 
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
@@ -952,13 +951,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
     }
 
     this.updateProgressValue();
-  }
-
-  getSelectionsForQuestion(index: number): SelectedOption[] {
-    return this.dotStatusService.getSelectionsForQuestion({
-      index,
-      ...this._dotParams
-    });
   }
 
   getQuestionStatus(
