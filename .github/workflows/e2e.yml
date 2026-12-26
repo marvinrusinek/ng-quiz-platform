@@ -1,0 +1,382 @@
+name: E2E (Playwright, sharded)
+
+# Runs the Playwright browser suite against the REAL Node and Spring backends, on a disposable SSL-enabled PostgreSQL container with
+# test-only credentials generated inside the job. It never reads a production or development database: there are no repository secrets,
+# backend/.env is gitignored (and asserted absent below), and the harness itself only creates and drops databases named e2e_*.
+#
+# MANUAL (Actions > "E2E (Playwright, sharded)" > Run workflow). Frontend CI is untouched.
+#   ref              commit SHA, branch or tag to test (default: main). The workflow file comes from the default branch, the application and the
+#                    specs come from `ref`, so any commit that exists on GitHub can be tested without merging it. `ref` is resolved ONCE, to an
+#                    exact SHA, by the plan job; every shard checks out that SHA, and the summary records it.
+#   scope            "subset" (default): six representative spec files on one runner. "full": the whole suite in four shards, one worker each.
+#   baseline_run_id  optional numeric id of an earlier run of THIS workflow; the summary then separates NEW failures from EXISTING ones.
+#
+# The run is red unless every shard succeeded AND every expected shard produced its results file, so a failed, cancelled or missing shard can
+# never yield a green summary.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit SHA, branch or tag to test (default: main)"
+        type: string
+        required: false
+        default: main
+      scope:
+        description: "subset = six representative specs on one runner; full = whole suite in four shards"
+        type: choice
+        options:
+          - subset
+          - full
+        default: subset
+      baseline_run_id:
+        description: "Optional: numeric id of an earlier run of this workflow to compare against"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read # only to download the baseline run's results artifact
+
+concurrency:
+  group: e2e-${{ github.event_name }}-${{ inputs.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      scope: ${{ steps.plan.outputs.scope }}
+      shards: ${{ steps.plan.outputs.shards }}
+      baseline: ${{ steps.plan.outputs.baseline }}
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      # Inputs reach the shell only through environment variables, and are validated before anything uses them.
+      - name: Validate the inputs and choose the matrix
+        id: plan
+        env:
+          INPUT_SCOPE: ${{ inputs.scope }}
+          INPUT_REF: ${{ inputs.ref }}
+          INPUT_BASELINE: ${{ inputs.baseline_run_id }}
+        run: |
+          ref="${INPUT_REF:-}"
+          if [ -n "$ref" ] && ! printf '%s' "$ref" | grep -Eq '^[A-Za-z0-9._/-]{1,100}$'; then
+            echo "::error::ref contains characters that are not allowed"
+            exit 1
+          fi
+          baseline="${INPUT_BASELINE:-}"
+          if [ -n "$baseline" ] && ! printf '%s' "$baseline" | grep -Eq '^[0-9]{1,20}$'; then
+            echo "::error::baseline_run_id must be a number"
+            exit 1
+          fi
+          if [ "${INPUT_SCOPE:-subset}" = "full" ]; then
+            scope=full
+            shards=4
+            matrix='{"include":[{"shard":1,"total":4},{"shard":2,"total":4},{"shard":3,"total":4},{"shard":4,"total":4}]}'
+          else
+            scope=subset
+            shards=1
+            matrix='{"include":[{"shard":1,"total":1}]}'
+          fi
+          {
+            echo "scope=$scope"
+            echo "shards=$shards"
+            echo "baseline=$baseline"
+            echo "matrix=$matrix"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check out the ref to resolve it
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Resolve the exact commit under test
+        id: sha
+        run: |
+          sha="$(git rev-parse HEAD)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Commit under test"
+            echo "\`$sha\` — $(git log -1 --format=%s)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  e2e:
+    name: E2E shard ${{ matrix.shard }}/${{ matrix.total }}
+    needs: plan
+    runs-on: ubuntu-latest
+    # The last documented full run took about 1.6 hours on one worker; four shards should need well under an hour each.
+    timeout-minutes: ${{ needs.plan.outputs.scope == 'full' && 100 || 35 }}
+    strategy:
+      fail-fast: false # every shard reports, so one red shard never hides the others
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      CI: "true"
+      NG_CLI_ANALYTICS: "false"
+      PLAYWRIGHT_HTML_OPEN: never
+      # scope=subset: app flow, options, multi-answer scoring, progression, Restart, and a real Node+Spring+DB interview session.
+      SUBSET_SPECS: >-
+        e2e/smoke.spec.ts e2e/option-click.spec.ts e2e/multi-answer-score.spec.ts
+        e2e/progression-gate.spec.ts e2e/restart-quiz-lifecycle.spec.ts e2e/interview-backend-session.spec.ts
+    steps:
+      - name: Check out the exact commit
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          persist-credentials: false
+
+      - name: Guard the environment (no real database, enough disk)
+        run: |
+          if [ -n "${DATABASE_URL:-}" ] || [ -e backend/.env ]; then
+            echo "::error::a database configuration is already present; refusing to continue"
+            exit 1
+          fi
+          avail_gb=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          echo "Free disk: ${avail_gb} GB (this job needs about 6)"
+          if [ "$avail_gb" -lt 8 ]; then
+            echo "::error::less than 8 GB free on the runner"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+
+      - uses: actions/setup-java@v4.5.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm ci --prefix backend
+
+      - name: Cache the Playwright browsers
+        uses: actions/cache@v4.2.3
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      # The E2E launcher builds the Spring jar out of tree and caches it, by a hash of the sources, under .e2e-db/spring-jar.
+      - name: Cache the Spring jar
+        uses: actions/cache@v4.2.3
+        with:
+          path: .e2e-db/spring-jar
+          key: spring-jar-${{ runner.os }}-${{ hashFiles('backend-spring/pom.xml', 'backend-spring/.mvn/wrapper/maven-wrapper.properties', 'backend-spring/src/**') }}
+
+      # The same disposable SSL-enabled image the parity suite uses (the Node backend requires TLS from its database). The password is generated
+      # here, masked in the logs, and exists only for this job.
+      - name: Start a disposable PostgreSQL
+        run: |
+          pg_password="$(openssl rand -hex 16)"
+          echo "::add-mask::$pg_password"
+          docker build -f scripts/parity/docker/postgres-ssl.Dockerfile -t e2e-postgres-ssl scripts/parity/docker
+          docker run -d --name e2e-pg --memory=1g -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_USER=e2e -e "POSTGRES_PASSWORD=$pg_password" -e POSTGRES_DB=quiz_dev e2e-postgres-ssl
+          for _ in $(seq 1 60); do
+            docker exec e2e-pg pg_isready -h 127.0.0.1 -U e2e -d quiz_dev > /dev/null 2>&1 && break
+            sleep 2
+          done
+          docker exec e2e-pg pg_isready -h 127.0.0.1 -U e2e -d quiz_dev || { docker logs e2e-pg | tail -30; exit 1; }
+          {
+            echo "E2E_PG_PASSWORD=$pg_password"
+            echo "DATABASE_URL=postgres://e2e:${pg_password}@127.0.0.1:5432/quiz_dev"
+          } >> "$GITHUB_ENV"
+
+      - name: Run Playwright
+        env:
+          SCOPE: ${{ needs.plan.outputs.scope }}
+          SHARD: ${{ matrix.shard }}
+          TOTAL: ${{ matrix.total }}
+          COMMIT: ${{ needs.plan.outputs.sha }}
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results/e2e-shard-${{ matrix.shard }}.json
+        run: |
+          mkdir -p results
+          echo "$COMMIT" > results/commit.txt
+          if [ "$SCOPE" = "full" ]; then
+            npx playwright test --workers=1 --reporter=list,json,html "--shard=${SHARD}/${TOTAL}"
+          else
+            # SUBSET_SPECS is a fixed list defined above; it is split into words on purpose.
+            # shellcheck disable=SC2086
+            npx playwright test --workers=1 --reporter=list,json,html $SUBSET_SPECS
+          fi
+
+      # Nothing sensitive is expected in the diagnostics (the backend never logs its connection string); this proves it before they are uploaded.
+      - name: Scan the diagnostics for the database password
+        id: scan
+        if: always()
+        run: |
+          [ -n "${E2E_PG_PASSWORD:-}" ] || { echo "no database was started; nothing to scan for"; exit 0; }
+          for dir in results playwright-report test-results; do
+            [ -d "$dir" ] || continue
+            if grep -rIlF -- "$E2E_PG_PASSWORD" "$dir"; then
+              echo "::error::the generated database password appears in $dir; the diagnostics will not be uploaded"
+              exit 1
+            fi
+          done
+
+      # Small: the JSON results and the commit, which the summary job downloads from every shard.
+      - name: Upload the results
+        if: always() && steps.scan.outcome == 'success'
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: e2e-results-shard-${{ matrix.shard }}
+          path: results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # Large: the HTML report, screenshots (on failure) and traces (on the first retry). For humans, not for the summary job.
+      - name: Upload the diagnostics
+        if: always() && steps.scan.outcome == 'success'
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: e2e-diagnostics-shard-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f e2e-pg > /dev/null 2>&1 || true
+          docker image rm -f e2e-postgres-ssl > /dev/null 2>&1 || true
+          df -h / | tail -1
+
+  summary:
+    name: Summary and baseline comparison
+    needs: [plan, e2e]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download every shard's results
+        uses: actions/download-artifact@v4.3.0
+        with:
+          pattern: e2e-results-shard-*
+          path: shards
+          merge-multiple: true
+
+      - name: Download the baseline run's merged results
+        if: needs.plan.outputs.baseline != ''
+        continue-on-error: true # a failed download is reported (and fails the gate) by the next step
+        uses: actions/download-artifact@v4.3.0
+        with:
+          name: e2e-json-merged
+          path: baseline
+          run-id: ${{ needs.plan.outputs.baseline }}
+          github-token: ${{ github.token }}
+
+      - name: Merge, summarise and compare
+        id: merge
+        env:
+          EXPECTED_SHARDS: ${{ needs.plan.outputs.shards }}
+          SHARDS_RESULT: ${{ needs.e2e.result }}
+          BASELINE_RUN: ${{ needs.plan.outputs.baseline }}
+          COMMIT: ${{ needs.plan.outputs.sha }}
+        run: |
+          mkdir -p merged
+          node - <<'JS'
+          const fs = require('fs');
+          const walk = (suite, titles, out) => {
+            const here = suite.title && !/\.spec\.ts$/.test(suite.title) ? [...titles, suite.title] : titles;
+            for (const spec of suite.specs || []) {
+              for (const t of spec.tests || []) out.push({ key: `${spec.file} > ${[...here, spec.title].join(' > ')}`, status: t.status });
+            }
+            for (const child of suite.suites || []) walk(child, here, out);
+          };
+          const read = (file) => {
+            const out = [];
+            for (const s of JSON.parse(fs.readFileSync(file, 'utf8')).suites || []) walk(s, [], out);
+            return out;
+          };
+          const problems = [];
+          const tests = [];
+          const expected = Number(process.env.EXPECTED_SHARDS);
+          for (let n = 1; n <= expected; n++) {
+            const file = `shards/e2e-shard-${n}.json`;
+            if (!fs.existsSync(file)) { problems.push(`shard ${n} produced no results file`); continue; }
+            try { tests.push(...read(file)); } catch (e) { problems.push(`shard ${n}: unreadable results (${e.message})`); }
+          }
+          if (process.env.SHARDS_RESULT !== 'success') problems.push(`the test shards finished as "${process.env.SHARDS_RESULT}" (failure, cancellation or skip)`);
+          if (tests.length === 0) problems.push('no tests were recorded');
+          const complete = !problems.some((p) => /produced no results|unreadable|no tests were recorded/.test(p));
+
+          const keysOf = (list, st) => new Set(list.filter((t) => t.status === st).map((t) => t.key));
+          const count = (list, st) => list.filter((t) => t.status === st).length;
+          const failed = keysOf(tests, 'unexpected');
+          const flaky = keysOf(tests, 'flaky');
+          const skipped = keysOf(tests, 'skipped');
+          const out = [`## E2E results`, `Commit \`${process.env.COMMIT}\``, '', '| | passed | flaky | failed | skipped | total |', '|---|---|---|---|---|---|'];
+          out.push(`| this run | ${count(tests, 'expected')} | ${flaky.size} | ${failed.size} | ${skipped.size} | ${tests.length} |`);
+          const list = (title, items) => out.push('', `### ${title} (${items.length})`, ...(items.length ? items.slice(0, 80).map((k) => `- ${k}`) : ['none']));
+
+          if (process.env.BASELINE_RUN) {
+            const dir = 'baseline';
+            const file = fs.existsSync(dir) ? fs.readdirSync(dir).find((n) => n.endsWith('.json')) : undefined;
+            if (!file) {
+              problems.push(`baseline run ${process.env.BASELINE_RUN} could not be downloaded (no e2e-json-merged artifact)`);
+            } else {
+              const base = JSON.parse(fs.readFileSync(`${dir}/${file}`, 'utf8'));
+              out.push(`| baseline ${process.env.BASELINE_RUN} | ${count(base, 'expected')} | ${count(base, 'flaky')} | ${count(base, 'unexpected')} | ${count(base, 'skipped')} | ${base.length} |`);
+              const bFailed = keysOf(base, 'unexpected');
+              const bFlaky = keysOf(base, 'flaky');
+              const bSkipped = keysOf(base, 'skipped');
+              const bKeys = new Set(base.map((t) => t.key));
+              const nowKeys = new Set(tests.map((t) => t.key));
+              list('NEW failures (failing now, not failing in the baseline)', [...failed].filter((k) => !bFailed.has(k)));
+              list('EXISTING failures (failing in both)', [...failed].filter((k) => bFailed.has(k)));
+              list('Fixed (failing in the baseline, not failing now)', [...bFailed].filter((k) => !failed.has(k)));
+              list('NEW flaky (flaky now, not flaky in the baseline)', [...flaky].filter((k) => !bFlaky.has(k)));
+              list('Newly skipped', [...skipped].filter((k) => !bSkipped.has(k)));
+              list('Not run in this run but present in the baseline (a smaller scope, or removed tests)', [...bKeys].filter((k) => !nowKeys.has(k)).slice(0, 80));
+              list('Not in the baseline (added tests)', tests.map((t) => t.key).filter((k) => !bKeys.has(k)));
+            }
+          }
+          list('All failures', [...failed]);
+          list('Flaky: failed, then passed on the retry', [...flaky]);
+          list('Skipped', [...skipped]);
+          if (problems.length) out.push('', '### Problems', ...problems.map((p) => `- ${p}`));
+          fs.writeFileSync('merged/e2e-merged.json', JSON.stringify(tests, null, 1));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join('\n') + '\n');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `complete=${complete}\nproblems=${problems.length}\n`);
+          console.log(`::notice title=E2E totals::passed ${count(tests, 'expected')}, flaky ${flaky.size}, failed ${failed.size}, skipped ${skipped.size}, total ${tests.length}, commit ${process.env.COMMIT}`);
+          for (const k of [...failed].slice(0, 30)) console.log(`::warning title=E2E failure::${k}`);
+          for (const p of problems) console.log(`::error title=E2E summary problem::${p}`);
+          JS
+
+      # Kept 90 days so a later run can use this run as its baseline. A run with failures is a perfectly good baseline; an INCOMPLETE one is not.
+      - name: Upload the merged results (usable as a baseline)
+        if: always() && steps.merge.outputs.complete == 'true'
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: e2e-json-merged
+          path: merged/e2e-merged.json
+          retention-days: 90
+
+      - name: Gate
+        if: always()
+        env:
+          SHARDS_RESULT: ${{ needs.e2e.result }}
+          COMPLETE: ${{ steps.merge.outputs.complete }}
+          PROBLEMS: ${{ steps.merge.outputs.problems }}
+        run: |
+          if [ "$SHARDS_RESULT" != "success" ] || [ "$COMPLETE" != "true" ] || [ "${PROBLEMS:-1}" != "0" ]; then
+            echo "::error::E2E is not green (shards: $SHARDS_RESULT, complete: ${COMPLETE:-unknown}, problems: ${PROBLEMS:-unknown})"
+            exit 1
+          fi
+          echo "All expected shards completed and passed."
