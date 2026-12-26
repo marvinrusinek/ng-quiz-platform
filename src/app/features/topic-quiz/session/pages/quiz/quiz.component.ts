@@ -31,7 +31,6 @@ import {
   QuestionPayload,
   Quiz,
   QuizQuestion,
-  QuizQuestionEvent,
   SelectedOption
 } from '@shared/models';
 
@@ -684,8 +683,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
   displayState$ = this.quizStateService.displayState$;
   lastLoggedIndex = -1;
   public answeredQuestionIndices = new Set<number>();
-  public _lastClickTime = 0;
-  public _lastOptionId = -1;
   private scrollIndicatorEl: HTMLElement | null = null;
 
   constructor() {
@@ -875,13 +872,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
     });
   }
 
-  public onOptionSelected(
-    option: SelectedOption,
-    isUserAction: boolean = true
-  ): Promise<void> {
-    return this.quizSetupService.onOptionSelected(this, option, isUserAction);
-  }
-
   /**
    * Is a score-relevant verdict still pending, or failed?
    *
@@ -1020,34 +1010,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
       this.activeQuizId(),
       () => this.quizService.getCurrentAttemptId()
     );
-  }
-
-  public handleQuizQuestionEvent(event: QuizQuestionEvent): void {
-    switch (event.type) {
-      case 'optionSelected':
-        this.quizNavigationService.setIsNavigatingToPrevious(false);
-        if (event.payload && (event.payload as any).option) {
-          void this.onOptionSelected((event.payload as any).option);
-        } else {
-          void this.onOptionSelected(event.payload as any);
-        }
-        break;
-      case 'explanationToDisplayChange':
-        this.quizSetupService.onExplanationChanged(
-          this,
-          event.payload,
-          event.index
-        );
-        break;
-      case 'showExplanationChange':
-        if (event.payload) {
-          this.quizStateService.setDisplayState({
-            mode: 'explanation',
-            answered: true
-          });
-        }
-        break;
-    }
   }
 
   public async advanceToNextQuestion(): Promise<void> {

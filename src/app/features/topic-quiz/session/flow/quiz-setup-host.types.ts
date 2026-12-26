@@ -12,8 +12,6 @@ import type { SharedOptionComponent } from '@features/topic-quiz/session/compone
  * services need is a one-line change here.
  */
 export interface QuizSetupHost {
-  _lastClickTime: number;
-  _lastOptionId: number;
   activatedRoute: ActivatedRoute;
   advanceToNextQuestion: () => Promise<void>;
   advanceToPreviousQuestion: () => Promise<void>;

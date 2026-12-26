@@ -5,14 +5,12 @@ import { filter } from 'rxjs/operators';
 
 import { QuestionPayload, QuizQuestion } from '@shared/models';
 
-import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
 import { QuizContentLoaderService } from './quiz-content-loader.service';
 import { QuizInitializationService } from './quiz-initialization.service';
 import { QqcQuestionLoaderService } from '@features/topic-quiz/session/services/qqc/qqc-question-loader.service';
 import { QuizDotStatusService } from './quiz-dot-status.service';
 import { QuizNavigationService } from './quiz-navigation.service';
-import { QuizOptionProcessingService } from './quiz-option-processing.service';
 import { QuizPersistenceService } from '@features/topic-quiz/session/state/quiz-persistence.service';
 import { QuizResetService } from './quiz-reset.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
@@ -41,11 +39,9 @@ import {
 import { removeSessionKey } from '@shared/utils/session-storage';
 
 import { QUESTION_ROUTE_REGEX } from '@shared/constants/route-patterns';
-import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { reportError, swallow } from '@shared/utils/error-logging';
 import { isInteractiveKeyTarget } from '@shared/utils/interactive-key-target';
 import { norm } from '@shared/utils/text-norm';
-import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 
 type Host = QuizSetupHost;
 
@@ -58,13 +54,11 @@ export class QuizSetupService {
   // ── injects ─────────────────────────────────────────────────────
   private dataService = inject(QuizSetupDataService);
   private dotStatusService = inject(QuizDotStatusService);
-  private explanationTextService = inject(ExplanationTextService);
   private nextButtonStateService = inject(NextButtonStateService);
   private quizContentLoaderService = inject(QuizContentLoaderService);
   private quizInitializationService = inject(QuizInitializationService);
 
   private quizNavigationService = inject(QuizNavigationService);
-  private quizOptionProcessingService = inject(QuizOptionProcessingService);
   private quizPersistence = inject(QuizPersistenceService);
   private quizQuestionLoaderService = inject(QqcQuestionLoaderService);
   private quizResetService = inject(QuizResetService);
@@ -332,123 +326,6 @@ export class QuizSetupService {
     );
   }
 
-  // ── onOptionSelected ──────────────────────────────────────────
-  async onOptionSelected(
-    host: Host,
-    option: any,
-    isUserAction: boolean = true
-  ): Promise<void> {
-    if (!isUserAction) return;
-    const id = option?.optionId ?? option?.id ?? option?.displayOrder ?? -1;
-    const now = Date.now();
-    if (
-      id !== -1 &&
-      id === (host._lastOptionId ?? -1) &&
-      now - (host._lastClickTime ?? 0) < 200
-    )
-      return;
-    host._lastClickTime = now;
-    host._lastOptionId = id;
-
-    const idx = this.normalizeQuestionIndex(host, option?.questionIndex);
-
-    const _isShuf =
-      this.quizService?.isShuffleEnabled?.() &&
-      this.quizService?.shuffledQuestions?.length > 0;
-    const authQ = _isShuf
-      ? (this.quizService?.getQuestionsInDisplayOrder?.()?.[idx] ??
-        this.quizService?.shuffledQuestions?.[idx] ??
-        host.currentQuestion())
-      : (this.quizService.questions?.[idx] ?? host.currentQuestion());
-    const correctCount = (authQ?.options ?? []).filter((o: any) =>
-      isOptionCorrect(o)
-    ).length;
-    // Declared type wins; the count is the REMOVE IN /questions CONTENT
-    // CUTOVER fallback for questions the API has not typed yet.
-    const isMultiAnswer = resolveIsMultiAnswer(
-      authQ,
-      correctCount > 1 || this.quizService.multipleAnswer
-    );
-
-    let clickedIsCorrectForFET = false;
-    if (!isMultiAnswer) {
-      try {
-        const clickedText = norm(option?.text);
-        if (clickedText) {
-          const pq = this.quizService?.getPristineQuestionByText(
-            authQ?.questionText
-          );
-          if (pq) {
-            const mo = (pq.options ?? []).find(
-              (o: any) => norm(o?.text) === clickedText
-            );
-            if (mo) clickedIsCorrectForFET = isOptionCorrect(mo);
-          }
-        }
-      } catch (err: unknown) {
-        swallow('quiz-setup.service.ts', err); /* ignore */
-      }
-    }
-    if (!isMultiAnswer && clickedIsCorrectForFET) {
-      this.showExplanationForQuestion(host, idx);
-    }
-
-    await this.quizOptionProcessingService.processOptionClick({
-      option,
-      idx,
-      quizId: host.quizId(),
-      currentQuestionIndex: host.currentQuestionIndex(),
-      questionsArray: host.questionsArray(),
-      currentQuestion: host.currentQuestion(),
-      optionsToDisplay: host.optionsToDisplaySig(),
-      liveSelections: host.getSelectionsForQuestion(idx),
-      explanationToDisplay: host.explanationToDisplay()
-    });
-
-    // Always mark progress against the authoritative current-question
-    // index from quizService — host.currentQuestionIndex and the derived
-    // `idx` from option.questionIndex can both be stale on Q2+, leaving
-    // markQuestionAnswered called with 0 on every question (already in
-    // the set, early-returns, progress freezes).
-    const liveQIdx = this.quizService?.currentQuestionIndex;
-    const hostIdx = host.currentQuestionIndex();
-    const progressIdx = Number.isFinite(liveQIdx)
-      ? liveQIdx
-      : Number.isFinite(hostIdx)
-        ? hostIdx
-        : idx;
-    host.markQuestionAnswered(progressIdx);
-    host.updateDotStatus(idx);
-
-    const confirmed =
-      this.selectedOptionService.clickConfirmedDotStatus.get(idx);
-    const dotStatus =
-      confirmed || this.dotStatusService.dotStatusCache.get(idx);
-    if (dotStatus === 'correct' || dotStatus === 'wrong') {
-      this.quizPersistence.setPersistedDotStatus(host.quizId(), idx, dotStatus);
-    }
-
-    host.cdRef.markForCheck();
-
-    setTimeout(() => {
-      this.nextButtonStateService.evaluateNextButtonState(
-        this.selectedOptionService.isAnsweredSig(),
-        this.quizStateService.isLoadingSig(),
-        this.quizStateService.isNavigatingSig()
-      );
-      host.updateDotStatus(idx);
-      const delayedDotStatus = this.dotStatusService.dotStatusCache.get(idx);
-      if (delayedDotStatus === 'correct' || delayedDotStatus === 'wrong') {
-        this.quizPersistence.setPersistedDotStatus(
-          host.quizId(),
-          idx,
-          delayedDotStatus
-        );
-      }
-      host.cdRef.markForCheck();
-    }, 150);
-  }
-
   // ── advanceQuestion / restartQuiz ─────────────────────────────
   async advanceQuestion(
     host: Host,
@@ -599,165 +476,6 @@ export class QuizSetupService {
     void this.handleNavigationToQuestion(host, host.currentQuestionIndex());
   }
 
-  showExplanationForQuestion(host: Host, qIdx: number): void {
-    const { explanationHtml } =
-      this.quizContentLoaderService.prepareExplanationForQuestion({
-        qIdx,
-        questionsArray: host.questionsArray(),
-        quiz: host.quiz(),
-        currentQuestionIndex: host.currentQuestionIndex(),
-        currentQuestion: host.currentQuestion()
-      });
-    host.explanationToDisplay.set(explanationHtml);
-    host.cdRef.markForCheck();
-  }
-
-  onExplanationChanged(
-    host: Host,
-    explanation: string | any,
-    index?: number
-  ): void {
-    const resolved = this.quizContentLoaderService.resolveExplanationChange(
-      explanation,
-      index,
-      host.explanationToDisplay()
-    );
-    if (!resolved) return;
-
-    const qIdx =
-      resolved.index ?? this.quizService.getCurrentQuestionIndex?.() ?? 0;
-
-    const rawQ = this.resolveDisplayQuestion(qIdx);
-    const { correctCount, correctTexts } = this.resolveCorrectInfo(rawQ);
-    // REMOVE IN /questions CONTENT CUTOVER: `correctCount > 1` is the fallback.
-    const isMultiAnswer = resolveIsMultiAnswer(rawQ, correctCount > 1);
-
-    // Single-answer: only show the FET once the question is scored correct.
-    if (!isMultiAnswer && !this.resolveScoredCorrect(qIdx)) {
-      return;
-    }
-
-    // Multi-answer: only show the FET once all correct are selected (or scored).
-    if (
-      isMultiAnswer &&
-      !this.isMultiAnswerReadyForExplanation(qIdx, correctTexts)
-    ) {
-      return;
-    }
-
-    host.explanationToDisplay.set(resolved.text);
-    this.explanationTextService.setExplanationText(resolved.text, {
-      index: resolved.index
-    });
-    this.explanationTextService.setShouldDisplayExplanation(true);
-  }
-
-  // Resolve the display-order question (shuffle-aware) for an index.
-  private resolveDisplayQuestion(qIdx: number): any {
-    const _isShufEC =
-      this.quizService?.isShuffleEnabled?.() &&
-      this.quizService?.shuffledQuestions?.length > 0;
-    return _isShufEC
-      ? (this.quizService?.getQuestionsInDisplayOrder?.()?.[qIdx] ??
-          this.quizService?.shuffledQuestions?.[qIdx] ??
-          this.quizService?.questions?.[qIdx])
-      : this.quizService?.questions?.[qIdx];
-  }
-
-  // Resolve correct count + texts from pristine quizInitialState, falling back
-  // to the raw question's options.
-  private resolveCorrectInfo(rawQ: any): {
-    correctCount: number;
-    correctTexts: string[];
-  } {
-    let correctCount = 0;
-    let correctTexts: string[] = [];
-    try {
-      const pq = this.quizService?.getPristineQuestionByText(
-        rawQ?.questionText
-      );
-      if (pq) {
-        const pOpts = (pq.options ?? []).filter((o: any) => isOptionCorrect(o));
-        correctCount = pOpts.length;
-        correctTexts = pOpts
-          .map((o: any) => norm(o?.text))
-          .filter((t: string) => !!t);
-      }
-    } catch (err: unknown) {
-      swallow('quiz-setup.service.ts', err); /* ignore */
-    }
-    if (correctCount === 0) {
-      const rawOpts: any[] = rawQ?.options ?? [];
-      correctCount = rawOpts.filter((o: any) => isOptionCorrect(o)).length;
-      correctTexts = rawOpts
-        .filter((o: any) => isOptionCorrect(o))
-        .map((o: any) => norm(o?.text))
-        .filter((t: string) => !!t);
-    }
-    return { correctCount, correctTexts };
-  }
-
-  // Whether the question is scored correct (shuffle-aware) or FET-bypassed.
-  private resolveScoredCorrect(qIdx: number): boolean {
-    let scoredCorrect = false;
-    try {
-      const scoringSvc = this.quizService?.scoringService;
-      const isShuf =
-        this.quizService?.isShuffleEnabled?.() &&
-        this.quizService?.shuffledQuestions?.length > 0;
-      if (isShuf && scoringSvc?.questionCorrectness) {
-        let effectiveQuizId = this.quizService?.quizId || '';
-        if (!effectiveQuizId) {
-          try {
-            effectiveQuizId = localStorage.getItem('lastQuizId') || '';
-          } catch (err: unknown) {
-            swallow('quiz-setup.service.ts', err);
-          }
-        }
-        if (effectiveQuizId) {
-          const origIdx = scoringSvc.quizShuffleService?.toOriginalIndex?.(
-            effectiveQuizId,
-            qIdx
-          );
-          if (typeof origIdx === 'number' && origIdx >= 0) {
-            scoredCorrect =
-              scoringSvc.questionCorrectness.get(origIdx) === true;
-          }
-        }
-      } else {
-        scoredCorrect = scoringSvc?.questionCorrectness?.get(qIdx) === true;
-      }
-      if (!scoredCorrect) {
-        scoredCorrect =
-          this.explanationTextService.fetBypassForQuestion?.get(qIdx) === true;
-      }
-    } catch (err: unknown) {
-      swallow('quiz-setup.service.ts', err); /* ignore */
-    }
-    return scoredCorrect;
-  }
-
-  // Multi-answer FET gate: ready once all pristine-correct texts are selected,
-  // or the question is otherwise scored correct.
-  private isMultiAnswerReadyForExplanation(
-    qIdx: number,
-    correctTexts: string[]
-  ): boolean {
-    const selections =
-      this.selectedOptionService.getSelectedOptionsForQuestion(qIdx) ?? [];
-    const selTexts = new Set(
-      selections
-        .filter((s: any) => s?.selected !== false)
-        .map((s: any) => norm(s?.text))
-        .filter((t: string) => !!t)
-    );
-    const allCorrectSelected =
-      correctTexts.length > 0 &&
-      correctTexts.every((t: string) => selTexts.has(t));
-    if (allCorrectSelected) return true;
-    return this.resolveScoredCorrect(qIdx);
-  }
-
   // ─── Lifecycle / event wrappers ──────────────────────────────
 
   private bridgeQuestionPayload(host: Host): void {
@@ -837,23 +555,6 @@ export class QuizSetupService {
     host.quizQuestionComponent()?.resetFeedback?.();
     host.quizQuestionComponent()?.resetState?.();
     host.cdRef.markForCheck();
-  }
-
-  /** The question index an option event refers to: the current one unless the event names another valid index (an off-by-one past the end is pulled back). */
-  private normalizeQuestionIndex(host: Host, rawIndex: number | undefined): number {
-    const current = host.currentQuestionIndex();
-    if (!Number.isInteger(rawIndex)) return current;
-    const idx = Number(rawIndex);
-    const total = this.dotStatusService.computeTotalCount(
-      host.totalQuestions(),
-      this.quizService.questions?.length || 0,
-      host.quiz()?.questions?.length || 0
-    );
-    if (idx === current) return idx;
-    if (idx === current + 1) return current;
-    if (total > 0 && idx >= total && idx - 1 >= 0 && idx - 1 < total)
-      return idx - 1;
-    return idx;
   }
 
   // Wire questions stream + route events, resolve the quizId (null = abort),
