@@ -167,7 +167,7 @@ export class QuizSetupRouteService {
     host.isQuizLoaded.set(false);
     host.isQuizDataLoaded.set(false);
     host.totalQuestions.set(0);
-    host.progressSig.set(0);
+    host.progressTracker.resetPercent();
     host.quizId.set(routeQuizId);
     this.quizService.setQuizId(routeQuizId);
   }
@@ -267,7 +267,7 @@ export class QuizSetupRouteService {
       this.quizPersistence.clearClickConfirmedDotStatus(
         host.totalQuestions() || 20
       );
-      host.progressSig.set(0);
+      host.progressTracker.resetPercent();
       this.quizStateService.reset();
     }
 

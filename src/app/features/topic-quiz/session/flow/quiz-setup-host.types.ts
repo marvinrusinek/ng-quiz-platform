@@ -1,6 +1,7 @@
 import type { ActivatedRoute } from '@angular/router';
 import type { ChangeDetectorRef, DestroyRef, Signal, WritableSignal } from '@angular/core';
 import type { Option, QuestionPayload, Quiz, QuizQuestion, SelectedOption } from '@shared/models';
+import type { QuizProgress } from '@features/topic-quiz/session/state/quiz-progress';
 import type { MatTooltip } from '@angular/material/tooltip';
 import type { Observable, Subscription } from 'rxjs';
 import type { QuizQuestionComponent } from '@features/topic-quiz/session/components/question/quiz-question/quiz-question.component';
@@ -16,7 +17,6 @@ export interface QuizSetupHost {
   advanceToNextQuestion: () => Promise<void>;
   advanceToPreviousQuestion: () => Promise<void>;
   advanceToResults: () => void;
-  answeredQuestionIndices: Set<number>;
   cdRef: ChangeDetectorRef;
   combinedQuestionData: WritableSignal<QuestionPayload | null>;
   currentQuestion: WritableSignal<QuizQuestion | null>;
@@ -35,7 +35,7 @@ export interface QuizSetupHost {
   nextButtonTooltip: Signal<MatTooltip | undefined>;
   optionsToDisplaySig: WritableSignal<Option[]>;
   previousIndex: WritableSignal<number | null>;
-  progressSig: WritableSignal<number>;
+  progressTracker: QuizProgress;
   questionIndex: WritableSignal<number>;
   questionToDisplaySig: WritableSignal<string>;
   questions: WritableSignal<QuizQuestion[]>;
@@ -101,7 +101,7 @@ export type QuizSetupRouteHost = Pick<
   | 'navigatingToResults'
   | 'optionsToDisplaySig'
   | 'previousIndex'
-  | 'progressSig'
+  | 'progressTracker'
   | 'questionIndex'
   | 'questionToDisplaySig'
   | 'questionsArray'

@@ -40,6 +40,7 @@ import { removeSessionKey } from '@shared/utils/session-storage';
 
 import { QUESTION_ROUTE_REGEX } from '@shared/constants/route-patterns';
 import { reportError, swallow } from '@shared/utils/error-logging';
+import { clearPersistedProgress } from '@features/topic-quiz/session/state/quiz-progress';
 import { isInteractiveKeyTarget } from '@shared/utils/interactive-key-target';
 import { norm } from '@shared/utils/text-norm';
 
@@ -399,20 +400,17 @@ export class QuizSetupService {
     this.dotStatusService.clearAllMaps();
     host.quizQuestionComponent?.()?.selectedIndices?.clear();
     this.timerService.stopTimer?.(undefined, { force: true });
-    host.answeredQuestionIndices.clear();
-    host.progressSig.set(0);
+    host.progressTracker.clear();
     this.quizPersistence.clearClickConfirmedDotStatus(totalQs);
 
     try {
       for (let i = 0; i < totalQs; i++) {
         sessionStorage.removeItem(SK_SEL_Q + i);
       }
-      sessionStorage.removeItem('answeredQuestionIndices');
-      sessionStorage.removeItem('quizProgress');
-      sessionStorage.removeItem('quizProgressQuizId');
     } catch (err: unknown) {
       swallow('quiz-setup.service.ts', err);
     }
+    clearPersistedProgress();
     try {
       this.quizStateService._hasUserInteracted?.clear?.();
       this.quizStateService._answeredQuestionIndices?.clear?.();
@@ -590,7 +588,7 @@ export class QuizSetupService {
         host.quizId(),
         host.totalQuestions()
       );
-    if (cleared) host.progressSig.set(0);
+    if (cleared) host.progressTracker.resetPercent();
     return freshFromResults;
   }
 
@@ -631,8 +629,7 @@ export class QuizSetupService {
     this.selectedOptionService.lastClickedCorrectByQuestion.clear();
     this.selectedOptionService.clearRefreshBackup();
     this.selectedOptionService.clearState();
-    host.answeredQuestionIndices.clear();
-    host.progressSig.set(0);
+    host.progressTracker.clear();
     try {
       for (let i = 0; i < 100; i++) {
         sessionStorage.removeItem('quiz_selection_' + i);
@@ -641,56 +638,23 @@ export class QuizSetupService {
       }
       sessionStorage.removeItem(SK_SELECTED_OPTIONS_MAP);
       sessionStorage.removeItem('rawSelectionsMap');
-      sessionStorage.removeItem('answeredQuestionIndices');
-      sessionStorage.removeItem('quizProgress');
-      sessionStorage.removeItem('quizProgressQuizId');
     } catch (err: unknown) {
       swallow('quiz-setup.service.ts', err);
     }
+    clearPersistedProgress();
   }
 
-  // Seed answeredQuestionIndices / progress from confirmed dot status.
+  // Seed the answered set and the percentage from confirmed dot status.
   private restoreAnsweredFromDotStatus(host: Host): void {
-    for (const [idx, status] of this.selectedOptionService
-      .clickConfirmedDotStatus) {
-      if (status === 'correct' || status === 'wrong') {
-        host.answeredQuestionIndices.add(idx);
-      }
-    }
-    if (host.answeredQuestionIndices.size > 0) {
-      host.progressSig.set(
-        Math.round(
-          (host.answeredQuestionIndices.size / host.totalQuestions()) * 100
-        )
-      );
-    }
+    host.progressTracker.seedFromConfirmedStatus(
+      this.selectedOptionService.clickConfirmedDotStatus,
+      host.totalQuestions()
+    );
   }
 
   // Restore persisted progress/indices from sessionStorage (non-fresh start only).
   private restoreSavedProgress(host: Host, freshFromResults: boolean): void {
-    if (host.progressSig() === 0 && !freshFromResults) {
-      try {
-        const savedQuizId = sessionStorage.getItem('quizProgressQuizId');
-        const savedProgress = sessionStorage.getItem('quizProgress');
-        if (savedQuizId === host.quizId() && savedProgress) {
-          const parsed = parseInt(savedProgress, 10);
-          if (!isNaN(parsed) && parsed > 0) {
-            host.progressSig.set(parsed);
-          }
-          const savedIndices = sessionStorage.getItem(
-            'answeredQuestionIndices'
-          );
-          if (savedIndices) {
-            const indices: number[] = JSON.parse(savedIndices);
-            for (const idx of indices) {
-              host.answeredQuestionIndices.add(idx);
-            }
-          }
-        }
-      } catch (err: unknown) {
-        swallow('quiz-setup.service.ts', err);
-      }
-    }
+    host.progressTracker.restoreSaved(host.quizId(), freshFromResults);
   }
 
   // Commit the initial index, refresh its dot, and start its timer if unanswered.
@@ -731,8 +695,7 @@ export class QuizSetupService {
   // Deferred clear of answered/progress after a fresh start from results.
   private scheduleFreshStartClear(host: Host): void {
     setTimeout(() => {
-      host.answeredQuestionIndices.clear();
-      host.progressSig.set(0);
+      host.progressTracker.clear();
       host.cdRef.markForCheck();
     }, 150);
   }

@@ -37,6 +37,7 @@ import { NextButtonStateService } from '@features/topic-quiz/session/state/next-
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { QuizNavigationService } from '@features/topic-quiz/session/flow/quiz-navigation.service';
 import { QuizPersistenceService } from '@features/topic-quiz/session/state/quiz-persistence.service';
+import { QuizProgress } from '@features/topic-quiz/session/state/quiz-progress';
 import { hasResultsReachedMarker } from '@features/topic-quiz/session/state/results-reached-marker';
 import {
   questionIndexFromPath,
@@ -371,7 +372,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
   readonly questionIndex = signal<number>(0);
   readonly currentQuestionIndex = signal<number>(0);
   readonly totalQuestions = signal<number>(0);
-  readonly progressSig = signal<number>(0);
+  /** The answered-question set and the progress percentage of this quiz page (one instance per component). */
+  readonly progressTracker = new QuizProgress();
   questionToDisplaySig = signal<string>('');
   readonly optionsToDisplaySig = signal<Option[]>([]);
   readonly explanationToDisplay = signal<string>('');
@@ -540,7 +542,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
   public questionToDisplay$ = toObservable(this.questionToDisplayTextView);
   displayState$ = this.quizStateService.displayState$;
   lastLoggedIndex = -1;
-  public answeredQuestionIndices = new Set<number>();
 
   constructor() {
     this.quizSetupService.wireConstructor(this);
@@ -920,23 +921,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
 
   // ── Progress / dots ────────────────────────────────────────────
   updateProgressValue(): void {
-    const total = this.totalCount;
-    if (total <= 0) {
-      this.cdRef.markForCheck();
-      return;
-    }
-    this.progressSig.set(
-      Math.round((this.answeredQuestionIndices.size / total) * 100)
-    );
-    try {
-      sessionStorage.setItem('quizProgress', String(this.progressSig()));
-      sessionStorage.setItem('quizProgressQuizId', this.quizId());
-      sessionStorage.setItem(
-        'answeredQuestionIndices',
-        JSON.stringify([...this.answeredQuestionIndices])
-      );
-    } catch (err: unknown) {
-      console.error('Failed to persist quiz progress to sessionStorage:', err);
+    if (this.progressTracker.recompute(this.totalCount)) {
+      this.progressTracker.persist(this.quizId());
     }
     this.cdRef.markForCheck();
   }
@@ -952,20 +938,15 @@ export class QuizComponent implements OnInit, AfterViewInit {
     const liveIdx = this.quizService?.currentQuestionIndex;
     const effectiveIdx =
       Number.isFinite(liveIdx) && liveIdx >= 0 ? liveIdx : index;
-    if (effectiveIdx >= 0) this.answeredQuestionIndices.add(effectiveIdx);
+    if (effectiveIdx >= 0) this.progressTracker.add(effectiveIdx);
 
     // Always merge the live selectedOptionsMap so any question that has
     // had at least one option committed counts toward the progress %%,
     // regardless of which path called us first.
     try {
-      const map = this.selectedOptionService?.selectedOptionsMap;
-      if (map) {
-        for (const [qIdx, selections] of map) {
-          if (Array.isArray(selections) && selections.length > 0 && qIdx >= 0) {
-            this.answeredQuestionIndices.add(qIdx);
-          }
-        }
-      }
+      this.progressTracker.addFromSelections(
+        this.selectedOptionService?.selectedOptionsMap
+      );
     } catch (err: unknown) {
       swallow('quiz.component.ts', err); /* ignore */
     }

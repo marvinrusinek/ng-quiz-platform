@@ -1,6 +1,6 @@
 @let qa = combinedQuestionDataView();
 @let questionIndex = currentQuestionIndex();
-@let progress = progressSig();
+@let progress = progressTracker.percent();
 
 <ng-container>
   @if (qa && qa.options && qa.options.length > 0) {

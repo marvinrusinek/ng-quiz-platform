@@ -25,6 +25,7 @@ import { SelectedOptionService } from '@features/topic-quiz/session/state/select
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { swallow } from '@shared/utils/error-logging';
+import { clearPersistedProgress } from '@features/topic-quiz/session/state/quiz-progress';
 
 /**
  * Orchestrates reset operations across multiple services.
@@ -182,12 +183,10 @@ export class QuizResetService {
       localStorage.removeItem('questionCorrectness');
       localStorage.removeItem(SK_SELECTED_OPTIONS_MAP);
       localStorage.removeItem(SK_USER_ANSWERS);
-      sessionStorage.removeItem('quizProgress');
-      sessionStorage.removeItem('quizProgressQuizId');
-      sessionStorage.removeItem('answeredQuestionIndices');
     } catch (err: unknown) {
       swallow('quiz-reset.service.ts', err);
     }
+    clearPersistedProgress();
 
     return true;
   }
