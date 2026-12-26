@@ -51,10 +51,6 @@ import { TimerService } from '@features/topic-quiz/session/services/timer/timer.
 
 import { QuizContentComponent } from './quiz-content/quiz-content.component';
 import { QuizHeaderComponent } from './quiz-header/quiz-header.component';
-import {
-  ConfirmDialogComponent,
-  ConfirmDialogData
-} from '../../components/dialogs/confirm-dialog/confirm-dialog.component';
 import { QuizQuestionComponent } from '../../components/question/quiz-question/quiz-question.component';
 import { ScoreboardComponent } from '../../components/scoreboard/scoreboard.component';
 import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
@@ -74,6 +70,7 @@ import { trackQuizDocumentTitle } from './quiz-document-title';
 import { QuizScrollIndicatorDirective } from './quiz-scroll-indicator.directive';
 import { createProgressionView } from './progression-view';
 import { createQuestionView } from './question-view';
+import { createQuestionCommands } from './question-commands';
 import { createResultsGate } from './results-gate';
 import { VerdictNoticeComponent } from '../../components/verdict-notice/verdict-notice.component';
 
@@ -429,6 +426,19 @@ export class QuizComponent implements OnInit, AfterViewInit {
       this.quizNavigationService.finishAttemptAndGoToResults(args)
   });
 
+
+  private readonly questionCommands = createQuestionCommands({
+    quizService: this.quizService,
+    progression: this.progressionService,
+    dialog: this.dialog,
+    blocksProgression: this.progression.blocksProgression,
+    currentQuestionIndex: this.currentQuestionIndex,
+    quizId: this.quizId,
+    totalQuestions: this.totalQuestions,
+    advanceQuestion: (direction) =>
+      this.quizSetupService.advanceQuestion(this, direction),
+    resetQuiz: () => this.quizSetupService.restartQuiz(this)
+  });
   // ── Template getters ──────────────────────────────────────────
   readonly showPaging = computed(
     () => this.isQuizDataLoaded() && this.totalQuestions() > 0
@@ -610,91 +620,19 @@ export class QuizComponent implements OnInit, AfterViewInit {
   }
 
   public async advanceToNextQuestion(): Promise<void> {
-    // Independently enforced — never relies solely on the button's disabled
-    // attribute, since the keyboard path (ArrowRight/Enter) calls this directly.
-    if (this.currentVerdictBlocksProgression()) return;
-    this.unlockNextQuestion();
-    await this.quizSetupService.advanceQuestion(this, 'next');
-    this.scrollToTop();
+    await this.questionCommands.next();
   }
 
-  /**
-   * Record that the attempt has reached a question, so QuizGuard accepts its route. Next and keyboard advancement record the one
-   * immediately after the current question (the default); a forward dot-jump records exactly the question it names. The single
-   * writer of the marker for the component. Guarded by the SAME `currentVerdictBlocksProgression`
-   * this method already checked, so a call here always means the shared
-   * progression gate just agreed to let the user leave.
-   */
-  private unlockNextQuestion(
-    throughOneBased = this.currentQuestionIndex() + 2
-  ): void {
-    const quizId = this.quizId() || this.quizService.quizId || undefined;
-    if (!quizId) return;
-    const total = Math.max(
-      this.totalQuestions(),
-      this.quizService.questions?.length ?? 0,
-      1
-    );
-    // The route is 1-based and currentQuestionIndex() is 0-based: by default the question UNLOCKED is the one right after the
-    // current route position (Next); a dot click passes the exact question it names.
-    this.progressionService.unlockThrough(quizId, throughOneBased, total);
-  }
   public async advanceToPreviousQuestion(): Promise<void> {
-    await this.quizSetupService.advanceQuestion(this, 'previous');
-    this.scrollToTop();
+    await this.questionCommands.previous();
   }
 
-  // On question navigation, bring the new question to the top of the page (the
-  // user may have scrolled down to the last option before pressing Next/Prev).
-  private scrollToTop(): void {
-    try {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (err) {
-      swallow('quiz.component#scrollToTop', err);
-    }
-  }
   public advanceToResults(): void {
     this.resultsGate.advance();
   }
 
   restartQuiz(): void {
-    // Guard against accidental clicks mid-quiz — restart wipes every
-    // answer + reschedules the timer. A themed confirm dialog matches
-    // the app (incl. dark mode) instead of the native confirm() box.
-    const ref = this.dialog.open<
-      ConfirmDialogComponent,
-      ConfirmDialogData,
-      boolean
-    >(ConfirmDialogComponent, {
-      width: '360px',
-      panelClass: 'themed-confirm-dialog',
-      // Narrator: the CDK focuses the dialog heading (tabindex -1) instead of the container; see ConfirmDialogComponent. Closing (Cancel,
-      // Escape or Restart) returns focus to the Restart Quiz button that opened it.
-      autoFocus: 'first-heading',
-      restoreFocus: true,
-      // The dialog is named by the inner heading (the outer title box is only layout).
-      ariaLabelledBy: 'confirm-dialog-title',
-      data: {
-        title: 'Restart the quiz?',
-        message: 'Your progress will be lost.',
-        confirmText: 'Restart',
-        cancelText: 'Cancel',
-        confirmColor: 'warn'
-      }
-    });
-
-    ref.afterClosed().subscribe((confirmed) => {
-      if (!confirmed) return;
-      // Restart = a NEW attempt → new attempt id so the retake records its own
-      // High Scores row. This only resets the active attempt; the persistent
-      // highScoresLocal history is intentionally left untouched.
-      this.quizService.startNewAttempt();
-      // A restarted attempt must relock every question past 1 — the new
-      // attemptId alone already makes the OLD marker invalid on read, but
-      // clearing it too avoids leaving a stale, unreadable record behind.
-      this.progressionService.clear();
-      this.quizSetupService.restartQuiz(this);
-    });
+    this.questionCommands.restart();
   }
 
   // ── Progress / dots ────────────────────────────────────────────
@@ -784,7 +722,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
     // A dot opens EXACTLY the question it names, including unanswered questions ahead. The click already passed `isDotClickable`
     // (the same gate as Next), so the target is recorded as reached for this attempt; QuizGuard then accepts the route instead of
     // redirecting it to the next unlocked question. Skipped questions in between stay untouched: no answer, verdict or score.
-    if (index > this.currentQuestionIndex()) this.unlockNextQuestion(index + 1);
+    if (index > this.currentQuestionIndex()) this.questionCommands.unlock(index + 1);
     this.dotStatusService.clearForIndex(index);
     this.selectedOptionService.lastClickedCorrectByQuestion.clear();
     this.quizPersistence.clearPersistedDotStatus(this.quizId(), index);
@@ -794,7 +732,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
     // changes the URL and leaves the displayed question unchanged.
     void this.quizNavigationService
       .navigateToQuestion(index)
-      .then(() => this.scrollToTop());
+      .then(() => this.questionCommands.scrollToTop());
   }
 
   /**
