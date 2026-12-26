@@ -521,10 +521,6 @@ export class ExplanationTextService {
     this.displayState.setGate(index, show);
   }
 
-  openExclusive(index: number, text: string): void {
-    this.displayState.openExclusive(index, text);
-  }
-
   getOrCreate(index: number) {
     return this.displayState.getOrCreate(index);
   }

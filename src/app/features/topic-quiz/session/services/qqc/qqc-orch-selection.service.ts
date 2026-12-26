@@ -67,28 +67,6 @@ export class QqcOrchSelectionService {
     }
   }
 
-  async runOnSubmitMultiple(host: Host): Promise<void> {
-    const idx =
-      host.currentQuestionIndex() ??
-      host.quizService.getCurrentQuestionIndex() ??
-      0;
-    const computed = host.explanationFlow.computeSubmitMultipleExplanation({
-      currentQuestionIndex: idx
-    });
-    if (!computed) return;
-    await host.explanationFlow.applySubmitMultipleExplanation({
-      currentQuestionIndex: idx,
-      formatted: computed.formatted,
-      correctAnswersText: computed.correctAnswersText,
-      questionType: computed.questionType
-    });
-    host.displayMode.set('explanation');
-    host.isAnswered.set(true);
-    host.displayExplanation.set(true);
-    host.explanationToDisplay.set(computed.formatted);
-    host.explanationToDisplayChange?.emit(computed.formatted);
-  }
-
   async runPostClickTasks(
     host: Host,
     opt: SelectedOption,

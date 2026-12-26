@@ -155,65 +155,12 @@ export abstract class BaseQuestion<
     };
   }
 
-  public async onOptionClicked(event: {
+  /** Implemented by each question component (the click handler). The base never handled a click itself. */
+  public abstract onOptionClicked(event: {
     option: SelectedOption;
     index: number;
     checked: boolean;
-  }): Promise<void> {
-    const { option, index, checked } = event;
-
-    // Ensure the selected option is updated
-    this.updateSelectedOption(index);
-
-    if (!this.sharedOptionConfig) await this.initializeSharedOptionConfig();
-    if (!this.sharedOptionConfig) return;
-
-    try {
-      // Always show feedback when an option is clicked
-      this.showFeedback.set(true);
-
-      // For single-selection type questions
-      if (this.type() === 'single') {
-        // Deselect all other options
-        for (const opt of this.optionsToDisplay()) {
-          opt.selected = opt === option;
-          if (opt.optionId) this.showFeedbackForOption[opt.optionId] = false;
-        }
-      } else {
-        // For multiple-selection type questions, toggle the clicked option
-        option.selected = checked;
-      }
-
-      this.sharedOptionConfig.selectedOption = option;
-
-      // Ensure showFeedbackForOption is initialized and cleared (mutate)
-      if (!this.showFeedbackForOption) this.showFeedbackForOption = {};
-      for (const k of Object.keys(this.showFeedbackForOption)) {
-        delete (this.showFeedbackForOption as any)[k];
-      }
-
-      if (option.optionId != null) {
-        this.showFeedbackForOption[option.optionId] = true;
-      }
-
-      this.selectedOption = option;
-
-      // Update the correct message for the question
-      this.updateCorrectMessageForQuestion();
-
-      this.cdRef.markForCheck();
-    } catch {
-      // error handled silently
-    }
-  }
-
-  updateCorrectMessageForQuestion(): void {
-    this.correctMessage.set(
-      this.feedbackService.setCorrectMessage(this.optionsToDisplay())
-    );
-    this.correctMessageChange.emit(this.correctMessage());
-    this.cdRef.markForCheck();
-  }
+  }): Promise<void>;
 
   protected initializeQuestion(): void {
     try {
@@ -297,11 +244,6 @@ export abstract class BaseQuestion<
 
   protected setCurrentQuestion(question: QuizQuestion): void {
     if (this.quizStateService) this.quizService.setCurrentQuestion(question);
-  }
-
-  private updateSelectedOption(index: number): void {
-    this.selectedOptionIndex = index;
-    this.showFeedback.set(true);
   }
 
   private initializeQuestionIfAvailable(): void {

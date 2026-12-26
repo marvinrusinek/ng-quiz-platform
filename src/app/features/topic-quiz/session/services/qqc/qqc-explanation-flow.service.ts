@@ -6,7 +6,6 @@ import { PROMISE_RACE_TIMEOUT_MS } from '@shared/constants/timing';
 import {
   FormattedExplanation,
   QuestionState,
-  QuestionType,
   QuizQuestion
 } from '@shared/models';
 
@@ -299,101 +298,6 @@ export class QqcExplanationFlowService {
       isAnswered,
       shouldDisplayExplanation
     );
-  }
-
-  /**
-   * Computes the explanation text and state for multi-answer submission.
-   * Returns formatted text, correct answer info, and display flags.
-   * Extracted from onSubmitMultiple().
-   */
-  computeSubmitMultipleExplanation(params: { currentQuestionIndex: number }): {
-    formatted: string;
-    correctIdxs: number[];
-    questionType: QuestionType | undefined;
-    correctAnswersText: string;
-    totalOpts: number;
-  } | null {
-    const idx = params.currentQuestionIndex;
-    const q = this.quizService.questions?.[idx];
-    if (!q) return null;
-
-    const correctIdxs = this.explanationTextService.getCorrectOptionIndices(q);
-
-    // NOTHING TO SAY YET IS NOT A SENTENCE.
-    //
-    // This fabricated `'Explanation not provided'` when the question carried no
-    // explanation, and the caller then applied and displayed it. Since S4 an
-    // API-sourced question never carries one — the explanation names the
-    // correct options, so only `/check` may release it — so the placeholder
-    // stood in for an answer nobody had authorized yet.
-    //
-    // Returning null is the shape this method already uses for "nothing to
-    // compute" (see the `!q` guard above), and `runOnSubmitMultiple` bails on it
-    // without writing anything. The authorized explanation still reaches the
-    // heading through the formatter, which composes it once the verdict is
-    // terminal — so this only removes the fabrication, never the real text.
-    const rawExpl = (q.explanation ?? '').trim();
-    if (!rawExpl) return null;
-
-    const formatted = this.explanationTextService
-      .formatExplanation(q, correctIdxs, rawExpl)
-      .trim();
-
-    let correctAnswersText = '';
-    const totalOpts = q.options?.length ?? 0;
-
-    if (q.type === QuestionType.MultipleAnswer) {
-      const numCorrect = correctIdxs.length;
-      correctAnswersText =
-        this.quizQuestionManagerService.getNumberOfCorrectAnswersText(
-          numCorrect,
-          totalOpts
-        );
-    }
-
-    return {
-      formatted,
-      correctIdxs,
-      questionType: q.type,
-      correctAnswersText,
-      totalOpts
-    };
-  }
-
-  /**
-   * Applies the submit-multiple explanation state to the explanation text service.
-   * Extracted from onSubmitMultiple().
-   */
-  async applySubmitMultipleExplanation(params: {
-    currentQuestionIndex: number;
-    formatted: string;
-    correctAnswersText: string;
-    questionType: QuestionType | undefined;
-  }): Promise<void> {
-    const idx = params.currentQuestionIndex;
-
-    try {
-      this.explanationTextService._activeIndex = idx;
-      this.explanationTextService.resetForIndex(idx);
-      await new Promise((res) =>
-        requestAnimationFrame(() => setTimeout(res, 60))
-      );
-
-      this.explanationTextService.openExclusive(idx, params.formatted);
-
-      if (params.questionType === QuestionType.MultipleAnswer) {
-        this.quizService.updateCorrectAnswersText(params.correctAnswersText);
-        requestAnimationFrame(() => {
-          try {
-            this.quizService.updateCorrectAnswersText(
-              params.correctAnswersText
-            );
-          } catch {}
-        });
-      } else {
-        this.quizService.updateCorrectAnswersText('');
-      }
-    } catch {}
   }
 
   /**

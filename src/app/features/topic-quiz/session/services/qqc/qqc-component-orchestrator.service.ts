@@ -209,10 +209,6 @@ export class QqcComponentOrchestratorService {
     return this.orchSelection.runIsAnyOptionSelected(host, questionIndex);
   }
 
-  async runOnSubmitMultiple(host: Host): Promise<void> {
-    return this.orchSelection.runOnSubmitMultiple(host);
-  }
-
   async runPostClickTasks(
     host: Host,
     opt: SelectedOption,

@@ -497,10 +497,6 @@ export class QuizQuestionComponent
     return this.componentOrchestrator.runOnOptionClicked(this, event);
   }
 
-  public async onSubmitMultiple(): Promise<void> {
-    return this.componentOrchestrator.runOnSubmitMultiple(this);
-  }
-
   onQuestionTimedOut(targetIndex?: number): void {
     this.componentOrchestrator.runOnQuestionTimedOut(this, targetIndex);
   }
