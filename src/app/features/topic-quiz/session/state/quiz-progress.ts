@@ -63,6 +63,33 @@ export class QuizProgress {
     }
   }
 
+  /**
+   * Counts a question as answered. The live index wins over the passed one when it is a valid index (the passed index can lag a navigation
+   * by a layer or two); every question with a committed selection counts too, however the call got here. A selection source that throws is
+   * ignored.
+   */
+  markAnswered(
+    index: number,
+    liveIndex: number | undefined,
+    selections: () => Iterable<[number, unknown]> | null | undefined
+  ): void {
+    const effective =
+      typeof liveIndex === 'number' && Number.isFinite(liveIndex) && liveIndex >= 0 ? liveIndex : index;
+    if (effective >= 0) this.answered.add(effective);
+    try {
+      this.addFromSelections(selections());
+    } catch (err: unknown) {
+      swallow('quiz-progress.ts', err);
+    }
+  }
+
+  /** Recomputes the percentage and, when the total is known, persists it. Reports whether it did. */
+  refresh(total: number, quizId: string): boolean {
+    if (!this.recompute(total)) return false;
+    this.persist(quizId);
+    return true;
+  }
+
   /** Recomputes the percentage from the answered count. An unknown total (0 or less) changes nothing and reports `false`. */
   recompute(total: number): boolean {
     if (total <= 0) return false;

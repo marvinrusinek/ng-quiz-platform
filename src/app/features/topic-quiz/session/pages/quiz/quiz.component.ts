@@ -637,9 +637,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
 
   // ── Progress / dots ────────────────────────────────────────────
   updateProgressValue(): void {
-    if (this.progressTracker.recompute(this.totalCount)) {
-      this.progressTracker.persist(this.quizId());
-    }
+    this.progressTracker.refresh(this.totalCount, this.quizId());
     this.cdRef.markForCheck();
   }
 
@@ -651,22 +649,11 @@ export class QuizComponent implements OnInit, AfterViewInit {
    * caller's understanding of the current question.
    */
   public markQuestionAnswered(index: number): void {
-    const liveIdx = this.quizService?.currentQuestionIndex;
-    const effectiveIdx =
-      Number.isFinite(liveIdx) && liveIdx >= 0 ? liveIdx : index;
-    if (effectiveIdx >= 0) this.progressTracker.add(effectiveIdx);
-
-    // Always merge the live selectedOptionsMap so any question that has
-    // had at least one option committed counts toward the progress %%,
-    // regardless of which path called us first.
-    try {
-      this.progressTracker.addFromSelections(
-        this.selectedOptionService?.selectedOptionsMap
-      );
-    } catch (err: unknown) {
-      swallow('quiz.component.ts', err); /* ignore */
-    }
-
+    this.progressTracker.markAnswered(
+      index,
+      this.quizService?.currentQuestionIndex,
+      () => this.selectedOptionService?.selectedOptionsMap
+    );
     this.updateProgressValue();
   }
 

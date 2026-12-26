@@ -62,3 +62,43 @@ describe('QuizProgress', () => {
     expect(p.indices()).toEqual([2]);
   });
 });
+
+describe('QuizProgress.markAnswered / refresh', () => {
+  beforeEach(() => sessionStorage.clear());
+
+  it('the live index wins when valid; a negative, missing or NaN one falls back to the passed index', () => {
+    const p = new QuizProgress();
+    p.markAnswered(2, 6, () => null);
+    p.markAnswered(3, -1, () => null);
+    p.markAnswered(4, undefined, () => null);
+    p.markAnswered(5, NaN, () => null);
+    expect(p.indices()).toEqual([6, 3, 4, 5]);
+  });
+
+  it('a negative passed index with no live index adds nothing', () => {
+    const p = new QuizProgress();
+    p.markAnswered(-1, undefined, () => null);
+    expect(p.size).toBe(0);
+  });
+
+  it('merges committed selections and swallows a throwing selection source', () => {
+    const p = new QuizProgress();
+    p.markAnswered(0, 0, () => new Map<number, unknown>([[1, ['a']], [2, []]]));
+    expect(p.indices()).toEqual([0, 1]);
+    expect(() =>
+      p.markAnswered(3, 3, () => {
+        throw new Error('boom');
+      })
+    ).not.toThrow();
+    expect(p.indices()).toEqual([0, 1, 3]);
+  });
+
+  it('refresh persists only when the total is known', () => {
+    const p = new QuizProgress();
+    p.add(0);
+    expect(p.refresh(0, 'quiz-A')).toBe(false);
+    expect(sessionStorage.getItem('quizProgress')).toBeNull();
+    expect(p.refresh(4, 'quiz-A')).toBe(true);
+    expect(sessionStorage.getItem('quizProgress')).toBe('25');
+  });
+});
