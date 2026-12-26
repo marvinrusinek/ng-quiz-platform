@@ -58,3 +58,64 @@ export interface QuizSetupHost {
   totalQuestions: WritableSignal<number>;
   updateDotStatus: (index: number) => void;
 }
+
+/**
+ * What each extracted service actually uses of the host, so none of them depends on the whole contract (type-only: the same members, with the
+ * same types, picked from QuizSetupHost, so nothing is declared twice). QuizSetupService is the facade the component hands itself to and
+ * it delegates to both, so it keeps the full QuizSetupHost; its delegating methods take the narrower type of the service they forward to.
+ * The compiler enforces these lists: a service that starts using another member fails to compile until the member is added here.
+ */
+export type QuizSetupDataHost = Pick<
+  QuizSetupHost,
+    'activatedRoute'
+  | 'cdRef'
+  | 'combinedQuestionData'
+  | 'currentQuestion'
+  | 'currentQuestionIndex'
+  | 'destroyRef'
+  | 'explanationToDisplay'
+  | 'hasOptionsLoaded'
+  | 'isQuizDataLoaded'
+  | 'isQuizLoaded'
+  | 'optionsToDisplaySig'
+  | 'previousIndex'
+  | 'questionIndex'
+  | 'questionToDisplaySig'
+  | 'questions'
+  | 'questions$'
+  | 'questionsArray'
+  | 'quiz'
+  | 'quizAlreadyInitialized'
+  | 'quizId'
+  | 'quizQuestionComponent'
+  | 'shouldRenderOptions'
+  | 'subscriptions'
+  | 'totalQuestions'
+>;
+
+export type QuizSetupRouteHost = Pick<
+  QuizSetupHost,
+    'activatedRoute'
+  | 'cdRef'
+  | 'combinedQuestionData'
+  | 'currentQuestion'
+  | 'currentQuestionIndex'
+  | 'destroyRef'
+  | 'explanationToDisplay'
+  | 'isNavigatedByUrl'
+  | 'isQuizDataLoaded'
+  | 'isQuizLoaded'
+  | 'lastLoggedIndex'
+  | 'navigatingToResults'
+  | 'optionsToDisplaySig'
+  | 'previousIndex'
+  | 'progressSig'
+  | 'questionIndex'
+  | 'questionToDisplaySig'
+  | 'questionsArray'
+  | 'quiz'
+  | 'quizId'
+  | 'shouldRenderOptions'
+  | 'totalQuestions'
+  | 'updateDotStatus'
+>;

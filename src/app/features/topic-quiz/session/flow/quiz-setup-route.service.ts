@@ -21,7 +21,7 @@ import { SelectionMessageService } from '@features/topic-quiz/session/services/s
 import { QuestionTimingService } from '@features/topic-quiz/session/services/timer/question-timing.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
-import type { QuizSetupHost } from './quiz-setup-host.types';
+import type { QuizSetupRouteHost } from './quiz-setup-host.types';
 import { withCorrectCountBanner } from '@shared/utils/correct-count-banner';
 import {
   bannerCorrectCount,
@@ -29,7 +29,7 @@ import {
 } from '@shared/utils/question-type-authority';
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 
-type Host = QuizSetupHost;
+type Host = QuizSetupRouteHost;
 
 /**
  * Handles route subscriptions, URL-driven navigation, and question-index tracking for QuizComponent.
@@ -92,9 +92,10 @@ export class QuizSetupRouteService {
     }
   }
 
-  subscribeToRouteEvents(
-    host: Host,
-    loadQuestions: (host: Host) => Promise<void>
+  // Generic in the host: the caller's loader may need more of the host than this service does, and receives the very host it passed in.
+  subscribeToRouteEvents<H extends Host>(
+    host: H,
+    loadQuestions: (host: H) => Promise<void>
   ): void {
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))

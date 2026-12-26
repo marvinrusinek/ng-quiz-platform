@@ -27,7 +27,11 @@ import { verdictStateForDisplayIndex } from '@features/topic-quiz/session/servic
 import { SharedVisibilityService } from '@features/topic-quiz/session/services/ui/shared-visibility.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
-import type { QuizSetupHost } from './quiz-setup-host.types';
+import type {
+  QuizSetupDataHost,
+  QuizSetupHost,
+  QuizSetupRouteHost
+} from './quiz-setup-host.types';
 import {
   SK_DISPLAY_MODE,
   SK_DOT_CONFIRMED,
@@ -85,15 +89,15 @@ export class QuizSetupService {
     );
   }
 
-  fetchTotalQuestions(host: Host): void {
+  fetchTotalQuestions(host: QuizSetupRouteHost): void {
     this.routeService.fetchTotalQuestions(host);
   }
 
-  subscribeToQuestionIndex(host: Host): void {
+  subscribeToQuestionIndex(host: QuizSetupRouteHost): void {
     this.routeService.subscribeToQuestionIndex(host);
   }
 
-  subscribeToRouteParams(host: Host): void {
+  subscribeToRouteParams(host: QuizSetupRouteHost): void {
     this.routeService.subscribeToRouteParams(host);
   }
 
@@ -111,20 +115,20 @@ export class QuizSetupService {
       });
   }
 
-  subscribeRouterAndInit(host: Host): void {
+  subscribeRouterAndInit(host: QuizSetupRouteHost): void {
     this.routeService.subscribeRouterAndInit(host);
   }
 
-  setupNavigation(host: Host): void {
+  setupNavigation(host: QuizSetupRouteHost): void {
     this.routeService.setupNavigation(host);
   }
 
-  async updateContentBasedOnIndex(host: Host, index: number): Promise<void> {
+  async updateContentBasedOnIndex(host: QuizSetupRouteHost, index: number): Promise<void> {
     return this.routeService.updateContentBasedOnIndex(host, index);
   }
 
   async loadQuestionByRouteIndex(
-    host: Host,
+    host: QuizSetupRouteHost,
     routeIndex: number
   ): Promise<void> {
     return this.routeService.loadQuestionByRouteIndex(host, routeIndex);
@@ -132,31 +136,31 @@ export class QuizSetupService {
 
   // ─── Data (delegated) ────────────────────────────────────────
 
-  async loadQuestions(host: Host): Promise<void> {
+  async loadQuestions(host: QuizSetupDataHost): Promise<void> {
     return this.dataService.loadQuestions(host);
   }
 
-  async loadQuizData(host: Host): Promise<boolean> {
+  async loadQuizData(host: QuizSetupDataHost): Promise<boolean> {
     return this.dataService.loadQuizData(host);
   }
 
-  loadCurrentQuestion(host: Host): void {
+  loadCurrentQuestion(host: QuizSetupDataHost): void {
     this.dataService.loadCurrentQuestion(host);
   }
 
-  refreshQuestionOnReset(host: Host): void {
+  refreshQuestionOnReset(host: QuizSetupDataHost): void {
     this.dataService.refreshQuestionOnReset(host);
   }
 
-  async getQuestion(host: Host): Promise<void | null> {
+  async getQuestion(host: QuizSetupDataHost): Promise<void | null> {
     return this.dataService.getQuestion(host);
   }
 
-  applyQuestionsFromSession(host: Host, questions: QuizQuestion[]): void {
+  applyQuestionsFromSession(host: QuizSetupDataHost, questions: QuizQuestion[]): void {
     this.dataService.applyQuestionsFromSession(host, questions);
   }
 
-  resolveQuizData(host: Host): void {
+  resolveQuizData(host: QuizSetupDataHost): void {
     this.dataService.resolveQuizData(host);
   }
 
@@ -196,20 +200,20 @@ export class QuizSetupService {
       });
   }
 
-  initializeQuestionStreams(host: Host): void {
+  initializeQuestionStreams(host: QuizSetupDataHost): void {
     this.dataService.initializeQuestionStreams(host);
   }
 
-  loadQuizQuestionsForCurrentQuiz(host: Host): void {
+  loadQuizQuestionsForCurrentQuiz(host: QuizSetupDataHost): void {
     this.dataService.loadQuizQuestionsForCurrentQuiz(host);
   }
 
-  createQuestionData(host: Host): void {
+  createQuestionData(host: QuizSetupDataHost): void {
     this.dataService.createQuestionData(host);
   }
 
   async handleNavigationToQuestion(
-    host: Host,
+    host: QuizSetupDataHost,
     questionIndex: number
   ): Promise<void> {
     return this.dataService.handleNavigationToQuestion(host, questionIndex);
