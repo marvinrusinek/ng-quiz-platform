@@ -18,7 +18,6 @@ export interface QuizSetupHost {
   advanceToResults: () => void;
   answeredQuestionIndices: Set<number>;
   cdRef: ChangeDetectorRef;
-  checkScrollIndicator: () => void;
   combinedQuestionData: WritableSignal<QuestionPayload | null>;
   currentQuestion: WritableSignal<QuizQuestion | null>;
   currentQuestionIndex: WritableSignal<number>;

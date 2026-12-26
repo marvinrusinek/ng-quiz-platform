@@ -19,7 +19,6 @@ import {
 import { toObservable } from '@angular/core/rxjs-interop';
 import { NgClass } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { Title } from '@angular/platform-browser';
 import { Observable, Subscription } from 'rxjs';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
@@ -92,11 +91,11 @@ import {
   blocksIntermediateProgression,
   questionBlocksResults
 } from '@features/topic-quiz/session/services/verdict/progression-gate';
-import { topicQuizDocumentTitle } from '@shared/utils/topic-quiz-document-title';
+import { trackQuizDocumentTitle } from './quiz-document-title';
+import { QuizScrollIndicatorDirective } from './quiz-scroll-indicator.directive';
 import { isNextEnabled } from './next-enabled';
 import { VerdictNoticeComponent } from '../../components/verdict-notice/verdict-notice.component';
 
-const INFO_ICON_COLOR = '#1e90ff';
 
 @Component({
   selector: 'aqp-quiz-component',
@@ -121,10 +120,9 @@ const INFO_ICON_COLOR = '#1e90ff';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(window:keydown)': 'onGlobalKey($event)',
-    '(window:focus)': 'onWindowFocus()',
-    '(window:scroll)': 'onWindowScroll()',
-    '(window:resize)': 'onWindowResize()'
-  }
+    '(window:focus)': 'onWindowFocus()'
+  },
+  hostDirectives: [QuizScrollIndicatorDirective]
 })
 export class QuizComponent implements OnInit, AfterViewInit {
   // ── injects ─────────────────────────────────────────────────────
@@ -152,7 +150,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
   private readonly answerAnnouncementCoordinator = inject(
     AnswerAnnouncementCoordinatorService
   );
-  private readonly documentTitle = inject(Title);
 
   /**
    * The document title captured the FIRST time this instance ever applies
@@ -162,7 +159,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
    * quiz-to-quiz change mid-instance still restores to the true original,
    * not to an intermediate quiz title.
    */
-  private originalDocumentTitle: string | null = null;
 
   // ── viewChilds ──────────────────────────────────────────────────
   readonly quizQuestionComponent = viewChild(QuizQuestionComponent);
@@ -683,7 +679,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
   displayState$ = this.quizStateService.displayState$;
   lastLoggedIndex = -1;
   public answeredQuestionIndices = new Set<number>();
-  private scrollIndicatorEl: HTMLElement | null = null;
 
   constructor() {
     this.quizSetupService.wireConstructor(this);
@@ -692,31 +687,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
     // from Results. Runs as the index/total signals settle after the rebuild.
     effect(() => this.restoreShowResultsMessageOnReturn());
 
-    // Browser tab title fix: the document title set by index.html
-    // ("Angular Quiz Platform") never updated for a Topic Quiz in progress — it
-    // stayed generic through Introduction, every question, and Next/
-    // Previous. `quizService.selectedQuizSig()` is the SAME root-singleton
-    // signal IntroductionComponent already populates with the full `Quiz`
-    // object (via `setSelectedQuiz()`) before the user ever reaches this
-    // component, and `quiz-content-loader.service.ts` populates it
-    // independently too (covers a direct deep-link entry that skips
-    // Introduction). Reading it here — rather than loading quiz metadata a
-    // second time — needs no new network call and can never expose an
-    // answer or explanation: `milestone` is the same public catalog name
-    // already shown on the Introduction page and the Quiz Selection tile.
-    // Driven by the signal (not a one-shot constructor read) so a genuine
-    // quiz-to-quiz change, however unlikely under the current routing,
-    // still updates the title rather than leaving a stale one.
-    effect(() => {
-      const milestone = this.quizService.selectedQuizSig()?.milestone;
-      if (!milestone) return;
-      const next = topicQuizDocumentTitle(milestone);
-      if (this.documentTitle.getTitle() === next) return;
-      if (this.originalDocumentTitle === null) {
-        this.originalDocumentTitle = this.documentTitle.getTitle();
-      }
-      this.documentTitle.setTitle(next);
-    });
+    // The browser tab title for a Topic Quiz in progress (restored when this component is destroyed).
+    trackQuizDocumentTitle(() => this.quizService.selectedQuizSig()?.milestone);
 
     // Start each question at the existing top-left logo link, including
     // initial entry and Next/Previous. Same-question answer, feedback and
@@ -808,14 +780,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
     });
 
     this.destroyRef.onDestroy(() => {
-      this.removeScrollIndicator();
       this.quizSetupService.runOnDestroy(this);
-      // Never leave the tab titled for a quiz the user has left — restores
-      // whatever was genuinely there before THIS instance ever changed it.
-      if (this.originalDocumentTitle !== null) {
-        this.documentTitle.setTitle(this.originalDocumentTitle);
-        this.originalDocumentTitle = null;
-      }
     });
   }
 
@@ -840,36 +805,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
       }
       this.cdRef.markForCheck();
     }
-  }
-
-  onWindowScroll(): void {
-    this.checkScrollIndicator();
-  }
-
-  onWindowResize(): void {
-    this.checkScrollIndicator();
-  }
-
-  checkScrollIndicator(): void {
-    const quizCard = document.querySelector('.quiz-card');
-    if (!quizCard) {
-      this.removeScrollIndicator();
-      return;
-    }
-    const cardRect = quizCard.getBoundingClientRect();
-    const shouldShow = cardRect.bottom - window.innerHeight > 80;
-    if (shouldShow && !this.scrollIndicatorEl) {
-      this.createScrollIndicator();
-    } else if (!shouldShow && this.scrollIndicatorEl) {
-      this.removeScrollIndicator();
-    }
-  }
-
-  scrollToBottom(): void {
-    window.scrollTo({
-      top: document.documentElement.scrollHeight,
-      behavior: 'smooth'
-    });
   }
 
   /**
@@ -1290,33 +1225,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
     if (total > 0 && urlIdx >= total) return signalIdx;
 
     return urlIdx;
-  }
-
-  private createScrollIndicator(): void {
-    const el = document.createElement('div');
-    el.style.cssText =
-      'position:fixed;bottom:20px;left:0;right:0;margin:0 auto;z-index:9999;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,0.95);box-shadow:0 4px 12px rgba(0,0,0,0.25);display:flex;justify-content:center;align-items:center;cursor:pointer;animation:scrollBounce 2s infinite;';
-    // Build the icon with DOM APIs rather than innerHTML. The markup was a fixed
-    // literal (INFO_ICON_COLOR is a module constant, no user/quiz data), so this
-    // is not an XSS fix — it removes the app's last raw innerHTML write, which is
-    // exactly what a Trusted Types policy (require-trusted-types-for 'script')
-    // rejects at runtime. Rendered output is byte-for-byte equivalent.
-    const icon = document.createElement('i');
-    icon.className = 'material-icons';
-    icon.style.fontSize = '32px';
-    icon.style.color = INFO_ICON_COLOR;
-    icon.textContent = 'keyboard_arrow_down';
-    el.appendChild(icon);
-    el.addEventListener('click', () => this.scrollToBottom());
-    document.body.appendChild(el);
-    this.scrollIndicatorEl = el;
-  }
-
-  private removeScrollIndicator(): void {
-    if (this.scrollIndicatorEl) {
-      this.scrollIndicatorEl.remove();
-      this.scrollIndicatorEl = null;
-    }
   }
 
   private get totalCount(): number {

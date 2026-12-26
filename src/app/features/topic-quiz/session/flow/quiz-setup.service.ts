@@ -780,7 +780,6 @@ export class QuizSetupService {
   }
 
   async runAfterViewInit(host: Host): Promise<void> {
-    setTimeout(() => host.checkScrollIndicator(), 500);
     void this.quizQuestionLoaderService.loadQuestionContents(
       host.currentQuestionIndex()
     );
