@@ -21,7 +21,7 @@ import {
   EARLIER_CHECK_FAILED_MESSAGE
 } from '@features/topic-quiz/session/services/verdict/verdict-notice';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
-import { createProgressionView } from './progression-view';
+import { createProgressionView, type ProgressionView } from './progression-view';
 import { QuizComponent } from './quiz.component';
 
 /**
@@ -191,7 +191,7 @@ function mountComponent(): Surface {
   const internals = component as unknown as {
     currentVerdictState: () => QuestionVerdictState | null;
     currentQuestionTimerExpired: () => boolean;
-    hasBlockingVerdicts: () => boolean;
+    progression: ProgressionView;
   };
 
   return {
@@ -204,7 +204,8 @@ function mountComponent(): Surface {
     timeoutExplanationSpoken: () => component.timeoutExplanationSpoken(),
     verdictNotice: () => component.verdictNotice(),
     nextEnabled: () => component.nextButtonEnabled(),
-    resultsBlockedByVerdicts: () => internals.hasBlockingVerdicts(),
+    // The component's own progression view, the exact call the removed private hasBlockingVerdicts() delegated to (not the broader Results eligibility).
+    resultsBlockedByVerdicts: () => internals.progression.resultsBlockedByVerdicts(),
     setIndex: (index: number) => {
       world.quizService.currentIndex = index;
       component.currentQuestionIndex.set(index);

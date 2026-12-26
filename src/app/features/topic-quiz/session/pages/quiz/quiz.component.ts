@@ -12,7 +12,6 @@ import {
   Injector,
   OnInit,
   signal,
-  untracked,
   viewChild,
   ViewEncapsulation
 } from '@angular/core';
@@ -37,12 +36,7 @@ import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot
 import { QuizNavigationService } from '@features/topic-quiz/session/flow/quiz-navigation.service';
 import { QuizPersistenceService } from '@features/topic-quiz/session/state/quiz-persistence.service';
 import { QuizProgress } from '@features/topic-quiz/session/state/quiz-progress';
-import { hasResultsReachedMarker } from '@features/topic-quiz/session/state/results-reached-marker';
-import {
-  questionIndexFromPath,
-  returnedToLastQuestionIndex,
-  shouldShowResults
-} from '@features/topic-quiz/session/state/results-visibility';
+import { questionIndexFromPath } from '@features/topic-quiz/session/state/results-visibility';
 import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
@@ -52,10 +46,7 @@ import { AnswerAnnouncementCoordinatorService } from '@features/topic-quiz/sessi
 import { QuizSetupService } from '@features/topic-quiz/session/flow/quiz-setup.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
-import {
-  SHOW_RESULTS_MSG,
-  SelectionMessageService
-} from '@features/topic-quiz/session/services/selection-message/selection-message.service';
+import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
 import { QuizContentComponent } from './quiz-content/quiz-content.component';
@@ -83,6 +74,7 @@ import { trackQuizDocumentTitle } from './quiz-document-title';
 import { QuizScrollIndicatorDirective } from './quiz-scroll-indicator.directive';
 import { createProgressionView } from './progression-view';
 import { createQuestionView } from './question-view';
+import { createResultsGate } from './results-gate';
 import { VerdictNoticeComponent } from '../../components/verdict-notice/verdict-notice.component';
 
 
@@ -416,6 +408,27 @@ export class QuizComponent implements OnInit, AfterViewInit {
   readonly combinedQuestionDataView = this.questionView.view;
   readonly questionToDisplayTextView = this.questionView.text;
 
+  private readonly resultsGate = createResultsGate({
+    quizService: this.quizService,
+    quizId: this.quizId,
+    routeQuizId: () => this.activatedRoute.snapshot.paramMap.get('quizId'),
+    totalQuestions: this.totalQuestions,
+    currentQuestionIndex: this.currentQuestionIndex,
+    effectiveQuestionIndex: () => this.getEffectiveQuestionIndex(),
+    urlQuestionIndex: () => this.getUrlQuestionIndex(),
+    blockedByVerdicts: this.progression.resultsBlockedByVerdicts,
+    finalQuestionCanSubmit: this.progression.finalQuestionCanSubmit,
+    selectionMessage: this.selectionMessage,
+    hasUserInteracted: (index) =>
+      this.quizStateService._hasUserInteracted?.has(index) ?? false,
+    forceNextButtonMessage: (index, options) =>
+      this.selectionMessageService.forceNextButtonMessage(index, options),
+    markForCheck: () => this.cdRef.markForCheck(),
+    navigatingToResults: this.navigatingToResults,
+    finishAttemptAndGoToResults: (args) =>
+      this.quizNavigationService.finishAttemptAndGoToResults(args)
+  });
+
   // ── Template getters ──────────────────────────────────────────
   readonly showPaging = computed(
     () => this.isQuizDataLoaded() && this.totalQuestions() > 0
@@ -449,7 +462,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
 
     // Re-assert SHOW_RESULTS_MSG when the user lands back on the last question
     // from Results. Runs as the index/total signals settle after the rebuild.
-    effect(() => this.restoreShowResultsMessageOnReturn());
+    effect(() => this.resultsGate.restoreMessageOnReturn());
 
     // The browser tab title for a Topic Quiz in progress (restored when this component is destroyed).
     trackQuizDocumentTitle(() => this.quizService.selectedQuizSig()?.milestone);
@@ -577,66 +590,14 @@ export class QuizComponent implements OnInit, AfterViewInit {
    * Delegates to the verdict service, which owns the state — scoring readiness
    * must not be re-derived per call site or the two gates could disagree.
    */
-  /**
-   * May Results NOT be shown/submitted right now?
-   *
-   * Two layers: a quiz-wide BACKSTOP (any question's check still in flight or
-   * failed — see `QuestionVerdictService.hasBlockingVerdicts`'s own doc for
-   * why this should be unreachable for an EARLIER question once the
-   * intermediate gate is in place, and exists mainly for the acknowledged
-   * direct-route bypass), and the FINAL question's own selection-based
-   * submission policy (`finalQuestionCanSubmit` — the same rule: a backend-verified attempt or an authoritative expiry).
-   */
-  private hasBlockingVerdicts(): boolean {
-    return this.progression.resultsBlockedByVerdicts();
-  }
-
-  /**
-   * RESULTS: shown AND enabled once the LAST question's own answer is backend-verified.
-   *
-   *  - VISIBLE (`shouldShowResultsButton`): this is the last question and ITS OWN answer has been backend-verified (any selected
-   *    option the backend has answered: correct, incorrect or partial) or it carries an authoritative expired verdict.
-   *  - ENABLED / allowed (`resultsButtonEnabled`, enforced again by `advanceToResults`): the same, plus the safeguards: no check
-   *    anywhere in flight or failed.
-   *
-   * Earlier questions are NOT required to be answered, however the last question was reached (typed URL, progress dot, Next).
-   * Skipped questions stay exactly what they are, unanswered: nothing is fabricated for them (no answer, no expiry, no
-   * completion, no credit), and nothing reveals an explanation for an incorrect or partial answer.
-   */
+  // Results: shown AND enabled once the LAST question's own answer is backend-verified (see results-gate.ts).
   public get resultsButtonEnabled(): boolean {
-    return this.resultsEligible();
-  }
-
-  private resultsEligible(): boolean {
-    return !this.hasBlockingVerdicts();
+    return this.resultsGate.eligible();
   }
 
   public get shouldShowResultsButton(): boolean {
-    const serviceCount = this.quizService.questions?.length || 0;
-    const effectiveTotal = Math.max(this.totalQuestions(), serviceCount);
-    const idx = this.getEffectiveQuestionIndex();
-    // The URL is authoritative for "which question am I on". On a rebuilt
-    // component (browser Back from Results) `getEffectiveQuestionIndex()` can
-    // still read 0 while the payload settles, which would never re-show the button.
-    const urlIdx = this.getUrlQuestionIndex();
-    // The rules live in results-visibility.ts. Every reactive read stays HERE, and the marker and the verdict are passed as thunks so they
-    // are read exactly when they were before: only on the last question, the marker first (coming back from Results this must not depend
-    // on the rebuilt component's question payload), then THIS question's own verified answer. Visibility, not eligibility: whole-quiz
-    // eligibility is `resultsButtonEnabled`.
-    return shouldShowResults({
-      effectiveTotal,
-      idx,
-      urlIdx,
-      hasReachedResults: () => this.hasReachedResultsThisAttempt(),
-      canSubmitFinal: () => this.finalQuestionCanSubmit()
-    });
+    return this.resultsGate.visible();
   }
-
-  // ── Results round-trip marker ───────────────────────────────────
-  // Written on the way to Results, read when the user comes back to the last
-  // question. Scoped to `<quizId>|<attemptId>` so it is self-invalidating:
-  // Restart Quiz and a fresh attempt both mint a new attempt id, which stops a
-  // stale marker from surfacing Show Results on an unanswered last question.
 
   /** 0-based question index straight off the URL, or -1 when unavailable. */
   private getUrlQuestionIndex(): number {
@@ -646,67 +607,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
       swallow('quiz.component#getUrlQuestionIndex', err);
       return -1;
     }
-  }
-
-  private activeQuizId(): string {
-    return (
-      this.quizId() ||
-      this.quizService.quizId ||
-      this.activatedRoute.snapshot.paramMap.get('quizId') ||
-      ''
-    );
-  }
-
-  private restoreShowResultsMessageOnReturn(): void {
-    // Reactive deps. Reading the message itself is what makes this self-healing:
-    // if the init/reset cascade later stomps it with a baseline, this effect
-    // re-runs and re-asserts, instead of a one-shot write that gets lost.
-    const currentMsg = this.selectionMessage();
-    this.quizService.questionsSig();
-    const signalIdx = this.currentQuestionIndex();
-    const total = Math.max(
-      this.totalQuestions(),
-      this.quizService.questions?.length || 0
-    );
-    if (total <= 0) return;
-
-    const idx = returnedToLastQuestionIndex(
-      this.getUrlQuestionIndex(),
-      signalIdx,
-      total
-    );
-    if (idx === null) return;
-
-    if (!this.hasReachedResultsThisAttempt()) return;
-
-    // Once the user clicks on the restored question the normal pipeline owns
-    // the message again — stop asserting so we never fight a real selection.
-    if (this.quizStateService._hasUserInteracted?.has(idx)) return;
-    if (currentMsg === SHOW_RESULTS_MSG) return;
-
-    untracked(() => {
-      // `selectionMessageSig` is keyed on quizService.currentQuestionIndexSig(),
-      // so an override pushed at `idx` is ignored while that index is still the
-      // stale 0 from the missed NavigationEnd. Repair it first — this is the
-      // same pair of writes the route handler performs, just not skipped.
-      if (this.currentQuestionIndex() !== idx)
-        this.currentQuestionIndex.set(idx);
-      if (this.quizService.getCurrentQuestionIndex() !== idx) {
-        this.quizService.setCurrentQuestionIndex(idx);
-      }
-
-      this.selectionMessageService.forceNextButtonMessage(idx, {
-        isLastQuestion: true
-      });
-      this.cdRef.markForCheck();
-    });
-  }
-
-  private hasReachedResultsThisAttempt(): boolean {
-    return hasResultsReachedMarker(
-      this.activeQuizId(),
-      () => this.quizService.getCurrentAttemptId()
-    );
   }
 
   public async advanceToNextQuestion(): Promise<void> {
@@ -754,30 +654,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
     }
   }
   public advanceToResults(): void {
-    if (this.navigatingToResults()) return;
-
-    // FINALIZATION GATE. Both entry points (this button and the keyboard
-    // shortcut in quiz-setup.service) funnel through here, so the invariant is
-    // enforced once rather than duplicated per caller.
-    //
-    // Scoring must not run while a check is in flight or has failed: the result
-    // would either come from a superseded verdict or from the local answer key.
-    // The button is DISABLED in the same states (`resultsButtonEnabled`), so this is a backstop rather than the primary UX.
-    if (!this.resultsEligible()) return;
-
-    this.navigatingToResults.set(true);
-
-    // Finalize, record elapsed time, mark the Results round trip, navigate: in that order, in QuizNavigationService.
-    this.quizNavigationService.finishAttemptAndGoToResults({
-      currentQuestionIndex: this.currentQuestionIndex(),
-      finalizeQuizId: this.quizId() || this.quizService.quizId || '',
-      resultsQuizId: () =>
-        this.quizId() ||
-        this.quizService.quizId ||
-        this.quizService.getCurrentQuizId() ||
-        this.activatedRoute.snapshot.paramMap.get('quizId') ||
-        ''
-    });
+    this.resultsGate.advance();
   }
 
   restartQuiz(): void {
