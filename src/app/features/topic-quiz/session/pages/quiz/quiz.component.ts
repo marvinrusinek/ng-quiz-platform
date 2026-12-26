@@ -70,21 +70,19 @@ import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-e
 import { CodeSnippetComponent } from '@shared/ui/code-snippet/code-snippet.component';
 import { SharedOptionComponent } from '../../components/question/answer/shared-option-component/shared-option.component';
 
-import { QUESTION_ROUTE_REGEX } from '@shared/constants/route-patterns';
 
 import { ChangeRouteAnimation } from '@features/topic-quiz/animations/animations';
-import { withCorrectCountBanner } from '@shared/utils/correct-count-banner';
 import { loadedNavigationType } from '@shared/utils/direct-entry';
 import { focusWithRing } from '@shared/utils/focus-ring';
 import {
   arrivalFocusTarget,
   shouldFocusAdvanceOnRevisit
 } from './revisit-advance-focus';
-import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';
 import { trackQuizDocumentTitle } from './quiz-document-title';
 import { QuizScrollIndicatorDirective } from './quiz-scroll-indicator.directive';
 import { createProgressionView } from './progression-view';
+import { createQuestionView } from './question-view';
 import { VerdictNoticeComponent } from '../../components/verdict-notice/verdict-notice.component';
 
 
@@ -406,113 +404,17 @@ export class QuizComponent implements OnInit, AfterViewInit {
     return this.progression.timerExpired();
   }
 
-  combinedQuestionDataView = computed(() => {
-    const payload = this.combinedQuestionData();
-
-    // REACTIVITY FIX: track the questions signal so this computed re-runs when
-    // quiz data finishes loading. The URL-override below reads the plain
-    // `quizService.questions` GETTER (not a signal), so without this the gate
-    // can compute once with no data, return empty options (@if fails, the
-    // question component never renders), and never recompute when data arrives
-    // — the cold-load "options never show" bug (worse on slow envs).
-    this.quizService.questionsSig();
-
-    // URL-AUTHORITATIVE OVERRIDE: when the user has navigated directly to
-    // /question/{quizId}/{N}, the URL is the only source we trust. Any
-    // payload whose question doesn't match the URL question is a stale
-    // emission (typically Q1 leaking through during the multi-step
-    // initialization chain) and must NOT render. We synthesize the
-    // payload from the URL-resolved question instead.
-    try {
-      const m = window.location.pathname.match(QUESTION_ROUTE_REGEX);
-      if (m) {
-        const urlIdx = Number(m[1]) - 1;
-        const urlQ = this.quizService.questions?.[urlIdx];
-        if (urlQ?.options?.length) {
-          const urlText = norm(urlQ.questionText);
-          const payloadText = norm(payload?.question?.questionText);
-          if (!payloadText || urlText !== payloadText) {
-            return {
-              question: urlQ,
-              options: urlQ.options,
-              explanation: urlQ.explanation ?? ''
-            };
-          }
-        }
-      }
-    } catch (err: unknown) {
-      swallow('quiz.component.ts', err); /* non-browser env */
-    }
-
-    if (!payload?.question) return payload;
-
-    const shuffled = this.quizService.shuffledQuestions;
-    const isShuffleActive =
-      this.quizService.isShuffleEnabled() && shuffled?.length > 0;
-    if (isShuffleActive) {
-      const idx = this.currentQuestionIndex() ?? 0;
-      const correctQ = shuffled[idx];
-      if (correctQ) {
-        // ALWAYS use shuffled data when shuffle is active
-        return {
-          question: correctQ,
-          options: correctQ.options ?? [],
-          explanation: correctQ.explanation ?? ''
-        };
-      }
-    }
-    return payload;
+  private readonly questionView = createQuestionView({
+    quizService: this.quizService,
+    payload: this.combinedQuestionData,
+    currentQuestionIndex: this.currentQuestionIndex,
+    fallbackText: this.questionToDisplaySig,
+    correctCountOf: (text) => this.topicQuizTypeRegistry.correctCountOf(text),
+    correctAnswersText: (count, optionCount) =>
+      this.quizQuestionManagerService.getNumberOfCorrectAnswersText(count, optionCount)
   });
-
-  // Derive the displayed question text from the URL-authoritative
-  // combinedQuestionDataView rather than questionToDisplaySig directly.
-  // questionToDisplaySig is written from many code paths (some still
-  // emit Q1's text on direct URL nav to /question/.../5), and binding
-  // its raw stream caused Q1's question text to render alongside Q5's
-  // options. The view computed already enforces the URL question, so
-  // routing the text through it makes both pieces consistent.
-  // Also re-attaches the "(Select N correct answers)" banner for
-  // multi-answer questions — the inline display path would otherwise
-  // drop it because we're synthesising from raw URL question data.
-  readonly questionToDisplayTextView = computed(() => {
-    const view = this.combinedQuestionDataView();
-    const baseText = (
-      view?.question?.questionText ??
-      this.questionToDisplaySig() ??
-      ''
-    ).trim();
-    if (!baseText) return '';
-
-    // THE COUNT IS DECLARED, NOT COUNTED.
-    //
-    // This filtered `option.correct` over the rendered options, which made the
-    // banner an answer-key derivative: API-sourced options carry no `correct`,
-    // so the count was always 0 and the banner silently vanished. It is also
-    // why a shuffled question needed a canonical re-lookup by text before the
-    // first selection — the view's options were empty and the count collapsed.
-    //
-    // `correctCount` is CARDINALITY, not identity: how many options are right,
-    // never which. `/questions` ships it deliberately (the number has always
-    // been on screen before the user answers), and TopicQuizTypeRegistry stores
-    // it keyed by question text — so this is a metadata read, and neither the
-    // options nor the pristine bank are consulted at all.
-    //
-    // FAILS CLOSED. `null` means the API has not told us, and an undeclared
-    // count renders NO banner rather than a reconstructed one. Showing nothing
-    // is the same state every single-answer question is already in.
-    const declaredCount = this.topicQuizTypeRegistry.correctCountOf(baseText);
-    if (declaredCount === null || declaredCount <= 1) return baseText;
-
-    // Both helpers already exist and are the single sources of truth for their
-    // half: the manager owns the wording and pluralisation, `withCorrectCountBanner`
-    // owns the markup that downstream code detects by class.
-    const banner =
-      this.quizQuestionManagerService.getNumberOfCorrectAnswersText(
-        declaredCount,
-        view?.options?.length
-      );
-    return withCorrectCountBanner(baseText, banner);
-  });
+  readonly combinedQuestionDataView = this.questionView.view;
+  readonly questionToDisplayTextView = this.questionView.text;
 
   // ── Template getters ──────────────────────────────────────────
   readonly showPaging = computed(
