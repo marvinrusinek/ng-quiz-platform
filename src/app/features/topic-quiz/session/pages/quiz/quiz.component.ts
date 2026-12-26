@@ -82,18 +82,9 @@ import {
 } from './revisit-advance-focus';
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';
-import { verdictStateForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
-import {
-  buildVerdictNotice,
-  type VerdictNotice
-} from '@features/topic-quiz/session/services/verdict/verdict-notice';
-import {
-  blocksIntermediateProgression,
-  questionBlocksResults
-} from '@features/topic-quiz/session/services/verdict/progression-gate';
 import { trackQuizDocumentTitle } from './quiz-document-title';
 import { QuizScrollIndicatorDirective } from './quiz-scroll-indicator.directive';
-import { isNextEnabled } from './next-enabled';
+import { createProgressionView } from './progression-view';
 import { VerdictNoticeComponent } from '../../components/verdict-notice/verdict-notice.component';
 
 
@@ -372,143 +363,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
   readonly questionsList = this.quizService.questionsSig;
   readonly selectionMessage = this.selectionMessageService.selectionMessageSig;
 
-  /**
-   * The CURRENT question's backend verdict state, or null if it has none yet.
-   *
-   * `this.verdicts.states()` is read FIRST, unconditionally, purely to put
-   * QuestionVerdictService's reactive state signal into this computed's
-   * dependency set before anything else runs. `verdictStateForDisplayIndex`
-   * below reads `quizService.quizId`/`getQuestionsInDisplayOrder()` as plain,
-   * NON-reactive property/method access and early-returns `null` when either
-   * is momentarily unavailable (e.g. a brief window right after Restart, while
-   * the route/quizId is still settling) — a computed's dependency set is only
-   * what it read on its LAST run, so if that early return fires on the FIRST
-   * evaluation, `_states` is never read at all, and the verdict later
-   * resolving correctly can never invalidate this memo again: Next stays
-   * stuck on whatever this computed decided that one time, forever. Reading
-   * the signal unconditionally first — regardless of which branch the helper
-   * below then takes — guarantees this computed re-evaluates on every future
-   * verdict change no matter how the FIRST evaluation went.
-   */
-  private readonly currentVerdictState = computed(() => {
-    this.verdicts.states();
-    return verdictStateForDisplayIndex(
-      this.quizService,
-      this.currentQuestionIndex(),
-      this.verdicts
-    );
-  });
-
-  /**
-   * May the user move past this INTERMEDIATE question — Next, keyboard
-   * advancement, and a forward dot-jump all read exactly this. Backend-verdict
-   * only: never `option.correct`, never any other client-side answer data.
-   *
-   * A DIFFERENT, deliberately separate policy governs the FINAL question's
-   * own submission — see `finalQuestionCanSubmit` below. Conflating the two
-   * would make either "a partial multi-answer question is not a permitted way
-   * to leave THIS question" (here) or "Results does not require the last
-   * answer to be correct" (there) an unreadable special case of the other.
-   *
-   * See `blocksIntermediateProgression` for the rule: at least one option selected with a completed backend response (a
-   * resolved or incomplete verdict, correct or not), or a server-confirmed `expired` phase, unblocks. Nothing selected
-   * (including after deselecting everything), a check still in flight, or a failed check blocks. Leaving this way
-   * never marks an incorrect or partial answer correct, awards nothing and reveals no explanation.
-   *
-   * Timer expiry is checked FIRST, ahead of the verdict, for the same reason
-   * the keyboard handler already carried its own `timerExpired` check
-   * (quiz-setup.service.ts): once the countdown has run out for this question,
-   * progression must not wait on `revealExpiredQuestion()` — which may still be
-   * pending, or could itself fail — that request only fetches the reveal text,
-   * it does not gate advancing. This preserves the existing timer-expiry
-   * behavior unchanged; it does not introduce a new bypass, because expiry is
-   * server-authorized (the signed per-question deadline), not a client claim.
-   */
-  readonly currentVerdictBlocksProgression = computed<boolean>(() => {
-    if (this.currentQuestionTimerExpired()) return false;
-    const state = this.currentVerdictState();
-    return blocksIntermediateProgression(
-      state?.phase,
-      (state?.selectedOptionTexts.length ?? 0) > 0,
-      state?.isResolvedCorrect ?? null
-    );
-  });
-
-  /**
-   * May the FINAL question submit to Results? The SAME rule as every earlier question: a backend-verified attempt (correct, incorrect
-   * or partial) or an authoritative expired verdict. Unanswered, in-flight, failed, or a local timeout the server has not
-   * confirmed, blocks Results. Unlike Next (`currentVerdictBlocksProgression`), a local timer expiry is not enough here.
-   */
-  readonly finalQuestionCanSubmit = computed<boolean>(() => {
-    const state = this.currentVerdictState();
-    return !questionBlocksResults(
-      state?.phase,
-      (state?.selectedOptionTexts.length ?? 0) > 0,
-      state?.isResolvedCorrect ?? null
-    );
-  });
-
-  /**
-   * Has the timer already run out for the CURRENT question? Read directly by
-   * both computeds above (not only through one of them), so Next and Results
-   * share the identical expiry carve-out.
-   */
-  private currentQuestionTimerExpired(): boolean {
-    return (
-      this.timerService.expiredForQuestionIndexSig() ===
-      this.quizService.getCurrentQuestionIndex()
-    );
-  }
-
-  /**
-   * A LIVE timer expiry for the CURRENT question only — mirrors
-   * heading-inputs.ts's own `isTimedOut` exactly (excluding a stale
-   * "already expired before this visit" revisit via `expiredOnArrivalSig`,
-   * per that file's own comment), NOT the simpler check above.
-   *
-   * No longer drives any heading ARIA: the heading is never a live region (its role changing at expiry made Narrator read the first
-   * option after the explanation). A genuine timeout's explanation is spoken through the persistent announcer instead, from
-   * QuizContentComponent (AnswerAnnouncementCoordinatorService.announceTimeoutExplanation).
-   */
-  /**
-   * The explanation a LIVE timer expiry revealed for the CURRENT question, as plain text; '' otherwise. While it is set, the heading's
-   * visible copy is hidden from assistive technology and ONE exposed text node carries this text (the verified exposed-text pattern),
-   * so Narrator reads the whole explanation as one phrase inside one rectangle instead of one stop / rectangle per wrapped line.
-   */
-  readonly timeoutExplanationSpoken = computed<string>(() => {
-    const explanation = this.answerAnnouncementCoordinator.timeoutExplanation();
-    return explanation &&
-      explanation.index === this.currentQuestionIndex() &&
-      this.isLiveTimerExpiryForCurrentQuestion()
-      ? explanation.text
-      : '';
-  });
-
-  readonly isLiveTimerExpiryForCurrentQuestion = computed<boolean>(() => {
-    const idx = this.currentQuestionIndex();
-    const efi = this.timerService.expiredForQuestionIndexSig?.();
-    const eoa = this.timerService.expiredOnArrivalSig?.();
-    return efi === idx && eoa !== idx;
-  });
-
-  /**
-   * Recovery notice for a FAILED (or timed-out) answer check.
-   *
-   * A failed `/check` is never a verdict — nothing is scored and nothing
-   * advances — but silently leaving the question blocked was a dead end. This
-   * says so, and offers a retry of the CURRENT question's unchanged selection.
-   * When the failure is on another question, it says that instead (Results stays
-   * unavailable until that one is retried). Null when nothing has failed.
-   */
-  readonly verdictNotice = computed<VerdictNotice | null>(() => {
-    const current = this.currentVerdictState();
-    const quizId = this.quizId() || this.quizService.quizId || undefined;
-    return buildVerdictNotice(
-      current?.phase,
-      this.verdicts.hasFailedVerdicts(quizId)
-    );
-  });
-
   /** Resend the failed check for the current question. No-op unless it actually failed. */
   retryVerdictCheck(): void {
     this.selectedOptionService.retryVerdict(this.currentQuestionIndex());
@@ -528,20 +382,28 @@ export class QuizComponent implements OnInit, AfterViewInit {
   readonly previousIndex = signal<number | null>(null);
   readonly isNavigatedByUrl = signal<boolean>(false);
   readonly navigatingToResults = signal<boolean>(false);
-  /**
-   * Clicking an option enables the legacy `isButtonEnabled` signal on its own
-   * (single: deterministic on first click; multi: on any selection) — before
-   * the backend has said anything about correctness. `currentVerdictBlocksProgression`
-   * is the override: it is backend-verdict-only and wins whenever it says no,
-   * regardless of what the click-time signal already set.
-   */
-  readonly nextButtonEnabled = computed(() =>
-    isNextEnabled(
-      this.nextButtonStateService.isButtonEnabled(),
-      this.currentVerdictBlocksProgression(),
-      this.currentVerdictState()?.phase
-    )
-  );
+  // ── Progression view model ───────────────────────────────────────
+  // Whether Next / Show Results may be used, the verdict notice and the timeout announcement (see progression-view.ts). Created after the
+  // signals it reads; the members below keep their public names so the template, the host contract and the effects are unchanged.
+  private readonly progression = createProgressionView({
+    quizService: this.quizService,
+    verdicts: this.verdicts,
+    timer: this.timerService,
+    nextButtonEnabled: () => this.nextButtonStateService.isButtonEnabled(),
+    timeoutExplanation: () => this.answerAnnouncementCoordinator.timeoutExplanation(),
+    currentQuestionIndex: this.currentQuestionIndex,
+    quizId: this.quizId
+  });
+  private readonly currentVerdictState = this.progression.verdictState;
+  readonly currentVerdictBlocksProgression = this.progression.blocksProgression;
+  readonly finalQuestionCanSubmit = this.progression.finalQuestionCanSubmit;
+  readonly isLiveTimerExpiryForCurrentQuestion = this.progression.liveTimerExpiry;
+  readonly timeoutExplanationSpoken = this.progression.timeoutExplanationSpoken;
+  readonly verdictNotice = this.progression.verdictNotice;
+  readonly nextButtonEnabled = this.progression.nextEnabled;
+  private currentQuestionTimerExpired(): boolean {
+    return this.progression.timerExpired();
+  }
 
   combinedQuestionDataView = computed(() => {
     const payload = this.combinedQuestionData();
@@ -824,9 +686,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
    * submission policy (`finalQuestionCanSubmit` — the same rule: a backend-verified attempt or an authoritative expiry).
    */
   private hasBlockingVerdicts(): boolean {
-    const quizId = this.quizId() || this.quizService.quizId || undefined;
-    if (this.verdicts.hasBlockingVerdicts(quizId)) return true;
-    return !this.finalQuestionCanSubmit();
+    return this.progression.resultsBlockedByVerdicts();
   }
 
   /**

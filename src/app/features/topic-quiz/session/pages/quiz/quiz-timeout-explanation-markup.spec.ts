@@ -14,7 +14,7 @@ describe('quiz.component.html: the timer-expiry explanation is one exposed text 
     'src/app/features/topic-quiz/session/pages/quiz'
   );
   const html = readFileSync(join(dir, 'quiz.component.html'), 'utf8');
-  const ts = readFileSync(join(dir, 'quiz.component.ts'), 'utf8');
+  const ts = readFileSync(join(dir, 'progression-view.ts'), 'utf8');
   const heading = /<h3\s[^>]*#qText[\s\S]*?><\/h3>/.exec(html)![0];
 
   it('the heading has no role, aria-live or aria-atomic binding of any kind', () => {
@@ -40,13 +40,17 @@ describe('quiz.component.html: the timer-expiry explanation is one exposed text 
   });
 
   it("the spoken text is limited to a LIVE expiry of the CURRENT question (never a stale or previous question's)", () => {
+    // The derivation lives in the progression view model (progression-view.ts); the component only exposes it under the same name.
     const block =
-      /readonly timeoutExplanationSpoken = computed<string>\(\(\) => \{[\s\S]*?\}\);/.exec(
+      /const timeoutExplanationSpoken = computed<string>\(\(\) => \{[\s\S]*?\}\);/.exec(
         ts
       )![0];
-    expect(block).toContain(
-      'explanation.index === this.currentQuestionIndex()'
+    expect(block).toContain('explanation.index === d.currentQuestionIndex()');
+    expect(block).toContain('liveTimerExpiry()');
+    expect(
+      readFileSync(join(dir, 'quiz.component.ts'), 'utf8')
+    ).toContain(
+      'readonly timeoutExplanationSpoken = this.progression.timeoutExplanationSpoken;'
     );
-    expect(block).toContain('this.isLiveTimerExpiryForCurrentQuestion()');
   });
 });
