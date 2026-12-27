@@ -120,6 +120,64 @@ export class QuizDotStatusService {
     this.dotStatusCache.delete(index);
   }
 
+  // ── intent methods: the ONLY way callers write the five collections ──
+
+  /** A click verdict: active click + pending override + cache, together. */
+  recordClickStatus(index: number, status: DotResolved): void {
+    this.activeDotClickStatus.set(index, status);
+    this.pendingDotStatusOverrides.set(index, status);
+    this.dotStatusCache.set(index, status);
+  }
+
+  /** Pending-correct override only (the cache is recomputed later). */
+  setPendingCorrect(index: number): void {
+    this.pendingDotStatusOverrides.set(index, 'correct');
+  }
+
+  /** Optimistic all-correct: override + cache, but no active click. */
+  setOptimisticCorrect(index: number): void {
+    this.pendingDotStatusOverrides.set(index, 'correct');
+    this.dotStatusCache.set(index, 'correct');
+  }
+
+  setCachedStatus(index: number, status: DotStatus): void {
+    this.dotStatusCache.set(index, status);
+  }
+
+  /** Precedence: pending override > active click > cache. */
+  getSettledStatus(index: number): DotStatus | undefined {
+    return (
+      this.pendingDotStatusOverrides.get(index) ??
+      this.activeDotClickStatus.get(index) ??
+      this.dotStatusCache.get(index)
+    );
+  }
+
+  /** Empties cache, overrides and active clicks (NOT the timer sets). */
+  clearStatusMemos(): void {
+    this.dotStatusCache.clear();
+    this.pendingDotStatusOverrides.clear();
+    this.activeDotClickStatus.clear();
+  }
+
+  markTimerExpired(index: number): void {
+    this.timerExpiredUnanswered.add(index);
+  }
+  clearTimerExpired(index: number): void {
+    this.timerExpiredUnanswered.delete(index);
+  }
+  hasTimerExpired(index: number): boolean {
+    return this.timerExpiredUnanswered.has(index);
+  }
+
+  /** Durable timed-out record (survives navigation; cleared only by clearAllMaps). */
+  markTimedOut(index: number): void {
+    this.timedOutFetForced.add(index);
+  }
+  isTimedOut(index: number): boolean {
+    return this.timedOutFetForced.has(index);
+  }
+
   // ═══════════════════════════════════════════════════════════════
   // SCORING KEY HELPERS
   // ═══════════════════════════════════════════════════════════════
