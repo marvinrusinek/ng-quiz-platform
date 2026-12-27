@@ -1,7 +1,5 @@
 import { Service, inject } from '@angular/core';
 
-import { SK_DOT_CONFIRMED } from '@shared/constants/session-keys';
-
 
 import { Option, QuizQuestion, SelectedOption } from '@shared/models';
 
@@ -20,7 +18,6 @@ import { resolveSelectionsForQuestion } from './dot-selection-retrieval';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { readPayload } from '@features/topic-quiz/session/services/verdict/earned-verdict-storage';
 import { canonicalize } from '@features/topic-quiz/session/services/verdict/local-verdict.adapter';
-import { swallow } from '@shared/utils/error-logging';
 
 type DotStatus = 'correct' | 'wrong' | 'pending';
 type DotResolved = 'correct' | 'wrong';
@@ -693,15 +690,11 @@ export class QuizDotStatusService {
       return confirmedStatus;
     }
 
-    try {
-      const sessionVal = sessionStorage.getItem(SK_DOT_CONFIRMED + index);
-      if (sessionVal === 'correct' || sessionVal === 'wrong') {
-        dotStatusCache.set(index, sessionVal);
-        this.persistence.setPersistedDotStatus(quizId, index, sessionVal);
-        return sessionVal;
-      }
-    } catch (err: unknown) {
-      swallow('quiz-dot-status.service.ts', err);
+    const sessionVal = this.persistence.readConfirmedDotStatus(index);
+    if (sessionVal) {
+      dotStatusCache.set(index, sessionVal);
+      this.persistence.setPersistedDotStatus(quizId, index, sessionVal);
+      return sessionVal;
     }
     return null;
   }
@@ -981,14 +974,8 @@ export class QuizDotStatusService {
     if (finalConfirmed === 'correct' || finalConfirmed === 'wrong') {
       return this.cacheAndReturn(c, finalConfirmed);
     }
-    try {
-      const sessionVal = sessionStorage.getItem(SK_DOT_CONFIRMED + c.index);
-      if (sessionVal === 'correct' || sessionVal === 'wrong') {
-        return this.cacheAndReturn(c, sessionVal);
-      }
-    } catch (err: unknown) {
-      swallow('quiz-dot-status.service.ts', err);
-    }
+    const sessionVal = this.persistence.readConfirmedDotStatus(c.index);
+    if (sessionVal) return this.cacheAndReturn(c, sessionVal);
 
     const earned = this.dotFromEarnedVerdict(c.quizId, c.index);
     if (earned) return this.cacheAndReturn(c, earned);
@@ -1149,13 +1136,7 @@ export class QuizDotStatusService {
     const persisted = this.persistence.getPersistedDotStatus(quizId, index);
     const confirmed =
       this.selectedOptionService.clickConfirmedDotStatus.get(index);
-    const ssStored = (() => {
-      try {
-        return sessionStorage.getItem(SK_DOT_CONFIRMED + index);
-      } catch {
-        return null;
-      }
-    })();
+    const ssStored = this.persistence.readConfirmedDotStatus(index);
 
     // 1. Ground truth: questionCorrectness
     if (scoredCorrect === true) return 'correct';

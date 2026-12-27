@@ -188,6 +188,17 @@ export class QuizPersistenceService {
   // CLICK CONFIRMED DOT STATUS (sessionStorage)
   // ═══════════════════════════════════════════════════════════════
 
+  /** The session-backed confirmed dot status for a question (the refresh/revisit fallback), or null. */
+  readConfirmedDotStatus(index: number): 'correct' | 'wrong' | null {
+    try {
+      const v = sessionStorage.getItem(SK_DOT_CONFIRMED + index);
+      return v === 'correct' || v === 'wrong' ? v : null;
+    } catch (err: unknown) {
+      swallow('quiz-persistence.service.ts', err);
+      return null;
+    }
+  }
+
   /** Clear clickConfirmedDotStatus map AND its sessionStorage backing. */
   clearClickConfirmedDotStatus(totalQuestions: number): void {
     // Clear sessionStorage entries before clearing the map
