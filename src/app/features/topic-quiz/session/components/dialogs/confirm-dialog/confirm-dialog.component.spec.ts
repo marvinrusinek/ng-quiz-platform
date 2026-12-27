@@ -228,10 +228,10 @@ describe('ConfirmDialogComponent', () => {
 
   describe('how the Restart Quiz button opens it (pinned in the source)', () => {
     const src = readFileSync(
-      join(process.cwd(), 'src/app/features/topic-quiz/session/pages/quiz/quiz.component.ts'),
+      join(process.cwd(), 'src/app/features/topic-quiz/session/pages/quiz/question-commands.ts'),
       'utf8'
     ).replace(/\r\n/g, '\n');
-    const open = /restartQuiz\(\): void \{[\s\S]*?this\.dialog\.open<[\s\S]*?\}\);\n/.exec(src)![0];
+    const open = /const restart = \(\): void => \{[\s\S]*?d\.dialog\.open<[\s\S]*?\}\);\n/.exec(src)![0];
 
     it('focuses the heading, restores focus to the opener, and keeps the panel, width and data', () => {
       expect(open).toContain("autoFocus: 'first-heading'");
@@ -245,10 +245,16 @@ describe('ConfirmDialogComponent', () => {
     });
 
     it('still restarts only when the dialog is confirmed', () => {
-      const method = /restartQuiz\(\): void \{[\s\S]*?\n  \}\n/.exec(src)![0];
+      const method = /const restart = \(\): void => \{[\s\S]*?\n  \};\n/.exec(src)![0];
       expect(method).toContain('if (!confirmed) return;');
-      expect(method).toContain('this.quizService.startNewAttempt();');
-      expect(method).toContain('this.quizSetupService.restartQuiz(this);');
+      expect(method).toContain('d.quizService.startNewAttempt();');
+      expect(method).toContain('d.resetQuiz();');
+      // The component hands the commands its own restart, so the reset still goes through the setup service with the page as its host.
+      const component = readFileSync(
+        join(process.cwd(), 'src/app/features/topic-quiz/session/pages/quiz/quiz.component.ts'),
+        'utf8'
+      ).replace(/\r\n/g, '\n');
+      expect(component).toContain('resetQuiz: () => this.quizSetupService.restartQuiz(this)');
     });
   });
 });
