@@ -8,17 +8,17 @@ import { norm } from '@shared/utils/text-norm';
  */
 
 /** The options a question falls back to when it has none of its own: the displayed ones, else the current question's, only for the CURRENT question. */
-export function fallbackOptionsFor(
-  index: number,
-  currentQuestionIndex: number,
-  optionsToDisplay: Option[],
-  currentQuestion: QuizQuestion | null
-): Option[] {
-  return index === currentQuestionIndex
-    ? Array.isArray(optionsToDisplay) && optionsToDisplay.length > 0
-      ? optionsToDisplay
-      : Array.isArray(currentQuestion?.options)
-        ? (currentQuestion!.options as Option[])
+export function fallbackOptionsFor(q: {
+  index: number;
+  currentQuestionIndex: number;
+  optionsToDisplay: Option[];
+  currentQuestion: QuizQuestion | null;
+}): Option[] {
+  return q.index === q.currentQuestionIndex
+    ? Array.isArray(q.optionsToDisplay) && q.optionsToDisplay.length > 0
+      ? q.optionsToDisplay
+      : Array.isArray(q.currentQuestion?.options)
+        ? (q.currentQuestion!.options as Option[])
         : []
     : [];
 }
@@ -46,19 +46,12 @@ export function resolveSelectionsForQuestion(
   const {
     index,
     currentQuestionIndex,
-    optionsToDisplay,
-    currentQuestion,
     question,
     serviceSelection,
     quizSelection,
     userAnswers
   } = src;
-  const currentQuestionOptions = fallbackOptionsFor(
-    index,
-    currentQuestionIndex,
-    optionsToDisplay,
-    currentQuestion
-  );
+  const currentQuestionOptions = fallbackOptionsFor(src);
   const referenceOptions =
     Array.isArray(question?.options) && question!.options.length > 0
       ? question!.options

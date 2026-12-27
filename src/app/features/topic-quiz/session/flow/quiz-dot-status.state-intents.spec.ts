@@ -134,9 +134,9 @@ describe('shared helpers', () => {
   it('fallbackOptionsFor: only the CURRENT question falls back; displayed options win over the question own options', () => {
     const shown = [{ optionId: 1, text: 'a' }] as any;
     const own = { options: [{ optionId: 2, text: 'b' }] } as any;
-    expect(fallbackOptionsFor(0, 0, shown, own)).toBe(shown);
-    expect(fallbackOptionsFor(0, 0, [], own)).toBe(own.options);
-    expect(fallbackOptionsFor(0, 0, [], null)).toEqual([]);
-    expect(fallbackOptionsFor(1, 0, shown, own)).toEqual([]);
+    expect(fallbackOptionsFor({ index: 0, currentQuestionIndex: 0, optionsToDisplay: shown, currentQuestion: own })).toBe(shown);
+    expect(fallbackOptionsFor({ index: 0, currentQuestionIndex: 0, optionsToDisplay: [], currentQuestion: own })).toBe(own.options);
+    expect(fallbackOptionsFor({ index: 0, currentQuestionIndex: 0, optionsToDisplay: [], currentQuestion: null })).toEqual([]);
+    expect(fallbackOptionsFor({ index: 1, currentQuestionIndex: 0, optionsToDisplay: shown, currentQuestion: own })).toEqual([]);
   });
 });

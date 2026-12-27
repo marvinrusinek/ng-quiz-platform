@@ -33,61 +33,43 @@ import {
   fallbackOptionsFor,
   resolveSelectionsForQuestion
 } from './dot-selection-retrieval';
-import { DotDecision, decideScoredDot } from './dot-scored-evaluation';
+import { DotDecision, ScoredDotFacts, decideScoredDot } from './dot-scored-evaluation';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 
 
-/** Threaded context for the scored-status decision branches of getQuestionStatus. */
-interface ScoredDotCtx {
+/** The fields every dot computation is keyed by. */
+interface DotQuestionParams {
   index: number;
   quizId: string;
   currentQuestionIndex: number;
+  optionsToDisplay: Option[];
+  currentQuestion: QuizQuestion | null;
+  questionsArray: QuizQuestion[];
+}
+
+/** Dot-question fields plus the selections to judge (no quiz id needed). */
+type SelectionEvalParams = Omit<DotQuestionParams, 'quizId'> & {
+  selections: SelectedOption[];
+};
+
+type DotMaps = {
   dotStatusCache: Map<number, DotStatus>;
   pendingDotStatusOverrides: Map<number, DotResolved>;
-  pendingOverrideStatus: DotResolved | undefined;
-  previousCached: DotStatus | undefined;
-  selections: Array<SelectedOption | Option>;
-  questionHasLiveSessionState: boolean;
-  scoringKey: any;
-  hasScoredState: boolean;
-  hasAuthoritativeCorrectState: boolean;
-  evaluatedStatus: boolean | null;
-  hasOptimisticCorrectSelection: boolean;
-  localStatus: DotResolved | null;
-  isLiveMultiAnswerQuestion: boolean;
-  activeClickStatus: DotResolved | undefined;
-}
+  activeDotClickStatus: Map<number, DotResolved>;
+};
 
 /** Public input shape for getQuestionStatus. */
-interface GetQuestionStatusParams {
-  index: number;
-  quizId: string;
-  currentQuestionIndex: number;
-  optionsToDisplay: Option[];
-  currentQuestion: QuizQuestion | null;
-  questionsArray: QuizQuestion[];
-  dotStatusCache: Map<number, DotStatus>;
-  pendingDotStatusOverrides: Map<number, DotResolved>;
-  activeDotClickStatus: Map<number, DotResolved>;
-  options?: { forceRecompute?: boolean };
-}
+type GetQuestionStatusParams = DotQuestionParams &
+  DotMaps & { options?: { forceRecompute?: boolean } };
 
 /** Inputs to the scored-status phase (after the early exits). */
-interface ScoredDotParams {
-  index: number;
-  quizId: string;
-  currentQuestionIndex: number;
-  optionsToDisplay: Option[];
-  currentQuestion: QuizQuestion | null;
-  questionsArray: QuizQuestion[];
-  selections: Array<SelectedOption | Option>;
-  questionHasLiveSessionState: boolean;
-  pendingOverrideStatus: DotResolved | undefined;
-  previousCached: DotStatus | undefined;
-  dotStatusCache: Map<number, DotStatus>;
-  pendingDotStatusOverrides: Map<number, DotResolved>;
-  activeDotClickStatus: Map<number, DotResolved>;
-}
+type ScoredDotParams = DotQuestionParams &
+  DotMaps & {
+    selections: Array<SelectedOption | Option>;
+    questionHasLiveSessionState: boolean;
+    pendingOverrideStatus: DotResolved | undefined;
+    previousCached: DotStatus | undefined;
+  };
 
 /**
  * Manages dot status computation, selection evaluation, and question
@@ -227,31 +209,11 @@ export class QuizDotStatusService {
   // OPTIMISTIC CORRECT SELECTION
   // ═══════════════════════════════════════════════════════════════
 
-  hasOptimisticCorrectSelection(params: {
-    index: number;
-    selections: SelectedOption[];
-    currentQuestionIndex: number;
-    optionsToDisplay: Option[];
-    currentQuestion: QuizQuestion | null;
-    questionsArray: QuizQuestion[];
-  }): boolean {
-    const {
-      index,
-      selections,
-      currentQuestionIndex,
-      optionsToDisplay,
-      currentQuestion,
-      questionsArray
-    } = params;
+  hasOptimisticCorrectSelection(params: SelectionEvalParams): boolean {
     return hasOptimisticCorrectSelection(
-      selections,
-      this.getQuestionForIndex(index, questionsArray),
-      fallbackOptionsFor(
-        index,
-        currentQuestionIndex,
-        optionsToDisplay,
-        currentQuestion
-      )
+      params.selections,
+      this.getQuestionForIndex(params.index, params.questionsArray),
+      fallbackOptionsFor(params)
     );
   }
 
@@ -259,36 +221,20 @@ export class QuizDotStatusService {
   // SELECTION CORRECTNESS EVALUATION
   // ═══════════════════════════════════════════════════════════════
 
-  evaluateSelectionCorrectness(params: {
-    index: number;
-    selections: SelectedOption[];
-    currentQuestionIndex: number;
-    optionsToDisplay: Option[];
-    currentQuestion: QuizQuestion | null;
-    questionsArray: QuizQuestion[];
-  }): boolean | null {
-    const {
-      index,
-      selections,
-      currentQuestionIndex,
-      optionsToDisplay,
-      currentQuestion,
-      questionsArray
-    } = params;
-    const question = this.getQuestionForIndex(index, questionsArray);
+  evaluateSelectionCorrectness(params: SelectionEvalParams): boolean | null {
+    const question = this.getQuestionForIndex(
+      params.index,
+      params.questionsArray
+    );
     return evaluateSelectionOutcome({
-      selections,
+      selections: params.selections,
       question,
-      fallbackOptions: fallbackOptionsFor(
-        index,
-        currentQuestionIndex,
-        optionsToDisplay,
-        currentQuestion
-      ),
+      fallbackOptions: fallbackOptionsFor(params),
       // The declared type is read from the DISPLAYED question: getQuestionForIndex indexes the CANONICAL array with what is a
       // display index, which is exactly the identity defect fixed in 95a3d3cc. Correctness still flows through the existing
       // lookup; only the type decision is anchored on the displayed question.
-      displayedQuestion: this.quizService.getDisplayedQuestion?.(index) ?? question
+      displayedQuestion:
+        this.quizService.getDisplayedQuestion?.(params.index) ?? question
     });
   }
 
@@ -296,30 +242,18 @@ export class QuizDotStatusService {
   // SELECTION RETRIEVAL
   // ═══════════════════════════════════════════════════════════════
 
-  getSelectionsForQuestion(params: {
-    index: number;
-    currentQuestionIndex: number;
-    optionsToDisplay: Option[];
-    currentQuestion: QuizQuestion | null;
-    questionsArray: QuizQuestion[];
-  }): SelectedOption[] {
-    const {
-      index,
-      currentQuestionIndex,
-      optionsToDisplay,
-      currentQuestion,
-      questionsArray
-    } = params;
+  getSelectionsForQuestion(
+    params: Omit<DotQuestionParams, 'quizId'>
+  ): SelectedOption[] {
+    const { index, questionsArray } = params;
     return resolveSelectionsForQuestion({
-      index,
-      currentQuestionIndex,
-      optionsToDisplay,
-      currentQuestion,
+      ...params,
       question:
         this.quizService.questions?.[index] ||
         questionsArray?.[index] ||
         this.quizService.activeQuiz?.questions?.[index],
-      serviceSelection: this.selectedOptionService?.selectedOptionsMap?.get(index),
+      serviceSelection:
+        this.selectedOptionService?.selectedOptionsMap?.get(index),
       quizSelection: this.quizService?.selectedOptionsMap?.get(index) as
         | SelectedOption[]
         | undefined,
@@ -397,15 +331,9 @@ export class QuizDotStatusService {
   // GET QUESTION STATUS (core dot status computation)
   // ═══════════════════════════════════════════════════════════════
 
-  getQuestionStatusSimple(params: {
-    index: number;
-    quizId: string;
-    currentQuestionIndex: number;
-    optionsToDisplay: Option[];
-    currentQuestion: QuizQuestion | null;
-    questionsArray: QuizQuestion[];
-    options?: { forceRecompute?: boolean };
-  }): 'correct' | 'wrong' | 'pending' {
+  getQuestionStatusSimple(
+    params: DotQuestionParams & { options?: { forceRecompute?: boolean } }
+  ): DotStatus {
     return this.getQuestionStatus({
       ...params,
       dotStatusCache: this.dotStatusCache,
@@ -414,14 +342,7 @@ export class QuizDotStatusService {
     });
   }
 
-  getDotClassSimple(params: {
-    index: number;
-    quizId: string;
-    currentQuestionIndex: number;
-    optionsToDisplay: Option[];
-    currentQuestion: QuizQuestion | null;
-    questionsArray: QuizQuestion[];
-  }): string {
+  getDotClassSimple(params: DotQuestionParams): string {
     return this.getDotClass({
       ...params,
       dotStatusCache: this.dotStatusCache,
@@ -562,119 +483,55 @@ export class QuizDotStatusService {
    * Extracted verbatim.
    */
   private resolveScoredDotStatus(p: ScoredDotParams): DotStatus {
-    const ctx = this.buildScoredDotCtx(p);
-    const decision = decideScoredDot({
-      index: ctx.index,
-      currentQuestionIndex: ctx.currentQuestionIndex,
-      selectionCount: ctx.selections.length,
-      questionHasLiveSessionState: ctx.questionHasLiveSessionState,
-      pendingOverrideStatus: ctx.pendingOverrideStatus,
-      activeClickStatus: ctx.activeClickStatus,
-      previousCached: ctx.previousCached,
-      hasScoredState: ctx.hasScoredState,
-      hasAuthoritativeCorrectState: ctx.hasAuthoritativeCorrectState,
-      scoredValue: this.quizService.questionCorrectness.get(ctx.scoringKey),
-      evaluatedStatus: ctx.evaluatedStatus,
-      hasOptimisticCorrectSelection: ctx.hasOptimisticCorrectSelection,
-      localStatus: ctx.localStatus,
-      isLiveMultiAnswerQuestion: ctx.isLiveMultiAnswerQuestion,
-      clickConfirmed: this.selectedOptionService.clickConfirmedDotStatus.get(
-        ctx.index
-      ),
-      lastClickedCorrect:
-        this.selectedOptionService.lastClickedCorrectByQuestion.get(ctx.index),
-      sessionConfirmed: () =>
-        this.persistence.readConfirmedDotStatus(ctx.index),
-      earnedVerdict: () => this.dotFromEarnedVerdict(ctx.quizId, ctx.index)
-    });
     return this.applyDecision(
-      ctx.quizId,
-      ctx.index,
-      decision,
-      ctx.dotStatusCache,
-      ctx.pendingDotStatusOverrides
+      p.quizId,
+      p.index,
+      decideScoredDot(this.buildScoredDotFacts(p)),
+      p.dotStatusCache,
+      p.pendingDotStatusOverrides
     );
   }
 
   /** Compute the scoring/evaluation context for the decision branches. Extracted verbatim. */
-  private buildScoredDotCtx(p: ScoredDotParams): ScoredDotCtx {
-    const {
-      index,
-      quizId,
-      currentQuestionIndex,
-      optionsToDisplay,
-      currentQuestion,
-      questionsArray,
-      selections,
-      questionHasLiveSessionState,
-      pendingOverrideStatus,
-      previousCached,
-      dotStatusCache,
-      pendingDotStatusOverrides,
-      activeDotClickStatus
-    } = p;
-
-    const { scoringKey, hasScoredState, hasAuthoritativeCorrectState } =
-      this.getScoredStateFlags(quizId, index);
-
+  private buildScoredDotFacts(p: ScoredDotParams): ScoredDotFacts {
+    const { index, quizId, selections } = p;
+    const scoredValue = this.quizService.questionCorrectness.get(
+      this.getScoringKey(quizId, index)
+    );
     const evalParams = {
       index,
       selections,
-      currentQuestionIndex,
-      optionsToDisplay,
-      currentQuestion,
-      questionsArray
+      currentQuestionIndex: p.currentQuestionIndex,
+      optionsToDisplay: p.optionsToDisplay,
+      currentQuestion: p.currentQuestion,
+      questionsArray: p.questionsArray
     };
     const evaluatedStatus =
       selections.length > 0
         ? this.evaluateSelectionCorrectness(evalParams)
         : null;
-    const hasOptimisticCorrectSelection =
-      selections.length > 0 &&
-      this.hasOptimisticCorrectSelection({ ...evalParams, selections });
-
-    const localStatus = this.persistence.getPersistedDotStatus(quizId, index);
-    const isLiveMultiAnswerQuestion = this.computeIsLiveMultiAnswer(p);
-    const activeClickStatus = activeDotClickStatus.get(index);
-
     return {
       index,
-      quizId,
-      currentQuestionIndex,
-      dotStatusCache,
-      pendingDotStatusOverrides,
-      pendingOverrideStatus,
-      previousCached,
-      selections,
-      questionHasLiveSessionState,
-      scoringKey,
-      hasScoredState,
-      hasAuthoritativeCorrectState,
+      currentQuestionIndex: p.currentQuestionIndex,
+      selectionCount: selections.length,
+      questionHasLiveSessionState: p.questionHasLiveSessionState,
+      pendingOverrideStatus: p.pendingOverrideStatus,
+      activeClickStatus: p.activeDotClickStatus.get(index),
+      previousCached: p.previousCached,
+      hasScoredState: scoredValue === true || scoredValue === false,
+      hasAuthoritativeCorrectState: scoredValue === true,
+      scoredValue,
       evaluatedStatus,
-      hasOptimisticCorrectSelection,
-      localStatus,
-      isLiveMultiAnswerQuestion,
-      activeClickStatus
-    };
-  }
-
-  /** Scoring flags from questionCorrectness for this index. Extracted verbatim. */
-  private getScoredStateFlags(
-    quizId: string,
-    index: number
-  ): {
-    scoringKey: any;
-    hasScoredState: boolean;
-    hasAuthoritativeCorrectState: boolean;
-  } {
-    const scoringKey = this.getScoringKey(quizId, index);
-    const persistedScoredValues = [
-      this.quizService.questionCorrectness.get(scoringKey)
-    ].filter((value): value is boolean => value === true || value === false);
-    return {
-      scoringKey,
-      hasScoredState: persistedScoredValues.length > 0,
-      hasAuthoritativeCorrectState: persistedScoredValues.includes(true)
+      hasOptimisticCorrectSelection:
+        selections.length > 0 &&
+        this.hasOptimisticCorrectSelection(evalParams),
+      localStatus: this.persistence.getPersistedDotStatus(quizId, index),
+      isLiveMultiAnswerQuestion: this.computeIsLiveMultiAnswer(p),
+      clickConfirmed: this.selectedOptionService.clickConfirmedDotStatus.get(index),
+      lastClickedCorrect:
+        this.selectedOptionService.lastClickedCorrectByQuestion.get(index),
+      sessionConfirmed: () => this.persistence.readConfirmedDotStatus(index),
+      earnedVerdict: () => this.dotFromEarnedVerdict(quizId, index)
     };
   }
 
@@ -683,19 +540,12 @@ export class QuizDotStatusService {
     const {
       index,
       currentQuestionIndex,
-      optionsToDisplay,
-      currentQuestion,
       questionsArray,
       selections,
       questionHasLiveSessionState
     } = p;
     const question = this.getQuestionForIndex(index, questionsArray);
-    const fallbackOptions = fallbackOptionsFor(
-      index,
-      currentQuestionIndex,
-      optionsToDisplay,
-      currentQuestion
-    );
+    const fallbackOptions = fallbackOptionsFor(p);
     const resolvedCorrectOptionCount = getResolvedCorrectOptionEntries(
       question,
       fallbackOptions
@@ -714,7 +564,7 @@ export class QuizDotStatusService {
   /** Recompute one dot from scratch (the timer-expired mark is cleared first) and cache it. */
   refreshDotStatus(
     index: number,
-    params: Parameters<QuizDotStatusService['getQuestionStatusSimple']>[0] extends infer P ? Omit<P & object, 'index' | 'options'> : never
+    params: Omit<DotQuestionParams, 'index'>
   ): void {
     this.timerExpiredUnanswered.delete(index);
     const status = this.getQuestionStatusSimple({
@@ -769,18 +619,10 @@ export class QuizDotStatusService {
   // GET DOT CLASS
   // ═══════════════════════════════════════════════════════════════
 
-  getDotClass(params: {
-    index: number;
-    quizId: string;
-    currentQuestionIndex: number;
-    optionsToDisplay: Option[];
-    currentQuestion: QuizQuestion | null;
-    questionsArray: QuizQuestion[];
-    dotStatusCache: Map<number, 'correct' | 'wrong' | 'pending'>;
-    pendingDotStatusOverrides: Map<number, 'correct' | 'wrong'>;
-    activeDotClickStatus: Map<number, 'correct' | 'wrong'>;
-    timerExpiredUnanswered: Set<number>;
-  }): string {
+  getDotClass(
+    params: DotQuestionParams &
+      DotMaps & { timerExpiredUnanswered: Set<number> }
+  ): string {
     const {
       index,
       quizId,
