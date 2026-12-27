@@ -45,13 +45,13 @@ describe('arrivalFocusTarget', () => {
 
 describe('how the Topic Quiz page uses it (pinned in the source)', () => {
   const src = readFileSync(
-    join(process.cwd(), 'src/app/features/topic-quiz/session/pages/quiz/quiz.component.ts'),
+    join(process.cwd(), 'src/app/features/topic-quiz/session/pages/quiz/quiz-focus-controller.ts'),
     'utf8'
   ).replace(/\r\n/g, '\n');
   const branch = /if \(target === 'question-text'\) \{[\s\S]*?\n          \}\n/.exec(src)![0];
 
   it('focuses the question heading without scrolling, blurring first so the same node still raises a focus event', () => {
-    expect(branch).toContain('this.qTextHeading()?.nativeElement');
+    expect(branch).toContain('d.questionText()');
     expect(branch).toContain('text.blur()');
     expect(branch).toContain('text.focus({ preventScroll: true })');
     expect(branch.indexOf('text.blur()')).toBeLessThan(branch.indexOf('text.focus('));
@@ -67,12 +67,12 @@ describe('how the Topic Quiz page uses it (pinned in the source)', () => {
     expect(branch).toContain('if (!text?.textContent?.trim()) return;');
     expect(branch).toContain('if (document.activeElement !== text) return;');
     expect(branch).not.toContain('announceQuestionArrival');
-    expect(branch).toContain('this.arrivalFocusedIndex.set(idx)');
+    expect(branch).toContain('arrivalFocusedIndex.set(idx)');
   });
 
   it('the legacy header-logo arrival (with its announcement) still follows for a resolved revisit and a reload', () => {
-    expect(src).toContain('if (!this.quizHeader()?.focusLogo()) return;');
-    expect(src).toContain('this.answerAnnouncementCoordinator.announceQuestionArrival();');
+    expect(src).toContain('if (!d.header()?.focusLogo()) return;');
+    expect(src).toContain('d.announceQuestionArrival();');
   });
 
   it('the question heading stays out of the Tab order (tabindex -1)', () => {

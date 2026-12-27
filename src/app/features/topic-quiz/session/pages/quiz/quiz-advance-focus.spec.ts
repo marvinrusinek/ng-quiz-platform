@@ -11,19 +11,13 @@ describe('QuizComponent: focus follows a correct answer to Next / Show Results',
     process.cwd(),
     'src/app/features/topic-quiz/session/pages/quiz'
   );
-  const ts = readFileSync(join(dir, 'quiz.component.ts'), 'utf8').replace(
-    /\r\n/g,
-    '\n'
-  );
+  const ts = readFileSync(join(dir, 'quiz-focus-controller.ts'), 'utf8').replace(/\r\n/g, '\n');
   const html = readFileSync(join(dir, 'quiz.component.html'), 'utf8');
   const scss = readFileSync(join(dir, 'quiz.component.scss'), 'utf8').replace(
     /\r\n/g,
     '\n'
   );
-  const effect =
-    /private readonly focusAdvanceOnCorrectResolution = effect\(\(\) => \{[\s\S]*?\n  \}\);/.exec(
-      ts
-    )![0];
+  const effect = /  effect\(\(\) => \{\n    const idx = d\.currentQuestionIndex\(\);\n    const state = d\.verdictState\(\);\n    const announced = d\.announcementSeq\(\);\n    if \(state\?\.phase === 'checking'\)[\s\S]*?\n  \}\);/.exec(ts)![0];
   const squash = (x: string): string => x.replace(/\s+/g, '');
   const flat = squash(effect);
 
@@ -32,23 +26,23 @@ describe('QuizComponent: focus follows a correct answer to Next / Show Results',
   });
 
   it('never fires after a timer expiry', () => {
-    expect(flat).toContain(squash("if (this.currentQuestionTimerExpired()) return;"));
+    expect(flat).toContain(squash("if (d.timerExpired()) return;"));
   });
 
   it('a revisit or a typed URL never moves focus: only an answer given on THIS visit, or a RELOAD of this very question, counts', () => {
-    expect(flat).toContain(squash('const answeredNow = this.quizStateService.wasInteractedThisVisit(idx);'));
+    expect(flat).toContain(squash('const answeredNow = d.wasInteractedThisVisit(idx);'));
     expect(flat).toContain(squash("if (!answeredNow && !restoredByReload) return;"));
   });
 
   it('restores focus after a refresh ONLY for the reloaded direct-entry question, once the arrival focus is in place', () => {
     expect(flat).toContain(squash("loadedNavigationType() === 'reload'"));
-    expect(flat).toContain(squash('this.quizNavigationService.directEntryIndexSig() === idx'));
-    expect(flat).toContain(squash('this.arrivalFocusedIndex() === idx'));
+    expect(flat).toContain(squash('d.directEntryIndex() === idx'));
+    expect(flat).toContain(squash('arrivalFocusedIndex() === idx'));
   });
 
   it('the arrival focus signals when it has been placed, so the restore runs AFTER the header logo focus instead of being stolen by it', () => {
     expect(ts).toMatch(
-      /this\.lastFocusedQuestionIndex = idx;\n\s*this\.arrivalFocusedIndex\.set\(idx\);/
+      /lastFocusedQuestionIndex = idx;\n\s*arrivalFocusedIndex\.set\(idx\);/
     );
   });
 
@@ -61,12 +55,12 @@ describe('QuizComponent: focus follows a correct answer to Next / Show Results',
     // the baseline is the count seen while this question's answer was being verified (phase `checking`), per question index, so a multi-answer
     // completion is recognised and an earlier partial / wrong answer's announcement is not
     expect(flat).toContain(squash("if (state?.phase === 'checking')"));
-    expect(flat).toContain(squash('this.checkingBaseline = { idx, seq: announced, focused: document.activeElement };'));
-    expect(flat).toContain(squash('this.checkingBaseline?.idx === idx ? this.checkingBaseline.seq : this.seqWhenResolved'));
+    expect(flat).toContain(squash('checkingBaseline = { idx, seq: announced, focused: document.activeElement };'));
+    expect(flat).toContain(squash('checkingBaseline?.idx === idx ? checkingBaseline.seq : seqWhenResolved'));
   });
 
   it('never takes focus back once the user has moved to another question', () => {
-    expect(flat).toContain(squash('if (this.currentQuestionIndex() !== idx) return;'));
+    expect(flat).toContain(squash('if (d.currentQuestionIndex() !== idx) return;'));
   });
 
   it('never takes focus from a control the user moved to while the answer was being verified', () => {
@@ -75,21 +69,21 @@ describe('QuizComponent: focus follows a correct answer to Next / Show Results',
   });
 
   it('needs the destination enabled: Next must be enabled, Show Results must be shown and allowed', () => {
-    expect(flat).toContain(squash('this.shouldShowResultsButton && this.resultsButtonEnabled : this.nextButtonEnabled()'));
+    expect(flat).toContain(squash('d.resultsAvailable() : d.nextEnabled()'));
     expect(flat).toContain(squash("if (!enabled) return;"));
     expect(flat).toContain(squash("if (!button || button.disabled) return;"));
   });
 
   it('focuses ONCE per resolution: a latch, released when the question is no longer resolved-correct', () => {
-    expect(flat).toContain(squash("if (this.focusedForResolutionIndex === idx) return;"));
-    expect(flat).toContain(squash("this.focusedForResolutionIndex = idx;"));
-    expect(flat).toContain(squash("if (this.focusedForResolutionIndex === idx) this.focusedForResolutionIndex = null;"));
+    expect(flat).toContain(squash("if (focusedForResolutionIndex === idx) return;"));
+    expect(flat).toContain(squash("focusedForResolutionIndex = idx;"));
+    expect(flat).toContain(squash("if (focusedForResolutionIndex === idx) focusedForResolutionIndex = null;"));
   });
 
   it('uses the render lifecycle (no timers), focuses the right button, and NEVER advances the question', () => {
     expect(flat).toContain(squash('afterNextRender('));
     expect(effect).not.toMatch(/setTimeout|setInterval|requestAnimationFrame/);
-    expect(flat).toContain(squash('isLast ? this.showResultsButtonEl() : this.nextButtonEl()'));
+    expect(flat).toContain(squash('isLast ? d.showResultsButton() : d.nextButton()'));
     expect(effect).not.toMatch(
       /advanceToNextQuestion|advanceToResults|router\.navigate|\.click\(\)/
     );

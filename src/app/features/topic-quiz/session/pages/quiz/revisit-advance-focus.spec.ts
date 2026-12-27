@@ -112,25 +112,25 @@ describe('revisiting a resolved question focuses Next / Show Results', () => {
 
 describe('QuizComponent wiring of the revisit focus (pinned in the source)', () => {
   const dir = join(process.cwd(), 'src/app/features/topic-quiz/session/pages/quiz');
-  const ts = readFileSync(join(dir, 'quiz.component.ts'), 'utf8').replace(/\r\n/g, '\n');
+  const ts = readFileSync(join(dir, 'quiz-focus-controller.ts'), 'utf8').replace(/\r\n/g, '\n');
   const flat = (x: string): string => x.replace(/\s+/g, '');
-  const effect = /private readonly focusAdvanceOnResolvedRevisit = effect\(\(\) => \{[\s\S]*?\n  \}\);/.exec(ts)![0];
+  const effect = /  effect\(\(\) => \{\n    const idx = d\.currentQuestionIndex\(\);\n    const state = d\.verdictState\(\);\n    const announced = d\.announcementSeq\(\);\n    const arrived[\s\S]*?\n  \}\);/.exec(ts)![0];
 
   it('reads only existing state: the backend verdict, the announcement count, the arrival focus and the buttons\' own enabled rules', () => {
     for (const token of [
-      'this.currentVerdictState()',
-      'this.answerAnnouncementCoordinator.announcementSeq()',
-      'this.arrivalFocusedIndex()',
-      'this.nextButtonEnabled()',
-      'this.shouldShowResultsButton && this.resultsButtonEnabled'
+      'd.verdictState()',
+      'd.announcementSeq()',
+      'arrivalFocusedIndex()',
+      'd.nextEnabled()',
+      'd.resultsAvailable()'
     ]) {
       expect(flat(effect)).toContain(flat(token));
     }
   });
 
   it('chooses Show Results on the final question and Next otherwise, and focuses with the existing helper and ring', () => {
-    expect(flat(effect)).toContain(flat('const isLast = !this.shouldShowNextButton();'));
-    expect(flat(effect)).toContain(flat('isLast ? this.showResultsButtonEl() : this.nextButtonEl()'));
+    expect(flat(effect)).toContain(flat('const isLast = !d.shouldShowNextButton();'));
+    expect(flat(effect)).toContain(flat('isLast ? d.showResultsButton() : d.nextButton()'));
     expect(flat(effect)).toContain(flat("focusWithRing(button, 'auto-focus-ring');"));
   });
 
@@ -143,31 +143,33 @@ describe('QuizComponent wiring of the revisit focus (pinned in the source)', () 
   });
 
   it('never takes focus back from a user who has moved on since the arrival focus, and ignores a superseded question', () => {
-    expect(flat(effect)).toContain(flat('if (this.currentQuestionIndex() !== idx) return;'));
-    expect(flat(effect)).toContain(flat('active !== document.body && active !== this.arrivalFocusElement'));
+    expect(flat(effect)).toContain(flat('if (d.currentQuestionIndex() !== idx) return;'));
+    expect(flat(effect)).toContain(flat('active !== document.body && active !== arrivalFocusElement'));
   });
 
   it('is latched once per arrival and the latch is released when the question changes', () => {
-    expect(flat(effect)).toContain(flat('alreadyFocusedThisArrival: this.revisitFocusedFor === idx'));
-    expect(flat(effect)).toContain(flat('this.revisitFocusedFor = idx;'));
-    expect(flat(effect)).toContain(flat('if (this.revisitFocusedFor !== null && this.revisitFocusedFor !== idx)'));
+    expect(flat(effect)).toContain(flat('alreadyFocusedThisArrival: revisitFocusedFor === idx'));
+    expect(flat(effect)).toContain(flat('revisitFocusedFor = idx;'));
+    expect(flat(effect)).toContain(flat('if (revisitFocusedFor !== null && revisitFocusedFor !== idx)'));
   });
 
   it('the arrival effect records the baseline (null for the initial arrival) and the focus holder BEFORE it announces', () => {
-    const arrival = /this\.arrivalFocusElement = document\.activeElement;[\s\S]*?announceQuestionArrival\(\);/.exec(ts)![0];
-    expect(flat(arrival)).toContain(flat('this.arrivalFocusElement = document.activeElement;'));
-    expect(flat(arrival)).toContain(flat('this.arrivalAnnouncementBaseline = isInitialArrival ? null : this.answerAnnouncementCoordinator.announcementSeq();'));
+    const arrival = /arrivalFocusElement = document\.activeElement;[\s\S]*?announceQuestionArrival\(\);/.exec(ts)![0];
+    expect(flat(arrival)).toContain(flat('arrivalFocusElement = document.activeElement;'));
+    expect(flat(arrival)).toContain(flat('arrivalAnnouncementBaseline = isInitialArrival ? null : d.announcementSeq();'));
     expect(arrival.indexOf('arrivalAnnouncementBaseline')).toBeLessThan(arrival.indexOf('announceQuestionArrival()'));
     expect(arrival.indexOf('arrivalAnnouncementBaseline')).toBeLessThan(arrival.indexOf('arrivalFocusedIndex.set(idx)'));
   });
 
   it('the existing answer-now / reload focus effect and the persistent pulse are unchanged', () => {
-    expect(ts).toContain('private readonly focusAdvanceOnCorrectResolution = effect(() => {');
+    // The answer-now / reload effect now lives in the focus controller; the pulse stays in the component.
+    const component = readFileSync(join(dir, 'quiz.component.ts'), 'utf8').replace(/\r\n/g, '\n');
+    expect(flat(ts)).toContain(flat("if (state?.phase === 'checking')"));
     expect(flat(ts)).toContain(flat("if (!answeredNow && !restoredByReload) return;"));
-    expect(flat(ts)).toContain(flat('advanceCue(): boolean {'));
+    expect(flat(component)).toContain(flat('advanceCue(): boolean {'));
     // TODO #81: the pulse also marks an EXPIRED question; the confirmed-correct condition itself is unchanged.
-    expect(flat(ts)).toContain(flat("state?.phase === 'resolved' && state.isResolvedCorrect === true"));
-    expect(flat(ts)).toContain(flat("if (!resolvedCorrect && !expired) return false;"));
+    expect(flat(component)).toContain(flat("state?.phase === 'resolved' && state.isResolvedCorrect === true"));
+    expect(flat(component)).toContain(flat("if (!resolvedCorrect && !expired) return false;"));
   });
 
   it('is Topic Quiz only: Interview Mode is not touched', () => {

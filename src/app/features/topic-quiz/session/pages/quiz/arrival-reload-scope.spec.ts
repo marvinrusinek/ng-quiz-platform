@@ -11,7 +11,7 @@ import { arrivalFocusTarget } from './revisit-advance-focus';
  */
 describe('arrival focus: the reload exception is scoped to the reloaded question', () => {
   const ts = readFileSync(
-    join(process.cwd(), 'src/app/features/topic-quiz/session/pages/quiz/quiz.component.ts'),
+    join(process.cwd(), 'src/app/features/topic-quiz/session/pages/quiz/quiz-focus-controller.ts'),
     'utf8'
   ).replace(/\r\n/g, '\n');
   const squash = (x: string): string => x.replace(/\s+/g, '');
@@ -19,7 +19,7 @@ describe('arrival focus: the reload exception is scoped to the reloaded question
   it("the 'reloaded' input requires the document reload AND that this question is the direct entry", () => {
     expect(squash(ts)).toContain(
       squash(
-        "reloaded: loadedNavigationType() === 'reload' && this.quizNavigationService.directEntryIndexSig() === idx,"
+        "reloaded: loadedNavigationType() === 'reload' && d.directEntryIndex() === idx,"
       )
     );
   });
