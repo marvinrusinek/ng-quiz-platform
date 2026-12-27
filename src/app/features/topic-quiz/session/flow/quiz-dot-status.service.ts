@@ -22,7 +22,14 @@ import {
   nonCurrentDotClass
 } from './dot-class';
 import { earnedDotStatus, isEarnedExpiredUnanswered } from './dot-earned-verdict';
-import { decideScoredDot } from './dot-scored-evaluation';
+import {
+  decideCachedShortCircuit,
+  decideCurrentNoSelection,
+  decideEarlyAuthoritativeNonCurrent,
+  decideRefreshOrFresh,
+  isQuizFreshAtQuestionOne
+} from './dot-early-exit';
+import { DotDecision, decideScoredDot } from './dot-scored-evaluation';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 
 
@@ -359,33 +366,42 @@ export class QuizDotStatusService {
   // QUIZ FRESH CHECK
   // ═══════════════════════════════════════════════════════════════
 
-  private isQuizFreshAtQuestionOne(currentQuestionIndex: number): boolean {
-    if (currentQuestionIndex !== 0) return false;
+  private isFreshQuiz(currentQuestionIndex: number): boolean {
+    return isQuizFreshAtQuestionOne({
+      currentQuestionIndex,
+      hasSelectedOptionServiceState:
+        (this.selectedOptionService?.selectedOptionsMap?.size ?? 0) > 0 ||
+        !!this.selectedOptionService?.hasRefreshBackup ||
+        (this.selectedOptionService?.clickConfirmedDotStatus?.size ?? 0) > 0,
+      hasQuizServiceSelections:
+        (this.quizService?.selectedOptionsMap?.size ?? 0) > 0,
+      hasScoredQuestions:
+        (this.quizService?.questionCorrectness?.size ?? 0) > 0,
+      hasStoredUserAnswers:
+        Array.isArray(this.quizService?.userAnswers) &&
+        this.quizService.userAnswers.some(
+          (answers: unknown) => Array.isArray(answers) && answers.length > 0
+        ),
+      hasStateServiceActivity:
+        (this.quizStateService?._answeredQuestionIndices?.size ?? 0) > 0 ||
+        (this.quizStateService?._hasUserInteracted?.size ?? 0) > 0
+    });
+  }
 
-    const hasSelectionsInSelectedOptionService =
-      (this.selectedOptionService?.selectedOptionsMap?.size ?? 0) > 0 ||
-      this.selectedOptionService?.hasRefreshBackup ||
-      (this.selectedOptionService?.clickConfirmedDotStatus?.size ?? 0) > 0;
-    const hasSelectionsInQuizService =
-      (this.quizService?.selectedOptionsMap?.size ?? 0) > 0;
-    const hasScoredQuestions =
-      (this.quizService?.questionCorrectness?.size ?? 0) > 0;
-    const hasStoredUserAnswers =
-      Array.isArray(this.quizService?.userAnswers) &&
-      this.quizService.userAnswers.some(
-        (answers: unknown) => Array.isArray(answers) && answers.length > 0
-      );
-    const hasStateServiceActivity =
-      (this.quizStateService?._answeredQuestionIndices?.size ?? 0) > 0 ||
-      (this.quizStateService?._hasUserInteracted?.size ?? 0) > 0;
-
-    return (
-      !hasSelectionsInSelectedOptionService &&
-      !hasSelectionsInQuizService &&
-      !hasScoredQuestions &&
-      !hasStoredUserAnswers &&
-      !hasStateServiceActivity
-    );
+  /** Apply a decision's writes: the cache (unless skipCache), the persisted status and the pending override. */
+  private applyDecision(
+    quizId: string,
+    index: number,
+    d: DotDecision,
+    dotStatusCache: Map<number, DotStatus>,
+    pendingDotStatusOverrides?: Map<number, DotResolved>
+  ): DotStatus {
+    if (d.persist) {
+      this.persistence.setPersistedDotStatus(quizId, index, d.status as DotResolved);
+    }
+    if (d.pendingOverride) pendingDotStatusOverrides?.set(index, d.pendingOverride);
+    if (!d.skipCache) dotStatusCache.set(index, d.status);
+    return d.status;
   }
 
   // ═══════════════════════════════════════════════════════════════
@@ -441,14 +457,14 @@ export class QuizDotStatusService {
     const forceRecompute = !!params.options?.forceRecompute;
 
     // Refresh-restore short-circuit + fresh-at-Q1 reset.
-    const early = this.tryEarlyDotExits(
-      index,
-      currentQuestionIndex,
-      dotStatusCache,
-      pendingDotStatusOverrides,
-      activeDotClickStatus
-    );
-    if (early) return early;
+    const early = decideRefreshOrFresh({
+      clickConfirmed:
+        this.selectedOptionService.clickConfirmedDotStatus.get(index),
+      hasPendingOverride: pendingDotStatusOverrides.has(index),
+      hasActiveClick: activeDotClickStatus.has(index),
+      isFresh: () => this.isFreshQuiz(currentQuestionIndex)
+    });
+    if (early) return this.applyDecision(quizId, index, early, dotStatusCache);
 
     const {
       pendingOverrideStatus,
@@ -457,35 +473,42 @@ export class QuizDotStatusService {
       selections,
       questionHasLiveSessionState
     } = this.deriveDotState(params);
+    const isCurrent = index === currentQuestionIndex;
 
-    const r2 = this.tryCachedShortCircuit({
-      index,
-      currentQuestionIndex,
-      forceRecompute,
-      dotStatusCache,
+    const shortCircuit = decideCachedShortCircuit({
       hasCachedStatus,
+      cached: dotStatusCache.get(index),
+      isCurrent,
+      forceRecompute,
       questionHasLiveSessionState,
-      selections
+      selectionCount: selections.length
     });
-    if (r2) return r2;
+    if (shortCircuit) {
+      return this.applyDecision(quizId, index, shortCircuit, dotStatusCache);
+    }
 
-    const r3 = this.tryEarlyAuthoritativeNonCurrent(
-      index,
-      quizId,
-      currentQuestionIndex,
-      dotStatusCache
-    );
-    if (r3) return r3;
+    const earlyCorrect = decideEarlyAuthoritativeNonCurrent({
+      isCurrent,
+      scoredValue: this.quizService.questionCorrectness.get(
+        this.getScoringKey(quizId, index)
+      )
+    });
+    if (earlyCorrect) {
+      return this.applyDecision(quizId, index, earlyCorrect, dotStatusCache);
+    }
 
-    if (
-      index === currentQuestionIndex &&
-      !questionHasLiveSessionState &&
-      selections.length === 0
-    ) {
-      return this.resolveCurrentNoSelection(
-        index,
+    if (isCurrent && !questionHasLiveSessionState && selections.length === 0) {
+      return this.applyDecision(
         quizId,
-        previousCached,
+        index,
+        decideCurrentNoSelection({
+          previousCached,
+          persisted: () => this.persistence.getPersistedDotStatus(quizId, index),
+          clickConfirmed:
+            this.selectedOptionService.clickConfirmedDotStatus.get(index),
+          sessionConfirmed: () => this.persistence.readConfirmedDotStatus(index),
+          earnedVerdict: () => this.dotFromEarnedVerdict(quizId, index)
+        }),
         dotStatusCache
       );
     }
@@ -544,165 +567,6 @@ export class QuizDotStatusService {
     };
   }
 
-  /** Pre-derivation early exits: refresh-restore short-circuit, then fresh-at-Q1 -> pending. Extracted verbatim. */
-  private tryEarlyDotExits(
-    index: number,
-    currentQuestionIndex: number,
-    dotStatusCache: Map<number, DotStatus>,
-    pendingDotStatusOverrides: Map<number, DotResolved>,
-    activeDotClickStatus: Map<number, DotResolved>
-  ): DotStatus | null {
-    const r1 = this.tryConfirmedOnRefresh(
-      index,
-      pendingDotStatusOverrides,
-      activeDotClickStatus,
-      dotStatusCache
-    );
-    if (r1) return r1;
-
-    if (this.isQuizFreshAtQuestionOne(currentQuestionIndex)) {
-      dotStatusCache.set(index, 'pending');
-      return 'pending';
-    }
-    return null;
-  }
-
-  /** Refresh-restore: confirmed dot color when no pending/active override exists. Extracted verbatim. */
-  private tryConfirmedOnRefresh(
-    index: number,
-    pendingDotStatusOverrides: Map<number, DotResolved>,
-    activeDotClickStatus: Map<number, DotResolved>,
-    dotStatusCache: Map<number, DotStatus>
-  ): DotStatus | null {
-    const confirmedForIndex =
-      this.selectedOptionService.clickConfirmedDotStatus.get(index);
-    if (
-      (confirmedForIndex === 'correct' || confirmedForIndex === 'wrong') &&
-      !pendingDotStatusOverrides.has(index) &&
-      !activeDotClickStatus.has(index)
-    ) {
-      dotStatusCache.set(index, confirmedForIndex);
-      return confirmedForIndex;
-    }
-    return null;
-  }
-
-  /** Short-circuit on a usable cached status (unless forceRecompute). Extracted verbatim. */
-  private tryCachedShortCircuit(p: {
-    index: number;
-    currentQuestionIndex: number;
-    forceRecompute: boolean;
-    dotStatusCache: Map<number, DotStatus>;
-    hasCachedStatus: boolean;
-    questionHasLiveSessionState: boolean;
-    selections: Array<SelectedOption | Option>;
-  }): DotStatus | null {
-    if (!p.hasCachedStatus) return null;
-    const cached = p.dotStatusCache.get(p.index)!;
-    const isCurrentQuestion = p.index === p.currentQuestionIndex;
-
-    if (!p.forceRecompute && !isCurrentQuestion && cached === 'correct') {
-      return cached;
-    }
-    if (
-      !p.forceRecompute &&
-      !isCurrentQuestion &&
-      cached === 'pending' &&
-      !p.questionHasLiveSessionState &&
-      p.selections.length === 0
-    ) {
-      return cached;
-    }
-    if (!p.forceRecompute && isCurrentQuestion && cached === 'pending') {
-      return cached;
-    }
-    return null;
-  }
-
-  /** Early authoritative-correct check for non-current questions. Extracted verbatim. */
-  private tryEarlyAuthoritativeNonCurrent(
-    index: number,
-    quizId: string,
-    currentQuestionIndex: number,
-    dotStatusCache: Map<number, DotStatus>
-  ): DotStatus | null {
-    if (index !== currentQuestionIndex) {
-      const earlyScoringKey = this.getScoringKey(quizId, index);
-      const earlyScored =
-        this.quizService.questionCorrectness.get(earlyScoringKey);
-      if (earlyScored === true) {
-        dotStatusCache.set(index, 'correct');
-        return 'correct';
-      }
-    }
-    return null;
-  }
-
-  /**
-   * Current question with no live state and no selections: restore from cache,
-   * persisted dot status, confirmed status, then sessionStorage; else pending.
-   * Extracted verbatim.
-   */
-  private resolveCurrentNoSelection(
-    index: number,
-    quizId: string,
-    previousCached: DotStatus | undefined,
-    dotStatusCache: Map<number, DotStatus>
-  ): DotStatus {
-    if (previousCached === 'correct' || previousCached === 'wrong') {
-      dotStatusCache.set(index, previousCached);
-      return previousCached;
-    }
-
-    const localStatus = this.persistence.getPersistedDotStatus(quizId, index);
-    if (localStatus === 'correct' || localStatus === 'wrong') {
-      dotStatusCache.set(index, localStatus);
-      return localStatus;
-    }
-
-    const restored = this.restoreDotFromConfirmedOrSession(
-      index,
-      quizId,
-      dotStatusCache
-    );
-    if (restored) return restored;
-
-    const earned = this.dotFromEarnedVerdict(quizId, index);
-    if (earned) {
-      dotStatusCache.set(index, earned);
-      return earned;
-    }
-
-    dotStatusCache.set(index, 'pending');
-    return 'pending';
-  }
-
-  /**
-   * Restore a confirmed dot status (cache + persist) from clickConfirmedDotStatus,
-   * then directly from sessionStorage; null when neither has a value. Extracted verbatim.
-   */
-  private restoreDotFromConfirmedOrSession(
-    index: number,
-    quizId: string,
-    dotStatusCache: Map<number, DotStatus>
-  ): DotResolved | null {
-    const confirmedStatus =
-      this.selectedOptionService.clickConfirmedDotStatus.get(index);
-    if (confirmedStatus === 'correct' || confirmedStatus === 'wrong') {
-      dotStatusCache.set(index, confirmedStatus);
-      this.persistence.setPersistedDotStatus(quizId, index, confirmedStatus);
-      return confirmedStatus;
-    }
-
-    const sessionVal = this.persistence.readConfirmedDotStatus(index);
-    if (sessionVal) {
-      dotStatusCache.set(index, sessionVal);
-      this.persistence.setPersistedDotStatus(quizId, index, sessionVal);
-      return sessionVal;
-    }
-    return null;
-  }
-
   /**
    * Build the scoring/evaluation context, then run the decision branches in
    * order: overrides -> selection-based -> authoritative/eval fallbacks.
@@ -734,18 +598,13 @@ export class QuizDotStatusService {
         this.persistence.readConfirmedDotStatus(ctx.index),
       earnedVerdict: () => this.dotFromEarnedVerdict(ctx.quizId, ctx.index)
     });
-    if (decision.persist) {
-      this.persistence.setPersistedDotStatus(
-        ctx.quizId,
-        ctx.index,
-        decision.status as DotResolved
-      );
-    }
-    if (decision.pendingOverride) {
-      ctx.pendingDotStatusOverrides.set(ctx.index, decision.pendingOverride);
-    }
-    if (!decision.skipCache) ctx.dotStatusCache.set(ctx.index, decision.status);
-    return decision.status;
+    return this.applyDecision(
+      ctx.quizId,
+      ctx.index,
+      decision,
+      ctx.dotStatusCache,
+      ctx.pendingDotStatusOverrides
+    );
   }
 
   /** Compute the scoring/evaluation context for the decision branches. Extracted verbatim. */
