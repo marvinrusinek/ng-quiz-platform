@@ -1,5 +1,15 @@
 import { test, expect, Page } from '@playwright/test';
 import { quizData, startQuizViaUi, advanceToQuestion, HEADING } from './helpers';
+import {
+  ANNOUNCER_MODES,
+  ANNOUNCER_SELECTOR,
+  announcerCount,
+  announcerMark,
+  announcerMode,
+  announcerSinceMark,
+  announcerText,
+  useAnnouncerMode
+} from './support/announcer';
 
 /**
  * Regression coverage for ONE coordinated answer-outcome announcement
@@ -64,7 +74,6 @@ import { quizData, startQuizViaUi, advanceToQuestion, HEADING } from './helpers'
  * that back to Q1 on a fresh attempt.
  */
 
-const ANNOUNCER_SELECTOR = '.visually-hidden[role="status"]';
 const MESSAGE_AREA_SELECTOR = '.message-area';
 const HEADING_SELECTOR = HEADING; // 'aqp-quiz-content h3'
 
@@ -84,11 +93,13 @@ async function reachQuestion(page: Page, oneBasedIndex: number): Promise<void> {
   await page.locator('.option-row').first().waitFor({ state: 'visible', timeout: 20_000 });
 }
 
-async function announcerText(page: Page): Promise<string> {
-  return ((await page.locator(ANNOUNCER_SELECTOR).textContent()) ?? '').trim();
-}
+// Every scenario runs through BOTH channels: `ariaNotify` (a browser that has it speaks through it and the live region stays empty) and the
+// `live-region` fallback (ariaNotify removed). See support/announcer.ts.
+for (const mode of ANNOUNCER_MODES) test.describe(`Topic Quiz answer-outcome announcer — ONE coordinated message per event (fix regression) [${mode}]`, () => {
+  test.beforeEach(async ({ page }) => {
+    await useAnnouncerMode(page, mode);
+  });
 
-test.describe('Topic Quiz answer-outcome announcer — ONE coordinated message per event (fix regression)', () => {
   test('single-answer CORRECT pick (full correctness): the announcer carries feedback AND the explanation, composed as one message', async ({ page }) => {
     const qIdx = SINGLE_ANSWER_IDX[0];
     await reachQuestion(page, qIdx + 1);
@@ -102,6 +113,7 @@ test.describe('Topic Quiz answer-outcome announcer — ONE coordinated message p
     // alone passed. Next/Previous still get the announcement; this is Q1
     // reached directly from Introduction, with no Next yet.
     await expect(page.locator(ANNOUNCER_SELECTOR)).toHaveText('');
+    expect(await announcerCount(page), 'cold start: nothing is announced through ariaNotify either').toBe(0);
 
     const correctIdx = doohickeys.questions[qIdx].options.findIndex(
       (o: any) => o.correct === true || o.correct === 'true'
@@ -235,13 +247,14 @@ test.describe('Topic Quiz answer-outcome announcer — ONE coordinated message p
     const before = await announcerText(page);
     expect(before.length).toBeGreaterThan(0);
 
+    await announcerMark(page);
     await page.locator('[aria-label="Next Question"]').click();
     await page.locator('.option-row').first().waitFor({ state: 'visible', timeout: 20_000 });
     await page.waitForTimeout(600);
 
     // Not the stale Q1 verdict. Since fc4e3109 an arrival at an unresolved question focuses its text, which is the announcement, so the
     // live region is cleared and stays empty (see a11y-navigation-announcement.spec.ts).
-    const after = await announcerText(page);
+    const after = await announcerSinceMark(page);
     expect(after).not.toBe(before);
     expect(after).toBe('');
     const focused = await page.evaluate((sel) => {
@@ -291,7 +304,13 @@ test.describe('Topic Quiz answer-outcome announcer — ONE coordinated message p
     // the clear + the real write, i.e. at least 2 mutations total here,
     // across BOTH the nav-clear and this click).
     const mutCount = await page.evaluate(() => (window as any).__mutCount);
-    expect(mutCount).toBeGreaterThanOrEqual(2);
+    if (announcerMode() === 'ariaNotify') {
+      // Each pick is its own real ariaNotify call (identical wording or not), and the live region itself is never written.
+      expect(await announcerCount(page)).toBeGreaterThanOrEqual(2);
+      expect(mutCount).toBe(0);
+    } else {
+      expect(mutCount).toBeGreaterThanOrEqual(2);
+    }
     void firstText;
   });
 
@@ -332,6 +351,7 @@ test.describe('Topic Quiz answer-outcome announcer — ONE coordinated message p
     const afterFirst = await announcerText(page);
     expect(afterFirst.length).toBeGreaterThan(0);
 
+    const countAfterFirst = await announcerCount(page);
     const mutationsBeforeSecondClick = await page.evaluate(() => (window as any).__log.length);
 
     await page.locator('.option-row').nth(wrongIdxs[1]).click();
@@ -344,10 +364,17 @@ test.describe('Topic Quiz answer-outcome announcer — ONE coordinated message p
     // Exactly ONE clear-then-set cycle for the second click: '' then the
     // real text — not zero (the original bug: silent), and not four (the
     // double-fire jitter this fix removes).
-    expect(secondClickMutations).toEqual(['', afterSecond]);
+    if (announcerMode() === 'ariaNotify') {
+      // Exactly ONE announcement for the second pick (no double-fire), and the live region itself is never written.
+      expect(await announcerCount(page)).toBe(countAfterFirst + 1);
+      expect(secondClickMutations).toEqual([]);
+    } else {
+      expect(secondClickMutations).toEqual(['', afterSecond]);
+    }
   });
 
-  test('the clear-then-restore gap is a REAL timer delay, not an instantaneous same-task write', async ({ page }) => {
+  // The clear-then-restore write only exists in the live-region fallback; ariaNotify has no such gap.
+  if (mode === 'live-region') test('the clear-then-restore gap is a REAL timer delay, not an instantaneous same-task write', async ({ page }) => {
     // Regression for the evidence-based 100ms delay (shared-option.component.ts's
     // onFeedbackAnnounced): a same-task/microtask clear-then-set was
     // confirmed (live) to still go unannounced for a repeated outcome, a
@@ -406,6 +433,7 @@ test.describe('Topic Quiz answer-outcome announcer — ONE coordinated message p
     const nextBtn = page.locator('[aria-label="Next Question"]');
     await nextBtn.waitFor({ state: 'visible', timeout: 10_000 });
     await expect(nextBtn).toBeEnabled({ timeout: 10_000 });
+    await announcerMark(page);
     await nextBtn.click();
     await page.locator('.option-row').first().waitFor({ state: 'visible', timeout: 20_000 });
 
@@ -413,7 +441,7 @@ test.describe('Topic Quiz answer-outcome announcer — ONE coordinated message p
     // stale timer would have fired by now and overwritten whatever Q2 had
     // written with Q1's OLD text. Q2's own text is announced by taking focus (fc4e3109), so the live region stays empty.
     await page.waitForTimeout(600);
-    const after = await announcerText(page);
+    const after = await announcerSinceMark(page);
     expect(after).not.toContain(doohickeys.questions[qIdx].questionText.slice(0, 20));
     expect(after).toBe('');
   });

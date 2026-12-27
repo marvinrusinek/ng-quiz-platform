@@ -19,7 +19,7 @@ async function open(page: Page, which: 'single' | 'multi', width = 1000): Promis
     requests.push(`${req.method()} ${url}`);
     const json = (body: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     if (req.method() === 'POST' && /\/attempts$/.test(url)) return json({ attemptReceipt: 'r' });
-    if (req.method() === 'POST' && /\/questions\/start$/.test(url)) return json({ questionReceipt: 'q' });
+    if (req.method() === 'POST' && /\/questions\/start$/.test(url)) return json({ questionReceipt: 'q', startedAt: Date.now(), expiresAt: Date.now() + 30_000 }); // the question-start response now requires startedAt and expiresAt (validated at the boundary, f0b0a228)
     if (req.method() === 'POST' && /\/check$/.test(url)) {
       const body = req.postDataJSON() as { questionText: string; selectedOptionTexts: string[] };
       const right = CORRECT[body.questionText] ?? [];

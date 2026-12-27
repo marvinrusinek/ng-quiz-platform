@@ -1,5 +1,14 @@
 import { test, expect, Page } from '@playwright/test';
 import { quizData, startQuizViaUi, advanceToQuestion, HEADING, NEXT_BTN, PREV_BTN } from './helpers';
+import {
+  ANNOUNCER_MODES,
+  announcerMark,
+  announcerMessages,
+  announcerMode,
+  announcerSinceMark,
+  announcerText,
+  useAnnouncerMode
+} from './support/announcer';
 
 /**
  * Regression coverage for the NAVIGATION-arrival announcement — see
@@ -48,7 +57,6 @@ import { quizData, startQuizViaUi, advanceToQuestion, HEADING, NEXT_BTN, PREV_BT
  * that back to Q1 on a fresh attempt.
  */
 
-const ANNOUNCER_SELECTOR = '.visually-hidden[role="status"]';
 const doohickeys = quizData.find((q: any) => (q.quizId || q.id) === 'fixture-doohickeys');
 
 const SINGLE_ANSWER_IDX = [0, 2, 3, 4].filter((i) =>
@@ -65,16 +73,17 @@ async function questionTextFocused(page: Page): Promise<boolean> {
   }, `${HEADING}[tabindex="-1"]`);
 }
 
-async function announcerText(page: Page): Promise<string> {
-  return ((await page.locator(ANNOUNCER_SELECTOR).textContent()) ?? '').trim();
-}
-
 /**
  * Since fc4e3109 (verified manually with Narrator) an arrival at an UNRESOLVED question focuses the question text, and that focus is the
  * announcement: the live region stays empty, so nothing is read twice. A revisit of a correctly answered or timed-out question keeps the
  * header logo and the live-region arrival announcement.
  */
-test.describe('Topic Quiz navigation-arrival announcement (focus announces an unresolved question; a resolved revisit announces through the live region)', () => {
+// Every scenario runs through BOTH channels: `ariaNotify` (the live region stays empty) and the `live-region` fallback (ariaNotify removed).
+for (const mode of ANNOUNCER_MODES) test.describe(`Topic Quiz navigation-arrival announcement (focus announces an unresolved question; a resolved revisit announces through the live region) [${mode}]`, () => {
+  test.beforeEach(async ({ page }) => {
+    await useAnnouncerMode(page, mode);
+  });
+
   test('Introduction -> Q1: the question text receives focus and the announcer stays empty', async ({ page }) => {
     // Cold-entry silence: the focused question text is the announcement, so the live region stays empty.
     const qIdx = SINGLE_ANSWER_IDX[0];
@@ -142,6 +151,7 @@ test.describe('Topic Quiz navigation-arrival announcement (focus announces an un
     const afterAnswer = await announcerText(page);
     expect(afterAnswer.length).toBeGreaterThan(0); // full-correctness feedback+FET
 
+    await announcerMark(page);
     await page.locator(NEXT_BTN).click();
     await page.locator('.option-row').first().waitFor({ state: 'visible', timeout: 20_000 });
     await page.waitForTimeout(600);
@@ -149,8 +159,8 @@ test.describe('Topic Quiz navigation-arrival announcement (focus announces an un
     // The NEW question's text holds focus and is what Narrator reads.
     expect(await questionTextFocused(page)).toBe(true);
     expect((await page.locator(HEADING).first().textContent()) ?? '').toContain(doohickeys.questions[1].questionText.slice(0, 20));
-    // The live region carries nothing: not Q1's verdict/explanation, and no duplicate of the focused text.
-    expect(await announcerText(page)).toBe('');
+    // Nothing NEW was announced (live region empty / no new ariaNotify message): not Q1's verdict/explanation, and no duplicate of the focused text.
+    expect(await announcerSinceMark(page)).toBe('');
   });
 
   test('multi-answer: the focused question text includes the "(N answers are correct)" banner', async ({ page }) => {
@@ -163,7 +173,14 @@ test.describe('Topic Quiz navigation-arrival announcement (focus announces an un
     const focusedText = ((await page.locator(HEADING).first().textContent()) ?? '').trim();
     expect(focusedText).toContain(doohickeys.questions[qIdx].questionText.slice(0, 20));
     expect(/\(\d+ answers? (is|are) correct\)/i.test(focusedText)).toBe(true);
-    expect(await announcerText(page)).toBe('');
+    if (announcerMode() === 'live-region') {
+      expect(await announcerText(page)).toBe('');
+    } else {
+      // The answers given on the way here were announced; the ARRIVAL at this unresolved question must not add its question text.
+      const spoken = await announcerMessages(page);
+      expect(spoken.some((m) => m.includes(doohickeys.questions[qIdx].questionText.slice(0, 20)))).toBe(false);
+      expect(await announcerText(page)).not.toContain(doohickeys.questions[qIdx].questionText.slice(0, 20));
+    }
   });
 
   test('an answer-outcome announcement is written after an arrival that announced nothing through the live region', async ({ page }) => {
@@ -176,11 +193,12 @@ test.describe('Topic Quiz navigation-arrival announcement (focus announces an un
     );
     await page.locator('.option-row').nth(firstCorrectIdx).click();
     await page.waitForTimeout(900);
+    await announcerMark(page);
     await page.locator(NEXT_BTN).click();
     await page.locator('.option-row').first().waitFor({ state: 'visible', timeout: 20_000 });
     await page.waitForTimeout(600);
 
-    const navAnnounced = await announcerText(page);
+    const navAnnounced = await announcerSinceMark(page);
     expect(navAnnounced).toBe('');
     expect(await questionTextFocused(page)).toBe(true);
 
