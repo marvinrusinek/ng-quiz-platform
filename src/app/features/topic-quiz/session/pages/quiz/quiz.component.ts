@@ -15,6 +15,7 @@ import {
   ViewEncapsulation
 } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
+import { QuizBannerService } from '@features/topic-quiz/session/data/quiz-banner.service';
 import { NgClass } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
@@ -99,6 +100,7 @@ import { VerdictNoticeComponent } from '../../components/verdict-notice/verdict-
 export class QuizComponent implements OnInit, AfterViewInit {
   // ── injects ─────────────────────────────────────────────────────
   private readonly dialog = inject(MatDialog);
+  private readonly bannerService = inject(QuizBannerService);
   private readonly dotStatusService = inject(QuizDotStatusService);
   private readonly nextButtonStateService = inject(NextButtonStateService);
   private readonly quizNavigationService = inject(QuizNavigationService);
@@ -373,7 +375,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
       const idx = this.quizService.getCurrentQuestionIndex();
       const total = this.totalQuestions();
       if (idx >= 0 && idx < total) {
-        this.quizService.updateBadgeText(idx + 1, total);
+        this.bannerService.updateBadgeText(idx + 1, total);
       }
       this.cdRef.markForCheck();
     }

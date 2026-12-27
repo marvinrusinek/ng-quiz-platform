@@ -11,6 +11,7 @@ import {
   signal
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { QuizBannerService } from '@features/topic-quiz/session/data/quiz-banner.service';
 import {
   IMAGE_LOADER,
   NgClass,
@@ -117,6 +118,7 @@ export class IntroductionComponent implements OnInit {
 
   // ── injects ─────────────────────────────────────────────────────
   private readonly dotStatusService = inject(QuizDotStatusService);
+  private readonly bannerService = inject(QuizBannerService);
   private readonly metadataApi = inject(TopicQuizMetadataService);
   private readonly quizDataService = inject(QuizDataService);
   private readonly quizNavigationService = inject(QuizNavigationService);
@@ -383,7 +385,7 @@ export class IntroductionComponent implements OnInit {
   ngOnInit(): void {
     // Intro imagery comes from /quizzes; the bundled value covers the gap.
     this.metadataApi.load().subscribe({ error: () => undefined });
-    this.quizService.clearStoredCorrectAnswersText();
+    this.bannerService.clearStoredCorrectAnswersText();
     this.subscribeToRouteParameters();
   }
 

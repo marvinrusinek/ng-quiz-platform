@@ -1,4 +1,5 @@
 import { Service, inject, signal } from '@angular/core';
+import { QuizBannerService } from '@features/topic-quiz/session/data/quiz-banner.service';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom, Observable, of, Subject } from 'rxjs';
@@ -40,6 +41,7 @@ import { QuizNavigationStateSyncService } from './quiz-navigation-state-sync.ser
 export class QuizNavigationService {
   // ── injects ─────────────────────────────────────────────────────
   private activatedRoute = inject(ActivatedRoute);
+  private readonly bannerService = inject(QuizBannerService);
   private explanationTextService = inject(ExplanationTextService);
   private nextButtonStateService = inject(NextButtonStateService);
   private quizDataService = inject(QuizDataService);
@@ -373,7 +375,7 @@ export class QuizNavigationService {
           qqls.emitQuestionTextSafely(trimmedQ, index);
 
           requestAnimationFrame(() => {
-            this.quizService.updateCorrectAnswersText(banner);
+            this.bannerService.updateCorrectAnswersText(banner);
           });
 
           resolve();
@@ -434,7 +436,7 @@ export class QuizNavigationService {
         const quiz = this.quizService.getActiveQuiz();
         const totalQuestions = quiz?.questions?.length ?? 0;
         if (totalQuestions > 0) {
-          this.quizService.updateBadgeText(index + 1, totalQuestions);
+          this.bannerService.updateBadgeText(index + 1, totalQuestions);
         }
       }
 

@@ -1,4 +1,5 @@
-import { ComponentRef, Service } from '@angular/core';
+import { ComponentRef, Service, inject } from '@angular/core';
+import { QuizBannerService } from '@features/topic-quiz/session/data/quiz-banner.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { debounceTime, take } from 'rxjs/operators';
@@ -25,6 +26,7 @@ interface LoadPrep {
  */
 @Service()
 export class QqcOrchQuestionLoadService {
+  private readonly bannerService = inject(QuizBannerService);
   async runLoadDynamicComponent(
     host: Host,
     question: QuizQuestion,
@@ -312,7 +314,7 @@ export class QqcOrchQuestionLoadService {
       currentQuestion: host.currentQuestion(),
       currentQuestionIndex: host.currentQuestionIndex()
     });
-    host.quizService.updateCorrectAnswersText(banner.bannerText);
+    this.bannerService.updateCorrectAnswersText(banner.bannerText);
 
     host.sharedOptionComponent?.()?.initializeOptionBindings();
     host.cdRef.markForCheck();

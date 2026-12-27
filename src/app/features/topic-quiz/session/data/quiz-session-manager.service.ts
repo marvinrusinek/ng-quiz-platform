@@ -1,4 +1,5 @@
 import { inject, Service, WritableSignal } from '@angular/core';
+import { QuizBannerService } from '@features/topic-quiz/session/data/quiz-banner.service';
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 import { BehaviorSubject, Subject } from 'rxjs';
 
@@ -55,7 +56,6 @@ export interface QuizSessionState {
   currentOptionsSig: WritableSignal<Option[]>;
   optionsSource: Subject<Option[]>;
   questionPayloadSig: WritableSignal<any>;
-  badgeTextSig: WritableSignal<string>;
 
   // Methods that need to be called
   get questions(): QuizQuestion[];
@@ -78,6 +78,7 @@ export interface QuizSessionState {
 @Service()
 export class QuizSessionManagerService {
   // ── injects ─────────────────────────────────────────────────────
+  private readonly banner = inject(QuizBannerService);
   private readonly dataLoader = inject(QuizDataLoaderService);
   private readonly optionsService = inject(QuizOptionsService);
   private readonly questionResolver = inject(QuizQuestionResolverService);
@@ -321,7 +322,7 @@ export class QuizSessionManagerService {
     } catch (err: unknown) {
       swallow('quiz-session-manager.service.ts', err);
     }
-    state.badgeTextSig.set('');
+    this.banner.badgeTextSig.set('');
     state.resetScore();
     quizResetSource.next();
     state.questionCorrectness.clear();

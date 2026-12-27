@@ -1,4 +1,5 @@
 import { Service, inject } from '@angular/core';
+import { QuizBannerService } from '@features/topic-quiz/session/data/quiz-banner.service';
 import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
@@ -46,6 +47,7 @@ export type {
 export class QuizContentLoaderService {
   // ── injects ─────────────────────────────────────────────────────
   private explanationTextService = inject(ExplanationTextService);
+  private readonly bannerService = inject(QuizBannerService);
   private fetGate = inject(QclFetGateService);
   private questionFetch = inject(QclQuestionFetchService);
   private quizService = inject(QuizService);
@@ -300,7 +302,7 @@ export class QuizContentLoaderService {
         ? getNumberOfCorrectAnswersText(bannerCount, totalOpts)
         : '';
 
-    this.quizService.updateCorrectAnswersText(banner);
+    this.bannerService.updateCorrectAnswersText(banner);
   }
 
   snapshotLeavingQuestion(params: {

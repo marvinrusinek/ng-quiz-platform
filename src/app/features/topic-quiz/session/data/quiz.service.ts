@@ -26,7 +26,6 @@ import {
 } from '@shared/models';
 
 import { QuizAnswerEvaluationService } from './quiz-answer-evaluation.service';
-import { QuizBannerService } from './quiz-banner.service';
 import { QuizDataLoaderService } from './quiz-data-loader.service';
 import { QuizOptionsService } from './quiz-options.service';
 import { QuizQuestionEmitterService } from './quiz-question-emitter.service';
@@ -50,7 +49,6 @@ import { restoreAnswersFor, shouldWipeCompletionOnRevisit } from '@features/topi
 export class QuizService {
   // ── injects ─────────────────────────────────────────────────────
   private readonly answerEvaluation = inject(QuizAnswerEvaluationService);
-  private readonly bannerService = inject(QuizBannerService);
   private readonly dataLoader = inject(QuizDataLoaderService);
   private readonly optionsService = inject(QuizOptionsService);
   private readonly questionEmitter = inject(QuizQuestionEmitterService);
@@ -180,12 +178,6 @@ export class QuizService {
 
   nextOptionsSig = signal<Option[]>([]);
 
-  public get badgeTextSig(): WritableSignal<string> {
-    return this.bannerService.badgeTextSig;
-  }
-  public get badgeText(): Observable<string> {
-    return this.bannerService.badgeText$;
-  }
 
   readonly questionsLoadedSig = signal<boolean>(false);
   questionsLoaded$ = toObservable(this.questionsLoadedSig);
@@ -571,15 +563,6 @@ export class QuizService {
     this.currentQuestionIndex = index;
   }
 
-  updateBadgeText(questionIndex: number, totalQuestions: number): void {
-    this.bannerService.updateBadgeText(questionIndex, totalQuestions);
-  }
-  updateCorrectAnswersText(newText: string): void {
-    this.bannerService.updateCorrectAnswersText(newText);
-  }
-  clearStoredCorrectAnswersText(): void {
-    this.bannerService.clearStoredCorrectAnswersText();
-  }
 
   isAnswered(questionIndex: number): Observable<boolean> {
     const options = this.selectedOptionsMap.get(questionIndex) ?? [];

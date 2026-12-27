@@ -7,6 +7,7 @@ import {
   OnInit
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { QuizBannerService } from '@features/topic-quiz/session/data/quiz-banner.service';
 
 import { MatCardModule } from '@angular/material/card';
 import {
@@ -44,6 +45,7 @@ import { TimerComponent } from './timer/timer.component';
 export class ScoreboardComponent implements OnInit {
   // ── injects ─────────────────────────────────────────────────────
   private readonly quizService = inject(QuizService);
+  private readonly bannerService = inject(QuizBannerService);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
@@ -98,7 +100,7 @@ export class ScoreboardComponent implements OnInit {
 
   // Service badge stream. Seed with '' so combineLatest emits.
   private readonly serviceBadgeText$: Observable<string> = (
-    this.quizService.badgeText as Observable<string>
+    this.bannerService.badgeText$ as Observable<string>
   ).pipe(
     startWith(''),
     map((s) => (s ?? '').trim())
@@ -187,7 +189,7 @@ export class ScoreboardComponent implements OnInit {
             this.questionNumber >= 1 ? this.questionNumber : 1;
 
           if (validQuestionNumber <= totalQuestions) {
-            this.quizService.updateBadgeText(
+            this.bannerService.updateBadgeText(
               validQuestionNumber,
               totalQuestions
             );
@@ -234,7 +236,7 @@ export class ScoreboardComponent implements OnInit {
         )
       )
       .subscribe(([displayIndex, totalQuestions]) => {
-        this.quizService.updateBadgeText(displayIndex, totalQuestions);
+        this.bannerService.updateBadgeText(displayIndex, totalQuestions);
       });
   }
 

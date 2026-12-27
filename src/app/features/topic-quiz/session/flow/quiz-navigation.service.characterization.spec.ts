@@ -13,6 +13,7 @@ import { QuestionVerdictService } from '@features/topic-quiz/session/services/ve
 import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
 import { QuizQuestionManagerService } from '@features/topic-quiz/session/flow/quizquestionmgr.service';
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
+import { QuizBannerService } from '@features/topic-quiz/session/data/quiz-banner.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
@@ -227,6 +228,8 @@ describe('QuizNavigationService characterization', () => {
         { provide: QuizQuestionManagerService, useValue: collaborator('mgr') },
         { provide: TopicQuizTypeRegistry, useValue: collaborator('registry') },
         { provide: QuizService, useValue: quizService },
+        // the badge / banner calls now go to QuizBannerService; the same recording collaborator keeps the call log
+        { provide: QuizBannerService, useValue: quizService },
         // clearAnswerStateAt / clearAllAnswerState now live on the resolution-state service; the same recording collaborator keeps the call log.
         { provide: QuestionResolutionStateService, useValue: quizService },
         { provide: QuizStateService, useValue: quizState },

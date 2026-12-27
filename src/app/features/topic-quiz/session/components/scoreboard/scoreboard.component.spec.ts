@@ -7,6 +7,7 @@ import {
 } from '@angular/router';
 import { BehaviorSubject, map, Subject } from 'rxjs';
 
+import { QuizBannerService } from '@features/topic-quiz/session/data/quiz-banner.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { ScoreboardComponent } from './scoreboard.component';
 import { ScoreComponent } from './score/score.component';
@@ -54,8 +55,13 @@ function mount(
       {
         provide: QuizService,
         useValue: {
-          badgeText: serviceBadge$.asObservable(),
-          totalQuestions$: total$.asObservable(),
+          totalQuestions$: total$.asObservable()
+        }
+      },
+      {
+        provide: QuizBannerService,
+        useValue: {
+          badgeText$: serviceBadge$.asObservable(),
           updateBadgeText
         }
       },

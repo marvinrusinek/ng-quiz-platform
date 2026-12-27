@@ -1,4 +1,5 @@
 import { Service, inject } from '@angular/core';
+import { QuizBannerService } from '@features/topic-quiz/session/data/quiz-banner.service';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { catchError, map, take } from 'rxjs/operators';
 
@@ -36,6 +37,7 @@ import { SelectionMessageService } from '@features/topic-quiz/session/services/s
 export class QclQuestionFetchService {
   // ── injects ─────────────────────────────────────────────────────
   private dotStatusService = inject(QuizDotStatusService);
+  private readonly bannerService = inject(QuizBannerService);
   private explanationTextService = inject(ExplanationTextService);
   private quizDataService = inject(QuizDataService);
   private quizQuestionDataService = inject(QuizQuestionDataService);
@@ -499,7 +501,7 @@ export class QclQuestionFetchService {
     const totalCount =
       totalQuestions > 0 ? totalQuestions : quiz.questions?.length || 0;
     if (totalCount > 0 && questionIndex >= 0) {
-      this.quizService.updateBadgeText(questionIndex + 1, totalCount);
+      this.bannerService.updateBadgeText(questionIndex + 1, totalCount);
     }
 
     const question = await firstValueFrom(

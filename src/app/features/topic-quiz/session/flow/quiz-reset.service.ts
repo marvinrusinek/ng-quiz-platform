@@ -1,4 +1,5 @@
 import { Service, inject } from '@angular/core';
+import { QuizBannerService } from '@features/topic-quiz/session/data/quiz-banner.service';
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 
 import {
@@ -35,6 +36,7 @@ import { clearPersistedProgress } from '@features/topic-quiz/session/state/quiz-
 export class QuizResetService {
   // ── injects ─────────────────────────────────────────────────────
   private dotStatusService = inject(QuizDotStatusService);
+  private readonly bannerService = inject(QuizBannerService);
   private quizShuffleService = inject(QuizShuffleService);
   private explanationTextService = inject(ExplanationTextService);
   private nextButtonStateService = inject(NextButtonStateService);
@@ -67,7 +69,7 @@ export class QuizResetService {
     postBindingCallback: () => void
   ): void {
     this.quizService.setCurrentQuestionIndex(0);
-    this.quizService.updateBadgeText(1, totalQuestions);
+    this.bannerService.updateBadgeText(1, totalQuestions);
 
     this.resetStateService.triggerResetFeedback();
     this.resetStateService.triggerResetState();
