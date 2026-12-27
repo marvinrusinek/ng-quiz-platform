@@ -1,10 +1,10 @@
 import { Service, inject } from '@angular/core';
+import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 
 import {
   SK_CORRECT_ANSWERS_COUNT,
   SK_SAVED_QUESTION_INDEX,
   SK_SELECTED_OPTIONS_MAP,
-  SK_SHUFFLED_QUESTIONS,
   SK_USER_ANSWERS
 } from '@shared/constants/session-keys';
 
@@ -35,6 +35,7 @@ import { clearPersistedProgress } from '@features/topic-quiz/session/state/quiz-
 export class QuizResetService {
   // ── injects ─────────────────────────────────────────────────────
   private dotStatusService = inject(QuizDotStatusService);
+  private quizShuffleService = inject(QuizShuffleService);
   private explanationTextService = inject(ExplanationTextService);
   private nextButtonStateService = inject(NextButtonStateService);
   private optionLockState = inject(OptionLockStateService);
@@ -229,8 +230,8 @@ export class QuizResetService {
     // Deadlines are keyed by question index, which means nothing across quizzes.
     this.questionTimingService.clearTiming();
 
+    this.quizShuffleService.clearPersistedOrder({ keepQuizId: true });
     try {
-      localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
       localStorage.removeItem(SK_USER_ANSWERS);
       localStorage.removeItem(SK_SELECTED_OPTIONS_MAP);
       localStorage.removeItem('questionCorrectness');

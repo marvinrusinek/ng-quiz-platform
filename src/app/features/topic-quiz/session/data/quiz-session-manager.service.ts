@@ -1,4 +1,5 @@
 import { inject, Service, WritableSignal } from '@angular/core';
+import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 import { BehaviorSubject, Subject } from 'rxjs';
 
 import {
@@ -16,8 +17,6 @@ import {
   SK_SAVED_QUESTION_INDEX,
   SK_SEL_Q,
   SK_SELECTED_OPTIONS_MAP,
-  SK_SHUFFLED_QUESTIONS,
-  SK_SHUFFLED_QUESTIONS_QUIZ_ID,
   SK_USER_ANSWERS
 } from '@shared/constants/session-keys';
 
@@ -84,6 +83,7 @@ export class QuizSessionManagerService {
   private readonly optionsService = inject(QuizOptionsService);
   private readonly questionResolver = inject(QuizQuestionResolverService);
   private readonly scoringService = inject(QuizScoringService);
+  private readonly shuffle = inject(QuizShuffleService);
 
   /** Remove per-question sessionStorage keys (sel_Q*, displayMode_*, multi_perfect_*, dot_confirmed_*). */
   private clearPerQuestionSessionKeys(): void {
@@ -165,21 +165,7 @@ export class QuizSessionManagerService {
   }
 
   private persistShuffledQuestions(state: QuizSessionState): void {
-    try {
-      localStorage.setItem(
-        SK_SHUFFLED_QUESTIONS,
-        JSON.stringify(state.shuffledQuestions)
-      );
-      localStorage.setItem(
-        SK_SHUFFLED_QUESTIONS_QUIZ_ID,
-        String(state.quizId ?? '')
-      );
-    } catch (err: unknown) {
-      console.error(
-        'QuizSessionManagerService.applySessionQuestions shuffled questions persist failed:',
-        err
-      );
-    }
+    this.shuffle.persistOrder(String(state.quizId ?? ''), state.shuffledQuestions);
   }
 
   // Bound the current index, publish it + the current question/options to the
@@ -312,9 +298,8 @@ export class QuizSessionManagerService {
     state.currentQuestionIndexSig.set(0);
     state.currentQuestionIndexSubject.next(0);
 
+    this.shuffle.clearPersistedOrder();
     try {
-      localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
-      localStorage.removeItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
       localStorage.removeItem('selectedOptions');
     } catch (err: unknown) {
       swallow('quiz-session-manager.service.ts', err);
@@ -362,10 +347,10 @@ export class QuizSessionManagerService {
     state.questions = [];
     state.quizCompleted = false;
 
+    this.shuffle.clearPersistedOrder({ keepQuizId: true });
     try {
       localStorage.removeItem(SK_USER_ANSWERS);
       localStorage.removeItem('questionCorrectness');
-      localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
       localStorage.removeItem(SK_SELECTED_OPTIONS_MAP);
       localStorage.removeItem('highScore');
     } catch (err: unknown) {

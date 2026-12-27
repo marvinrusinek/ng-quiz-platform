@@ -14,6 +14,7 @@ import {
   viewChild
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 import {
   IMAGE_LOADER,
   NgOptimizedImage,
@@ -44,7 +45,6 @@ import {
   SK_RESULTS_REACHED_ATTEMPT,
   SK_SEL_Q,
   SK_SELECTED_OPTIONS_MAP,
-  SK_SHUFFLED_QUESTIONS,
   SK_STARTED_QUIZ_IDS,
   SK_USER_ANSWERS
 } from '@shared/constants/session-keys';
@@ -130,6 +130,7 @@ export class ResultsComponent implements OnInit {
   private readonly dotStatusService = inject(QuizDotStatusService);
   private readonly quizService = inject(QuizService);
   private readonly finalResultStore = inject(FinalResultStoreService);
+  private readonly quizShuffleService = inject(QuizShuffleService);
   private readonly scoringService = inject(QuizScoringService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
@@ -659,10 +660,10 @@ export class ResultsComponent implements OnInit {
       localStorage.removeItem('questionCorrectness');
       localStorage.removeItem(SK_SELECTED_OPTIONS_MAP);
       localStorage.removeItem(SK_USER_ANSWERS);
-      localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
     } catch (err: unknown) {
       swallow('results.component.ts', err);
     }
+    this.quizShuffleService.clearPersistedOrder({ keepQuizId: true });
 
     // Reset to light mode when leaving results
     if (this.themeService.isDark()) {

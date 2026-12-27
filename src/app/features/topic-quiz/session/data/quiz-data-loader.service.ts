@@ -7,16 +7,10 @@ import { distinctUntilChanged, map } from 'rxjs/operators';
 
 import { Quiz, QuizQuestion, Resource } from '@shared/models';
 
-import {
-  SK_SHUFFLED_QUESTIONS,
-  SK_SHUFFLED_QUESTIONS_QUIZ_ID
-} from '@shared/constants/session-keys';
-
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 
 import { TopicQuizQuestionsService } from '@core/api/topic-quiz-questions.service';
 import { questionsFromApiViews } from '@core/api/topic-quiz-content';
-import { swallow } from '@shared/utils/error-logging';
 
 @Service()
 export class QuizDataLoaderService {
@@ -220,12 +214,7 @@ export class QuizDataLoaderService {
       normalized
     );
 
-    try {
-      localStorage.setItem(SK_SHUFFLED_QUESTIONS, JSON.stringify(shuffled));
-      localStorage.setItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID, quizId);
-    } catch (err: unknown) {
-      swallow('quiz-data-loader.service.ts', err);
-    }
+    this.quizShuffleService.persistOrder(quizId, shuffled);
 
     questionsSig.set(shuffled);
     return shuffled;

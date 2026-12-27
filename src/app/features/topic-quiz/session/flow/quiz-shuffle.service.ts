@@ -65,6 +65,30 @@ export class QuizShuffleService {
   /** True until the first loader fetch: the held order came from storage, not from this page. */
   private seededFromStorage = this.held.length > 0;
 
+  /** Persist the held order and the id of the quiz it belongs to (what a refresh restores). */
+  persistOrder(quizId: string, order: QuizQuestion[]): void {
+    try {
+      localStorage.setItem(SK_SHUFFLED_QUESTIONS, JSON.stringify(order));
+      localStorage.setItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID, quizId);
+    } catch (err: unknown) {
+      console.error('QuizShuffleService: persisting the shuffled order failed:', err);
+    }
+  }
+
+  /**
+   * Remove the persisted order. By default its quiz id goes too; `keepQuizId`
+   * leaves it (some resets always did — QuizService seeds its questions-quiz id
+   * from that key at boot, so the two are not interchangeable).
+   */
+  clearPersistedOrder(opts: { keepQuizId?: boolean } = {}): void {
+    try {
+      localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
+      if (!opts.keepQuizId) localStorage.removeItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
+    } catch (err: unknown) {
+      swallow('quiz-shuffle.service.ts#clearPersistedOrder', err);
+    }
+  }
+
   get heldOrder(): QuizQuestion[] {
     return this.held;
   }
@@ -81,12 +105,7 @@ export class QuizShuffleService {
   dropBootSeededPersistedOrder(): void {
     if (!this.seededFromStorage) return;
     this.seededFromStorage = false;
-    try {
-      localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
-      localStorage.removeItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
-    } catch (err: unknown) {
-      swallow('quiz-shuffle.service.ts#dropBootSeededPersistedOrder', err);
-    }
+    this.clearPersistedOrder();
   }
 
   /**
