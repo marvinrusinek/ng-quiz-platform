@@ -11,6 +11,7 @@ import type { QuizQuestion } from '@shared/models';
 import { OptionClickHandlerService } from '@features/topic-quiz/session/options/engine/option-click-handler.service';
 import { SharedOptionBindingService } from '@features/topic-quiz/session/options/engine/shared-option-binding.service';
 import { SocOptionUiService } from '@features/topic-quiz/session/options/engine/soc-option-ui.service';
+import { QuizAnswerEvaluationService } from '@features/topic-quiz/session/data/quiz-answer-evaluation.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 
@@ -363,12 +364,12 @@ describe('shared-option-binding resolveBuildIsMulti: declared type beats the cou
     // Declared type replaces the COUNT. It does not overrule an explicit mode
     // input, because those carry runtime intent the type cannot express.
     quizService.questions = [q(QuestionType.SingleAnswer, 1)];
-    quizService.multipleAnswer = true;
+    TestBed.inject(QuizAnswerEvaluationService).multipleAnswer = true;
     expect(buildIsMulti({ isMultiMode: false }, 0)).toBe(true);
 
     // With the flag off, the declared type still beats the COUNT — the actual
     // Stage 10 goal, unchanged.
-    quizService.multipleAnswer = false;
+    TestBed.inject(QuizAnswerEvaluationService).multipleAnswer = false;
     quizService.questions = [q(QuestionType.SingleAnswer, 3)];
     expect(buildIsMulti({ isMultiMode: false }, 0)).toBe(false);
   });

@@ -14,6 +14,7 @@ import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.serv
 import { QuizQuestionManagerService } from '@features/topic-quiz/session/flow/quizquestionmgr.service';
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { QuizBannerService } from '@features/topic-quiz/session/data/quiz-banner.service';
+import { QuizAnswerEvaluationService } from '@features/topic-quiz/session/data/quiz-answer-evaluation.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
@@ -543,13 +544,15 @@ describe('QuizNavigationService characterization', () => {
     it('for the first question: starts the attempt clean (score, answers, selections, verdicts, stored state), in order, before hydrating', async () => {
       setup();
       localStorage.setItem('questionCorrectness', 'x');
+      // the transient answers now live on the tracker (QuizAnswerEvaluationService); seed it so the reset is observable
+      TestBed.inject(QuizAnswerEvaluationService).answers = [{ optionId: 1 } as any];
 
       await service.resetUIAndNavigate(0);
 
       expect(quizService.questionCorrectness.size).toBe(0);
       expect(quizService.selectedOptionsMap.size).toBe(0);
       expect(quizService.userAnswers).toEqual([]);
-      expect(quizService.answers).toEqual([]);
+      expect(TestBed.inject(QuizAnswerEvaluationService).answers).toEqual([]);
       expect(callsOf('selected.clearAllSelectionsForQuiz')).toEqual([['q']]);
       expect(callsOf('verdicts.clearEarnedVerdicts')).toEqual([['q']]);
       expect(localStorage.getItem('questionCorrectness')).toBeNull();
