@@ -14,6 +14,11 @@ import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.s
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 
 import { QuizDotStatusService } from './quiz-dot-status.service';
+import {
+  getResolvedCorrectOptionEntries,
+  matchesAnyCorrectOption,
+  selectionMatchesOption
+} from './dot-selection-matching';
 
 /**
  * Unit coverage for QuizDotStatusService (added 2026-06-27 per the CODE_REVIEW
@@ -194,19 +199,19 @@ describe('QuizDotStatusService', () => {
   describe('selectionMatchesOption', () => {
     it('matches by optionId', () => {
       expect(
-        service.selectionMatchesOption({ optionId: 3 }, { optionId: 3 })
+        selectionMatchesOption({ optionId: 3 }, { optionId: 3 })
       ).toBe(true);
     });
 
     it('matches by normalized text (case/whitespace-insensitive)', () => {
       expect(
-        service.selectionMatchesOption({ text: '  Hello ' }, { text: 'hello' })
+        selectionMatchesOption({ text: '  Hello ' }, { text: 'hello' })
       ).toBe(true);
     });
 
     it('matches by display index when ids/text differ', () => {
       expect(
-        service.selectionMatchesOption(
+        selectionMatchesOption(
           { displayIndex: 2 } as any,
           { text: 'x' },
           2
@@ -216,17 +221,17 @@ describe('QuizDotStatusService', () => {
 
     it('returns false on mismatch and on null inputs', () => {
       expect(
-        service.selectionMatchesOption({ optionId: 1 }, { optionId: 2 })
+        selectionMatchesOption({ optionId: 1 }, { optionId: 2 })
       ).toBe(false);
-      expect(service.selectionMatchesOption(null, { optionId: 2 })).toBe(false);
-      expect(service.selectionMatchesOption({ optionId: 1 }, null)).toBe(false);
+      expect(selectionMatchesOption(null, { optionId: 2 })).toBe(false);
+      expect(selectionMatchesOption({ optionId: 1 }, null)).toBe(false);
     });
   });
 
   // ── correct-option resolution ───────────────────────────────────
   describe('getResolvedCorrectOptionEntries', () => {
     it('resolves correct options from the correct flag', () => {
-      const entries = service.getResolvedCorrectOptionEntries(multiAnswer);
+      const entries = getResolvedCorrectOptionEntries(multiAnswer);
       expect(entries.map((e) => e.option.text)).toEqual(['A', 'C']);
       expect(entries.map((e) => e.index)).toEqual([0, 2]);
     });
@@ -236,12 +241,12 @@ describe('QuizDotStatusService', () => {
         ...singleAnswer,
         answer: [{ optionId: 2, text: 'Wrong', correct: true, value: 2 }] as any
       };
-      const entries = service.getResolvedCorrectOptionEntries(q);
+      const entries = getResolvedCorrectOptionEntries(q);
       expect(entries.map((e) => e.option.optionId)).toEqual([2]);
     });
 
     it('uses fallback options when the question has none', () => {
-      const entries = service.getResolvedCorrectOptionEntries(
+      const entries = getResolvedCorrectOptionEntries(
         null,
         multiAnswer.options
       );
@@ -249,20 +254,20 @@ describe('QuizDotStatusService', () => {
     });
 
     it('returns [] when there are no options at all', () => {
-      expect(service.getResolvedCorrectOptionEntries(null, [])).toEqual([]);
+      expect(getResolvedCorrectOptionEntries(null, [])).toEqual([]);
     });
   });
 
   describe('matchesAnyCorrectOption', () => {
     it('is true for a selection of a correct option', () => {
       expect(
-        service.matchesAnyCorrectOption({ optionId: 12 }, multiAnswer)
+        matchesAnyCorrectOption({ optionId: 12 }, multiAnswer)
       ).toBe(true);
     });
 
     it('is false for a selection of an incorrect option', () => {
       expect(
-        service.matchesAnyCorrectOption({ optionId: 11 }, multiAnswer)
+        matchesAnyCorrectOption({ optionId: 11 }, multiAnswer)
       ).toBe(false);
     });
   });

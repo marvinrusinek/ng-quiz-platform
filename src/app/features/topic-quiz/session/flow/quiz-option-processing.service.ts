@@ -1,4 +1,10 @@
 import { Service, inject } from '@angular/core';
+import {
+  getResolvedCorrectOptionEntries,
+  getResolvedCorrectOptions,
+  matchesAnyCorrectOption,
+  selectionMatchesOption
+} from './dot-selection-matching';
 
 import { Option, QuizQuestion, SelectedOption } from '@shared/models';
 
@@ -214,7 +220,7 @@ export class QuizOptionProcessingService {
       [];
 
     const correctOptionsForQuestion =
-      this.dotStatusService.getResolvedCorrectOptions(
+      getResolvedCorrectOptions(
         questionForSelection as QuizQuestion | null | undefined,
         optionsForImmediateScoring
       );
@@ -455,14 +461,14 @@ export class QuizOptionProcessingService {
     this.addClickedOptionToSelections(option, currentSelections);
 
     const correctOptionEntries =
-      this.dotStatusService.getResolvedCorrectOptionEntries(
+      getResolvedCorrectOptionEntries(
         questionForSelection,
         optionsForImmediateScoring
       );
     const everyCorrectSelected = correctOptionEntries.every(
       ({ option: correctOpt, index: correctOptIndex }) =>
         currentSelections.some((selection) =>
-          this.dotStatusService.selectionMatchesOption(
+          selectionMatchesOption(
             selection,
             correctOpt,
             correctOptIndex
@@ -479,7 +485,7 @@ export class QuizOptionProcessingService {
 
     const hasIncorrectSelection = currentSelections.some(
       (selection) =>
-        !this.dotStatusService.matchesAnyCorrectOption(
+        !matchesAnyCorrectOption(
           selection,
           questionForSelection,
           optionsForImmediateScoring
@@ -487,7 +493,7 @@ export class QuizOptionProcessingService {
     );
     const hasAnyCorrectSelection =
       currentSelections.some((selection) =>
-        this.dotStatusService.matchesAnyCorrectOption(
+        matchesAnyCorrectOption(
           selection,
           questionForSelection,
           optionsForImmediateScoring
@@ -521,7 +527,7 @@ export class QuizOptionProcessingService {
       (option as any)?.checked === true ||
       (option as any)?.isSelected === true;
     const alreadyIncluded = currentSelections.some((selection) =>
-      this.dotStatusService.selectionMatchesOption(
+      selectionMatchesOption(
         selection,
         option,
         clickedIndex
@@ -547,7 +553,7 @@ export class QuizOptionProcessingService {
     );
     const clickedOptionIsCorrect =
       isOptionCorrect(option) ||
-      this.dotStatusService.matchesAnyCorrectOption(
+      matchesAnyCorrectOption(
         option as SelectedOption,
         questionForSelection,
         optionsForImmediateScoring
@@ -562,7 +568,7 @@ export class QuizOptionProcessingService {
       (option as any)?.checked ??
       (option as any)?.isSelected;
     const clickedOptionIsStillSelected = currentSelections.some((selection) =>
-      this.dotStatusService.selectionMatchesOption(
+      selectionMatchesOption(
         selection,
         option as SelectedOption,
         clickedIndex
