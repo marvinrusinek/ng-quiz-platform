@@ -188,3 +188,52 @@ export function allCorrectSelectedFromVerdict(
   }
   return null;
 }
+
+/**
+ * The AUTHORIZED correct option texts (normalised) for a question: empty until
+ * the verdict reached a terminal phase ('resolved' | 'expired'), then the
+ * server-revealed set. "Not yet authorized" is a real state and is never read
+ * as "nothing is correct" — callers branch on `size > 0`.
+ *
+ * (Moved from QuizService unchanged. Note it is stricter than
+ * `authorizedCorrectTexts` above, which treats a non-empty reveal as the
+ * authorization and ignores the phase.)
+ */
+export function authorizedCorrectTextsFor(
+  verdicts: Pick<QuestionVerdictService, 'verdictFor'> | null | undefined,
+  quizId: string,
+  questionText: string | null | undefined
+): Set<string> {
+  const key = norm(questionText);
+  if (!key || !quizId) return new Set<string>();
+
+  const state = verdicts?.verdictFor(quizId, questionText ?? '');
+  if (!state) return new Set<string>();
+  if (state.phase !== 'resolved' && state.phase !== 'expired')
+    return new Set<string>();
+
+  const texts = new Set<string>();
+  for (const text of state.correctOptionTexts ?? []) {
+    const normalized = norm(text);
+    if (normalized) texts.add(normalized);
+  }
+  return texts;
+}
+
+/**
+ * TRI-STATE: was this option authorized correct?
+ *   true   the server said this selected option is correct
+ *   false  the server said it is not
+ *   null   not authorized yet — UNKNOWN, never to be read as either
+ * Only answers about options the user actually submitted, so it reveals nothing
+ * they have not already earned. (Moved from QuizService unchanged.)
+ */
+export function authorizedOptionCorrectness(
+  verdicts: Pick<QuestionVerdictService, 'verdictForOption'> | null | undefined,
+  quizId: string,
+  questionText: string | null | undefined,
+  optionText: string | null | undefined
+): boolean | null {
+  if (!questionText || !optionText || !quizId) return null;
+  return verdicts?.verdictForOption(quizId, questionText, optionText) ?? null;
+}

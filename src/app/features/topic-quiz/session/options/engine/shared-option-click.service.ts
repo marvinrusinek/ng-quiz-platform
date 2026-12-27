@@ -15,10 +15,7 @@ import { SocOptionUiService } from './soc-option-ui.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
-import {
-  allCorrectSelectedFromVerdict,
-  verdictStateForDisplayIndex
-} from '@features/topic-quiz/session/services/verdict/authorized-correctness';
+import { allCorrectSelectedFromVerdict, verdictStateForDisplayIndex, authorizedCorrectTextsFor } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
 
@@ -456,7 +453,7 @@ export class SharedOptionClickService {
       // so before the reveal there is no correct set to rebuild from and the
       // existing indices are left exactly as they were.
       const pristineCorrectTexts =
-        this.quizService.getAuthorizedCorrectTextsForQuestion(qTextForLookup);
+        authorizedCorrectTextsFor(this.verdicts, this.quizService.quizId, qTextForLookup);
       if (pristineCorrectTexts.size > 0) {
         const rebuilt: number[] = [];
         const bindings: any[] = Array.isArray(comp.optionBindings())

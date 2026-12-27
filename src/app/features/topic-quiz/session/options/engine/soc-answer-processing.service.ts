@@ -20,10 +20,7 @@ import {
   declaredIsMultiAnswer
 } from '@shared/utils/question-type-authority';
 import type { QuestionVerdictState } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
-import {
-  allCorrectSelectedFromVerdict,
-  selectedVerdictFor
-} from '@features/topic-quiz/session/services/verdict/authorized-correctness';
+import { allCorrectSelectedFromVerdict, selectedVerdictFor, authorizedOptionCorrectness, authorizedCorrectTextsFor } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
@@ -226,7 +223,7 @@ export class SocAnswerProcessingService {
         for (const qText of candidates) {
           if (!qText) continue;
           if (
-            this.quizService.authorizedCorrectnessForOption(
+            authorizedOptionCorrectness(this.verdicts, this.quizService.quizId, 
               qText,
               clickedText
             ) === true
@@ -882,7 +879,7 @@ export class SocAnswerProcessingService {
         // AUTHORIZED REVEAL ONLY (S5-pre): empty until terminal, so the
         // existing indices survive untouched before the reveal.
         const pristineCorrectTexts =
-          this.quizService.getAuthorizedCorrectTextsForQuestion(
+          authorizedCorrectTextsFor(this.verdicts, this.quizService.quizId, 
             liveQ?.questionText
           );
         if (pristineCorrectTexts.size > 0) {
@@ -1588,14 +1585,14 @@ export class SocAnswerProcessingService {
     // but one has been picked and judged wrong, the survivor is the answer by
     // deduction from the user's own verdicts — not by reading a key.
     const authorizedCorrectAR =
-      this.quizService.getAuthorizedCorrectTextsForQuestion(
+      authorizedCorrectTextsFor(this.verdicts, this.quizService.quizId, 
         liveQAR?.questionText
       );
     // TRI-STATE, deliberately not collapsed: a null declared type means it has
     // not loaded, which is neither single nor multi. Route 2 below demands a
     // KNOWN single, so unknown declines the reveal instead of guessing.
     const declaredMultiAR: boolean | null =
-      this.quizService.isDeclaredMultiAnswer(liveQAR?.questionText) ?? null;
+      this.typeRegistry.isMultiAnswer(liveQAR?.questionText) ?? null;
     const isMultiModeAR = declaredMultiAR === true;
 
     // Collect every selected text for this question. For single-answer,
@@ -1692,7 +1689,7 @@ export class SocAnswerProcessingService {
     if (unpickedAR.length !== 1) return null;
     for (const picked of selectedTextsAR) {
       if (
-        this.quizService.authorizedCorrectnessForOption(
+        authorizedOptionCorrectness(this.verdicts, this.quizService.quizId, 
           liveQAR?.questionText,
           picked
         ) !== false

@@ -9,6 +9,7 @@ import { ExplanationTextService } from '@features/topic-quiz/session/services/ex
 import { FeedbackService } from '@features/topic-quiz/session/services/feedback/feedback.service';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
+import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
 import { SharedOptionExplanationService } from '@features/topic-quiz/session/services/shared-option/shared-option-explanation.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
@@ -182,31 +183,6 @@ beforeEach(() => {
           quizInitialState: [],
           totalQuestions: () => 1,
           getPristineCorrectTextsForQuestion: () => CORRECT_TEXTS,
-          // The DECLARED cardinality — metadata, not an answer key. Derived
-          // from the fixture's own correct-count so the single-answer test,
-          // which swaps that fixture, stays consistent without a second knob.
-          isDeclaredMultiAnswer: () =>
-            (
-              (
-                TestBed.inject(QuizService) as any
-              ).getPristineCorrectTextsForQuestion() as Set<string>
-            ).size > 1,
-          // TRI-STATE, straight off the verdict: a text the server judged
-          // answers true/false, anything it did not judge answers null.
-          authorizedCorrectnessForOption: (_q: string, optionText: string) => {
-            const judged = verdictState.selectedVerdicts?.get(norm(optionText));
-            return typeof judged === 'boolean' ? judged : null;
-          },
-          // The AUTHORIZED set, released only at a terminal verdict — the same
-          // contract production enforces. The pristine stub above stays
-          // deliberately populated: production no longer reads it, which is
-          // exactly what "the local answer key cannot authorize completion"
-          // now demonstrates.
-          getAuthorizedCorrectTextsForQuestion: () =>
-            verdictState.phase === 'resolved' ||
-            verdictState.phase === 'expired'
-              ? CORRECT_TEXTS
-              : new Set<string>(),
           ...answerStateStub(),
           quizReset$: of(undefined)
         }
@@ -233,7 +209,40 @@ beforeEach(() => {
       { provide: FeedbackService, useValue: { setCorrectMessage: () => '' } },
       {
         provide: QuestionVerdictService,
-        useValue: { verdictFor: () => verdictState }
+        useValue: {
+          // The AUTHORIZED set, released only at a terminal verdict — the same
+          // contract production enforces (authorizedCorrectTextsFor). The pristine
+          // stub above stays deliberately populated: production no longer reads
+          // it, which is exactly what "the local answer key cannot authorize
+          // completion" demonstrates.
+          verdictFor: () => ({
+            ...verdictState,
+            correctOptionTexts:
+              verdictState.phase === 'resolved' || verdictState.phase === 'expired'
+                ? [...CORRECT_TEXTS]
+                : []
+          }),
+          // TRI-STATE, straight off the verdict: a text the server judged answers
+          // true/false, anything it did not judge answers null.
+          verdictForOption: (_quizId: string, _q: string, optionText: string) => {
+            const judged = verdictState.selectedVerdicts?.get(norm(optionText));
+            return typeof judged === 'boolean' ? judged : null;
+          }
+        }
+      },
+      {
+        provide: TopicQuizTypeRegistry,
+        useValue: {
+          // The DECLARED cardinality — metadata, not an answer key. Derived from
+          // the fixture's own correct-count so the single-answer test, which swaps
+          // that fixture, stays consistent without a second knob.
+          isMultiAnswer: () =>
+            (
+              (
+                TestBed.inject(QuizService) as any
+              ).getPristineCorrectTextsForQuestion() as Set<string>
+            ).size > 1
+        }
       }
     ]
   });

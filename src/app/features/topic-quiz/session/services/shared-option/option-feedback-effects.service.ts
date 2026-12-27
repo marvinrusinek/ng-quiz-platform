@@ -1,10 +1,11 @@
 import { Service, effect, inject, untracked } from '@angular/core';
+import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import type { SharedOptionHost } from './shared-option-host.types';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
-import { verdictStateForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
+import { verdictStateForDisplayIndex, authorizedCorrectTextsFor } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { norm } from '@shared/utils/text-norm';
 
 type Host = SharedOptionHost;
@@ -23,6 +24,7 @@ type Host = SharedOptionHost;
 @Service()
 export class OptionFeedbackEffectsService {
   private readonly verdicts = inject(QuestionVerdictService);
+  private readonly typeRegistry = inject(TopicQuizTypeRegistry);
   private readonly resolutionState = inject(QuestionResolutionStateService);
 
   // What `repaintOnVerdictArrival` last actually painted, per host. A fresh
@@ -247,11 +249,11 @@ export class OptionFeedbackEffectsService {
         ?.questionText ??
       (h.quizService as any)?.questions?.[qIdx]?.questionText;
 
-    if (h.quizService.isDeclaredMultiAnswer?.(qText) !== true) return;
+    if (this.typeRegistry.isMultiAnswer(qText) !== true) return;
     if (!this.resolutionState.isMultiAnswerComplete(qIdx)) return;
 
     const pristineCorrectTexts: Set<string> =
-      h.quizService.getAuthorizedCorrectTextsForQuestion?.(qText) ??
+      authorizedCorrectTextsFor(this.verdicts, h.quizService.quizId, qText) ??
       new Set<string>();
     // No authorized set means the reveal has not been released. Disabling on
     // an empty set would grey out every option, so unknown does nothing.
@@ -346,7 +348,7 @@ export class OptionFeedbackEffectsService {
       h.quizService.questions?.[qIdx] ??
       h.currentQuestion();
     const correctTexts: Set<string> =
-      h.quizService.getAuthorizedCorrectTextsForQuestion?.(
+      authorizedCorrectTextsFor(this.verdicts, h.quizService.quizId, 
         question?.questionText
       ) ?? new Set<string>();
 

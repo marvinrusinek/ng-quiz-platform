@@ -1566,7 +1566,7 @@ export class OptionItemComponent implements OnInit {
       // completion is the verdict's own SUPERSET decision. Both `false` and
       // `null` (unknown) leave the options alone, so nothing greys out on a
       // guess.
-      if (this.quizService.isDeclaredMultiAnswer(liveQT) !== true) return;
+      if (this.typeRegistry.isMultiAnswer(liveQT) !== true) return;
       if (!this.resolutionState.isMultiAnswerComplete(_qIdx)) return;
 
       const selectionsMap = this.selectedOptionService.selectedOptionsMapSig();

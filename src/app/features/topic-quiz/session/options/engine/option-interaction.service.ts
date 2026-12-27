@@ -1,4 +1,5 @@
 import { Service, inject } from '@angular/core';
+import { authorizedOptionCorrectness } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 
 import { FeedbackProps, Option, QuestionType, QuizQuestion, SelectedOption } from '@shared/models';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
@@ -1178,7 +1179,7 @@ export class OptionInteractionService {
       // the player selected rather than loading the whole correct set from the
       // client bank. `null` is unknown and must not read as correct.
       return (
-        this.quizService.authorizedCorrectnessForOption(
+        authorizedOptionCorrectness(this.verdicts, this.quizService.quizId, 
           question?.questionText,
           optText
         ) === true
