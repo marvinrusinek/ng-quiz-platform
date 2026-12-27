@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 
-import { QuizService } from './quiz.service';
+import { FinalResultStoreService } from './final-result-store.service';
 import { QuizScoringService } from './quiz-scoring.service';
 import { SK_RESULTS_REACHED_ATTEMPT } from '@shared/constants/session-keys';
 import {
@@ -13,7 +13,7 @@ import {
  * Results fix (Finding 1) needed to hold up against: completing Quiz A,
  * starting a genuinely NEW Quiz B attempt (a different attemptId), then
  * directly opening Quiz A's results URL mid-B, before returning to complete
- * B for real. Exercises QuizService.hasValidResultFor and
+ * B for real. Exercises FinalResultStoreService.hasValidResultFor and
  * QuizScoringService.recordCompletedQuizScore exactly as
  * setCompletedQuiz()/QuizResultGuard and ngOnInit's High-Score write use
  * them, and checks the snapshot, current attempt id, results-reached marker,
@@ -31,11 +31,13 @@ import {
 function makeQuizService(
   totalQuestions: number,
   attemptId: string
-): QuizService {
-  const instance = Object.create(QuizService.prototype) as QuizService;
+): FinalResultStoreService {
+  const instance = Object.create(
+    FinalResultStoreService.prototype
+  ) as FinalResultStoreService;
   (instance as any).finalResultSig = signal<FinalResult | null>(null);
-  (instance as any).totalQuestions = signal(totalQuestions);
-  (instance as any).getCurrentAttemptId = () => attemptId;
+  (instance as any).quizService = { totalQuestions: signal(totalQuestions) };
+  (instance as any).scoringService = { getCurrentAttemptId: () => attemptId };
   return instance;
 }
 
@@ -87,7 +89,7 @@ describe('Cross-attempt sequence: A completed -> B started (new attemptId) -> di
       attA
     );
 
-    expect(quizSvc.getCurrentAttemptId()).toBe(attA);
+    expect((quizSvc as any).scoringService.getCurrentAttemptId()).toBe(attA);
     expect(sessionStorage.getItem('finalResult')).not.toBeNull();
     expect(scoringSvc.highScoresLocal).toHaveLength(1);
     expect(scoringSvc.highScoresLocal[0]).toMatchObject({
@@ -105,7 +107,7 @@ describe('Cross-attempt sequence: A completed -> B started (new attemptId) -> di
     sessionStorage.removeItem('finalResult');
     quizSvc = makeQuizService(4, attB);
 
-    expect(quizSvc.getCurrentAttemptId()).toBe(attB);
+    expect((quizSvc as any).scoringService.getCurrentAttemptId()).toBe(attB);
     expect(sessionStorage.getItem('finalResult')).toBeNull();
     expect(sessionStorage.getItem(SK_RESULTS_REACHED_ATTEMPT)).toBe(
       `quizA|${attA}`

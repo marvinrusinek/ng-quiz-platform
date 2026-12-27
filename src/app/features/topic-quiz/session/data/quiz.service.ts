@@ -17,15 +17,13 @@ import {
 import { distinctUntilChanged, map } from 'rxjs/operators';
 
 import {
-  FinalResult,
   Option,
   QuestionPayload,
   Quiz,
   QuizQuestion,
   QuizSelectionParams,
   QuizStatus,
-  SelectedOption,
-  toDurableFinalResult
+  SelectedOption
 } from '@shared/models';
 
 import { QuizAnswerEvaluationService } from './quiz-answer-evaluation.service';
@@ -42,7 +40,6 @@ import { QuestionVerdictService } from '@features/topic-quiz/session/services/ve
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 
 import {
-  SK_RESULTS_REACHED_ATTEMPT,
   SK_SHUFFLED_QUESTIONS,
   SK_SHUFFLED_QUESTIONS_QUIZ_ID,
   SK_USER_ANSWERS
@@ -50,7 +47,6 @@ import {
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
-import { clearCompletedReview } from '@features/topic-quiz/session/data/completed-review-store.service';
 import { swallow } from '@shared/utils/error-logging';
 
 @Service()
@@ -383,9 +379,6 @@ export class QuizService {
       return payload;
     })
   );
-  readonly finalResultSig = signal<FinalResult | null>(null);
-  finalResult$ = toObservable(this.finalResultSig);
-
   private readonly _preReset$ = new Subject<number>();
   // Emitted with the target question index just before navigation hydrates it
   readonly preReset$ = this._preReset$.asObservable();
@@ -1368,93 +1361,6 @@ export class QuizService {
    */
   resetQuestionPayload(): void {
     this.questionPayloadSig.set(null);
-  }
-
-  getFinalResultSnapshot(): FinalResult | null {
-    // Prefer in-memory snapshot
-    const live = this.finalResultSig();
-    if (live) return live;
-
-    // Fallback to sessionStorage (tab switch / reload safe)
-    try {
-      const raw = sessionStorage.getItem('finalResult');
-      if (!raw) return null;
-
-      // Scrubbed on READ as well as on write, so entries persisted by earlier
-      // builds stop handing back an answer key. Parsing never fails on them —
-      // the summary fields are unchanged — the reveal is simply dropped.
-      const parsed = JSON.parse(raw) as FinalResult;
-      return toDurableFinalResult(parsed);
-    } catch (err: unknown) {
-      console.error(
-        'QuizService.getFinalResultSnapshot sessionStorage parse failed:',
-        err
-      );
-      return null;
-    }
-  }
-
-  /**
-   * True when `quizId` has a legitimate completed result to show or record —
-   * either a persisted/in-memory snapshot whose OWN `quizId` matches, or the
-   * results-reached marker the real last-question flow writes for this exact
-   * quiz+attempt (`quiz.component.ts#markResultsReached`), for a completion
-   * that hasn't been snapshotted yet. Used to stop a direct or stale
-   * `/quiz/results/:quizId` navigation from borrowing whatever quiz happens
-   * to be live in memory for a DIFFERENT id.
-   */
-  hasValidResultFor(quizId: string): boolean {
-    if (!quizId) return false;
-
-    const snapshot = this.getFinalResultSnapshot();
-    if (snapshot?.quizId === quizId) return true;
-    if (snapshot) return false; // a real snapshot exists, but for another quiz
-
-    if (this.totalQuestions() <= 0) return false;
-    try {
-      const attemptId = this.getCurrentAttemptId();
-      if (!attemptId) return false;
-      return (
-        sessionStorage.getItem(SK_RESULTS_REACHED_ATTEMPT) ===
-        `${quizId}|${attemptId}`
-      );
-    } catch (err: unknown) {
-      swallow('quiz.service.ts#hasValidResultFor', err);
-      return false;
-    }
-  }
-
-  clearFinalResult(): void {
-    this.finalResultSig.set(null);
-    clearCompletedReview();
-    try {
-      sessionStorage.removeItem('finalResult');
-    } catch (err: unknown) {
-      swallow('quiz.service.ts', err);
-    }
-  }
-
-  /**
-   * Backfills the persisted result snapshot's elapsed time from a known-good
-   * LIVE reading (captured while the timer is still populated, on fresh
-   * completion). The results-page builder can race the timer and store 0; this
-   * lets the statistics view — which reads the live timer AFTER it's populated —
-   * repair the snapshot so a later revisit shows the real elapsed time. No-op
-   * for non-positive values or when there is no snapshot to patch.
-   */
-  patchFinalResultCompletionTime(completionTime: number): void {
-    if (!(completionTime > 0)) return;
-    const snapshot = this.getFinalResultSnapshot();
-    if (!snapshot) return;
-    if (snapshot.completionTime && snapshot.completionTime > 0) return;
-
-    const patched: FinalResult = { ...snapshot, completionTime };
-    if (this.finalResultSig()) this.finalResultSig.set(patched);
-    try {
-      sessionStorage.setItem('finalResult', JSON.stringify(patched));
-    } catch (err: unknown) {
-      swallow('quiz.service.ts', err);
-    }
   }
 
   resetQuizSessionForNewRun(quizId: string): void {

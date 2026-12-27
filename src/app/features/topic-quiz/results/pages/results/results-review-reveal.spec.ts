@@ -19,6 +19,7 @@ import type {
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { FinalResultStoreService } from '@features/topic-quiz/session/data/final-result-store.service';
 import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
@@ -208,6 +209,8 @@ describe("Results — late Quiz Review reveal (Option A')", () => {
         },
         { provide: QuizDotStatusService, useValue: lenient({}) },
         { provide: QuizService, useValue: quizService },
+        // The final-result methods (snapshot / validity / stream) now live on the store; the one mock object carries them.
+        { provide: FinalResultStoreService, useValue: quizService },
         { provide: QuizDataService, useValue: lenient({}) },
         { provide: QuizStateService, useValue: lenient({}) },
         {

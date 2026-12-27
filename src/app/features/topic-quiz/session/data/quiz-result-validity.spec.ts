@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 
-import { QuizService } from './quiz.service';
+import { FinalResultStoreService } from './final-result-store.service';
 import { SK_RESULTS_REACHED_ATTEMPT } from '@shared/constants/session-keys';
 import {
   toDurableFinalResult,
@@ -13,19 +13,24 @@ import {
  * quiz that was never actually completed — or whose route quizId doesn't
  * match the quiz that WAS completed — must not be treated as a valid result.
  * QuizResultGuard and ResultsComponent both gate on
- * `QuizService.hasValidResultFor`, so these tests exercise that method
- * directly, in isolation from QuizService's large constructor/DI graph
- * (Object.create sidesteps the constructor entirely — hasValidResultFor and
- * getFinalResultSnapshot only ever touch the three fields set up below).
+ * `FinalResultStoreService.hasValidResultFor`, so these tests exercise that
+ * method directly, in isolation from the DI graph (Object.create sidesteps the
+ * constructor entirely — hasValidResultFor and getFinalResultSnapshot only ever
+ * touch the three collaborators set up below).
  */
-describe('QuizService#hasValidResultFor', () => {
-  let svc: QuizService;
+describe('FinalResultStoreService#hasValidResultFor', () => {
+  let svc: FinalResultStoreService;
 
-  function makeService(totalQuestions: number, attemptId: string): QuizService {
-    const instance = Object.create(QuizService.prototype) as QuizService;
+  function makeService(
+    totalQuestions: number,
+    attemptId: string
+  ): FinalResultStoreService {
+    const instance = Object.create(
+      FinalResultStoreService.prototype
+    ) as FinalResultStoreService;
     (instance as any).finalResultSig = signal<FinalResult | null>(null);
-    (instance as any).totalQuestions = signal(totalQuestions);
-    (instance as any).getCurrentAttemptId = () => attemptId;
+    (instance as any).quizService = { totalQuestions: signal(totalQuestions) };
+    (instance as any).scoringService = { getCurrentAttemptId: () => attemptId };
     return instance;
   }
 

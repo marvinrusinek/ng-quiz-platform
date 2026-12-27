@@ -16,7 +16,7 @@ describe('SelectedOptionService.isExistingAttemptLoad (TODO #80)', () => {
   function build(opts: { hasRecord?: boolean; completed?: boolean } = {}) {
     const svc = Object.create(SelectedOptionService.prototype) as any;
     svc.progression = { hasValidRecord: jest.fn(() => opts.hasRecord ?? true) };
-    svc.quizService = { hasValidResultFor: jest.fn(() => opts.completed ?? false) };
+    svc.finalResultStore = { hasValidResultFor: jest.fn(() => opts.completed ?? false) };
     return svc;
   }
   const at = (path: string) => (globalThis as any).history.replaceState(null, '', path);

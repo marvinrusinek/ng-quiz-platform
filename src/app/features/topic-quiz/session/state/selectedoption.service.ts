@@ -32,6 +32,7 @@ import { SoundPlayerService } from '@features/topic-quiz/session/services/sound/
 import { questionTextForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import type { QuestionCheckResult } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { FinalResultStoreService } from '@features/topic-quiz/session/data/final-result-store.service';
 import { QuizScoringService } from '@features/topic-quiz/session/data/quiz-scoring.service';
 import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
 import { SelectionCrudService } from './selection-crud.service';
@@ -48,6 +49,7 @@ export class SelectedOptionService {
   private nextButtonStateService = inject(NextButtonStateService);
   private persistence = inject(SelectionPersistenceService);
   private quizService = inject(QuizService);
+  private readonly finalResultStore = inject(FinalResultStoreService);
   private progression = inject(QuizProgressionService);
   private verdicts = inject(QuestionVerdictService);
   private readonly sound = inject(SoundPlayerService);
@@ -1171,7 +1173,7 @@ export class SelectedOptionService {
       if (!match) return false;
       const quizId = decodeURIComponent(match[1]);
       if (!this.progression.hasValidRecord(quizId)) return false;
-      return !this.quizService.hasValidResultFor(quizId);
+      return !this.finalResultStore.hasValidResultFor(quizId);
     } catch {
       return false;
     }

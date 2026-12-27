@@ -57,6 +57,7 @@ import {
 } from '@shared/models';
 
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { FinalResultStoreService } from '@features/topic-quiz/session/data/final-result-store.service';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { achievementCompletionMessage } from '@features/quiz-selection/utils/achievement-progress-message';
 import { CertificateEarnedBadgeComponent } from '@features/certificates/components/certificate-earned-badge/certificate-earned-badge.component';
@@ -158,6 +159,7 @@ export class QuizSelectionComponent implements OnInit {
   private readonly logoEntrance = this.startLogoEntrance();
   private readonly heroParallax = this.startHeroParallaxAfterRender();
   private readonly quizService = inject(QuizService);
+  private readonly finalResultStore = inject(FinalResultStoreService);
   private readonly achievementService = inject(AchievementService);
   private readonly progressService = inject(ProgressService);
   private readonly learningPathService = inject(LearningPathService);
@@ -1241,7 +1243,7 @@ export class QuizSelectionComponent implements OnInit {
    */
   completedResultsLink(quiz: Quiz): string[] | null {
     return this.hasCompletedFooterLink(quiz) &&
-      this.quizService.hasValidResultFor(quiz.quizId)
+      this.finalResultStore.hasValidResultFor(quiz.quizId)
       ? ['/results/', quiz.quizId]
       : null;
   }
@@ -1250,7 +1252,7 @@ export class QuizSelectionComponent implements OnInit {
   isCornerResultsUnavailable(quiz: Quiz): boolean {
     return (
       this.getLinkRouterLink(quiz)[0] === '/results/' &&
-      !this.quizService.hasValidResultFor(quiz.quizId)
+      !this.finalResultStore.hasValidResultFor(quiz.quizId)
     );
   }
 

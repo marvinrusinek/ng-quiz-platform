@@ -9,13 +9,14 @@ import {
 
 import { quizResultGuard } from './quiz-result-guard';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { FinalResultStoreService } from '@features/topic-quiz/session/data/final-result-store.service';
 
 /**
  * Regression coverage for the direct-route Results bypass: navigating to
  * `/quiz/results/:quizId` for a quiz that was never actually completed (or
  * whose route quizId doesn't match the quiz that WAS completed) must never
  * activate the route. The guard delegates the actual validity rule to
- * QuizService.hasValidResultFor — these tests only verify the guard reads the
+ * FinalResultStoreService.hasValidResultFor — these tests only verify the guard reads the
  * right quizId and reacts correctly to that decision.
  */
 describe('QuizResultGuard (functional)', () => {
@@ -38,7 +39,7 @@ describe('QuizResultGuard (functional)', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: Router, useValue: router },
-        { provide: QuizService, useValue: quizService }
+        { provide: FinalResultStoreService, useValue: quizService }
       ]
     });
     guard = guardUnderTest(quizResultGuard);

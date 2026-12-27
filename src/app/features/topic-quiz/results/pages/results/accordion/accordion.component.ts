@@ -35,6 +35,7 @@ import {
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { FinalResultStoreService } from '@features/topic-quiz/session/data/final-result-store.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
@@ -86,6 +87,7 @@ export class AccordionComponent implements OnInit {
   private readonly explanationTextService = inject(ExplanationTextService);
   private readonly quizDataService = inject(QuizDataService);
   private readonly quizService = inject(QuizService);
+  private readonly finalResultStore = inject(FinalResultStoreService);
   private readonly selectedOptionService = inject(SelectedOptionService);
   private readonly verdicts = inject(QuestionVerdictService);
   private readonly timerService = inject(TimerService);
@@ -135,7 +137,7 @@ export class AccordionComponent implements OnInit {
   // revisit. Empty for legacy snapshots → the live derivation is used instead.
   private readonly analysisByQuestion = computed<Map<string, boolean>>(() => {
     const map = new Map<string, boolean>();
-    for (const a of this.quizService.getFinalResultSnapshot()?.analysis ?? []) {
+    for (const a of this.finalResultStore.getFinalResultSnapshot()?.analysis ?? []) {
       if (a?.questionText) map.set(norm(a.questionText), a.wasCorrect);
     }
     return map;

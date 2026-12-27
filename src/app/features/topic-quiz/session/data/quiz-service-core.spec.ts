@@ -29,6 +29,7 @@ import {
   SK_USER_ANSWERS
 } from '@shared/constants/session-keys';
 
+import { FinalResultStoreService } from './final-result-store.service';
 import { QuizService } from './quiz.service';
 
 describe('QuizService core state + query methods', () => {
@@ -230,7 +231,7 @@ describe('QuizService core state + query methods', () => {
       );
       sessionStorage.setItem(SK_COMPLETED_REVIEW, '{"v":1}');
 
-      service.clearFinalResult();
+      TestBed.inject(FinalResultStoreService).clearFinalResult();
 
       expect(sessionStorage.getItem('finalResult')).toBeNull();
       expect(sessionStorage.getItem(SK_COMPLETED_REVIEW)).toBeNull();

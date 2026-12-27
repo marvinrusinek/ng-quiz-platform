@@ -19,6 +19,7 @@ import { QuizMetadata, QuizScore } from '@shared/models';
 
 import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { FinalResultStoreService } from '@features/topic-quiz/session/data/final-result-store.service';
 import { QuizScoringService } from '@features/topic-quiz/session/data/quiz-scoring.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
@@ -45,6 +46,7 @@ export class SummaryReportComponent implements OnInit {
   // ── injects ─────────────────────────────────────────────────────
   private readonly metadataApi = inject(TopicQuizMetadataService);
   private readonly quizService = inject(QuizService);
+  private readonly finalResultStore = inject(FinalResultStoreService);
   private readonly scoringService = inject(QuizScoringService);
   private readonly timerService = inject(TimerService);
   private readonly cdRef = inject(ChangeDetectorRef);
@@ -130,13 +132,13 @@ export class SummaryReportComponent implements OnInit {
         // Fresh path: persist the displayed value durably (per-quiz) and into
         // the snapshot, so a later revisit can read it back with the same qid.
         this.timerService.setDurableCompletionTime(qid, completionTime);
-        this.quizService.patchFinalResultCompletionTime(completionTime);
+        this.finalResultStore.patchFinalResultCompletionTime(completionTime);
       } else {
         // Revisit path: the live timer was cleared on leaving Results — read the
         // durable per-quiz value, falling back to the persisted snapshot.
         completionTime =
           this.timerService.getDurableCompletionTime(qid) ||
-          this.quizService.getFinalResultSnapshot()?.completionTime ||
+          this.finalResultStore.getFinalResultSnapshot()?.completionTime ||
           0;
       }
 
@@ -174,7 +176,7 @@ export class SummaryReportComponent implements OnInit {
       // built (fresh completion) and preserved across revisits, so prefer it and
       // only fall back to now when there is no snapshot.
       const completedAt =
-        this.quizService.getFinalResultSnapshot()?.completedAt;
+        this.finalResultStore.getFinalResultSnapshot()?.completedAt;
       const attemptDateTime = completedAt ? new Date(completedAt) : new Date();
 
       // Create current score object for display

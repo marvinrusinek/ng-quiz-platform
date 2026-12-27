@@ -34,6 +34,7 @@ import { QuestionTimingService } from '@features/topic-quiz/session/services/tim
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { FinalResultStoreService, readPersistedFinalResult } from '@features/topic-quiz/session/data/final-result-store.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { ThemeService } from '@shared/services/ui/theme.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
@@ -57,6 +58,7 @@ export class ReturnComponent implements OnInit {
   private readonly questionVerdictService = inject(QuestionVerdictService);
   private readonly progressionService = inject(QuizProgressionService);
   private readonly quizService = inject(QuizService);
+  private readonly finalResultStore = inject(FinalResultStoreService);
   private readonly selectedOptionService = inject(SelectedOptionService);
   private readonly themeService = inject(ThemeService);
   private readonly timerService = inject(TimerService);
@@ -93,11 +95,8 @@ export class ReturnComponent implements OnInit {
     // Mark as completed (checkmark) whenever the quiz was actually finished,
     // regardless of score. The 100% distinction is surfaced separately via the
     // Perfect Score achievement, not the tile checkmark.
-    const snapshot = readSessionJson<{ total?: number; correct?: number }>(
-      'finalResult',
-      {}
-    );
-    const isCompleted = (snapshot.total ?? 0) > 0;
+    const snapshot = readPersistedFinalResult();
+    const isCompleted = (snapshot?.total ?? 0) > 0;
     if (id) {
       const key = isCompleted ? SK_COMPLETED_QUIZ_IDS : SK_STARTED_QUIZ_IDS;
       const existing = readSessionJson<string[]>(key, []);
@@ -141,7 +140,7 @@ export class ReturnComponent implements OnInit {
     localStorage.removeItem('questionCorrectness');
 
     // Clear “results snapshot”
-    this.quizService.clearFinalResult();
+    this.finalResultStore.clearFinalResult();
   }
 
   private resetQuizSession(id: string): void {

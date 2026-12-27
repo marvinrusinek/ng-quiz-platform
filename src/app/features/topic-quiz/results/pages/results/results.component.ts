@@ -35,8 +35,7 @@ import {
   FinalResult,
   QuizQuestion,
   QuizStatus,
-  ScoreAnalysisItem,
-  toDurableFinalResult
+  ScoreAnalysisItem
 } from '@shared/models';
 
 import {
@@ -57,6 +56,7 @@ import {
 
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { FinalResultStoreService, clearPersistedFinalResult, persistFinalResult } from '@features/topic-quiz/session/data/final-result-store.service';
 import { QuizScoringService } from '@features/topic-quiz/session/data/quiz-scoring.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
@@ -129,6 +129,7 @@ export class ResultsComponent implements OnInit {
   // ── injects ─────────────────────────────────────────────────────
   private readonly dotStatusService = inject(QuizDotStatusService);
   private readonly quizService = inject(QuizService);
+  private readonly finalResultStore = inject(FinalResultStoreService);
   private readonly scoringService = inject(QuizScoringService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
@@ -246,14 +247,14 @@ export class ResultsComponent implements OnInit {
   private readonly hasSnapshot = signal(false);
 
   // Whether the CURRENT route's quizId has a legitimate completed result
-  // (see QuizService.hasValidResultFor). Computed once per quizId by
+  // (see FinalResultStoreService.hasValidResultFor). Computed once per quizId by
   // setCompletedQuiz(), BEFORE it writes anything, and read afterward to gate
   // building a fresh snapshot and recording a High Score — so a direct/stale
   // results URL can never borrow another quiz's live score. QuizResultGuard
   // is the primary defense (this route never mounts for an invalid quizId);
   // this is a second, independent check at the write site itself.
   private routeResultIsValid = false;
-  private readonly finalResultStream = toSignal(this.quizService.finalResult$, {
+  private readonly finalResultStream = toSignal(this.finalResultStore.finalResult$, {
     initialValue: null as FinalResult | null
   });
 
@@ -263,7 +264,7 @@ export class ResultsComponent implements OnInit {
       const r = this.finalResultStream();
       if (!r) return;
 
-      // finalResultSig is a public, externally-writable signal on QuizService
+      // finalResultSig is a public, externally-writable signal on FinalResultStoreService
       // (not something only this component controls) — a value that lands
       // here can belong to ANY quiz, not necessarily the one this route is
       // showing. Never adopt it, persist it, record topic performance, or
@@ -414,7 +415,7 @@ export class ResultsComponent implements OnInit {
     const routeQuizId = this.quizId();
 
     // Try in-memory snapshot first
-    let snapshot = this.quizService.getFinalResultSnapshot();
+    let snapshot = this.finalResultStore.getFinalResultSnapshot();
 
     // A snapshot exists but belongs to a DIFFERENT quiz than this route — never
     // show or credit another quiz's result under this URL (QuizResultGuard
@@ -637,7 +638,7 @@ export class ResultsComponent implements OnInit {
       sessionStorage.removeItem('rawSelectionsMap');
       sessionStorage.removeItem(SK_SELECTED_OPTIONS_MAP);
       sessionStorage.removeItem('selectionHistory');
-      sessionStorage.removeItem('finalResult');
+      clearPersistedFinalResult();
       clearCompletedReview();
       sessionStorage.removeItem('resultsActiveSection');
 
@@ -721,7 +722,7 @@ export class ResultsComponent implements OnInit {
     // wrote for this exact quiz+attempt)? A direct/stale navigation to a
     // DIFFERENT quiz's results URL must never mark it completed or borrow
     // whatever quiz happens to be live in memory right now.
-    this.routeResultIsValid = this.quizService.hasValidResultFor(id);
+    this.routeResultIsValid = this.finalResultStore.hasValidResultFor(id);
     if (!this.routeResultIsValid) return;
 
     this.quizService.setCompletedQuizId(id);
@@ -902,16 +903,9 @@ export class ResultsComponent implements OnInit {
   }
 
   private persistResultsToSession(result: FinalResult): void {
-    try {
-      // Sanitized: the authorized reveal stays in memory for this session and
-      // never becomes a durable answer cache. See toDurableFinalResult.
-      sessionStorage.setItem(
-        'finalResult',
-        JSON.stringify(toDurableFinalResult(result))
-      );
-    } catch (err: unknown) {
-      swallow('results.component.ts', err);
-    }
+    // Sanitized inside the store: the authorized reveal stays in memory for this
+    // session and never becomes a durable answer cache. See toDurableFinalResult.
+    persistFinalResult(result);
     // The reveal the player earned goes to its own scoped record, not into the saved result.
     this.rememberReview(result);
   }

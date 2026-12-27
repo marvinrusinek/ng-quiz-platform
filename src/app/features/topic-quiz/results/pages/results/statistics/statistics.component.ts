@@ -17,6 +17,7 @@ import { QuizMetadata, QuizStatus, Resource } from '@shared/models';
 import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { TopicQuizResourcesService } from '@features/topic-quiz/session/services/api/topic-quiz-resources.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { FinalResultStoreService } from '@features/topic-quiz/session/data/final-result-store.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { wasQuestionAttempted } from '@features/topic-quiz/session/services/verdict/question-attempt';
@@ -41,6 +42,7 @@ export class StatisticsComponent implements OnInit {
   // ── injects ─────────────────────────────────────────────────────
   private readonly metadataApi = inject(TopicQuizMetadataService);
   private readonly quizService = inject(QuizService);
+  private readonly finalResultStore = inject(FinalResultStoreService);
   private readonly timerService = inject(TimerService);
   private readonly verdicts = inject(QuestionVerdictService);
   private readonly resourcesApi = inject(TopicQuizResourcesService);
@@ -264,14 +266,14 @@ export class StatisticsComponent implements OnInit {
       // keyed by qid) and into the snapshot, so a later revisit can read it back
       // with the same qid.
       this.timerService.setDurableCompletionTime(qid, totalElapsedTime);
-      this.quizService.patchFinalResultCompletionTime(totalElapsedTime);
+      this.finalResultStore.patchFinalResultCompletionTime(totalElapsedTime);
     } else {
       // Revisit path: the live timer was cleared on leaving Results. Read the
       // elapsed time from the durable per-quiz store (survives leaving Results),
       // falling back to the snapshot.
       totalElapsedTime =
         this.timerService.getDurableCompletionTime(qid) ||
-        this.quizService.getFinalResultSnapshot()?.completionTime ||
+        this.finalResultStore.getFinalResultSnapshot()?.completionTime ||
         0;
     }
 

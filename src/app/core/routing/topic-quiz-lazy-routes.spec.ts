@@ -9,6 +9,7 @@ import { quizResultGuard } from '@features/topic-quiz/guards/quiz-result-guard';
 import { QUIZ_SESSION_ROUTES } from '@features/topic-quiz/session/quiz-session.routes';
 import { QuizResolverService } from '@features/topic-quiz/session/flow/quiz-resolver.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { FinalResultStoreService } from '@features/topic-quiz/session/data/final-result-store.service';
 
 /**
  * Introduction and Results are lazy components (Phase 5). The Topic Quiz question route is a lazy ROUTE CONFIG (Phase 6C): its guard,
@@ -181,7 +182,7 @@ describe('Topic Quiz routes: the chunk is fetched only AFTER the guard approves,
       providers: [
         provideRouter(testRoutes()),
         {
-          provide: QuizService,
+          provide: FinalResultStoreService,
           useValue: {
             hasValidResultFor: (id: string) => valid && id === 'rxjs'
           }

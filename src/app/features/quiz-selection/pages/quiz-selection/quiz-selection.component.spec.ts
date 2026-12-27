@@ -31,6 +31,7 @@ jest.mock('@features/quiz-selection/components/image-preview-dialog/open-image-p
   openImagePreview: jest.fn().mockResolvedValue(undefined)
 }));
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { FinalResultStoreService } from '@features/topic-quiz/session/data/final-result-store.service';
 import { AchievementService } from '@features/progress/services/achievements/achievement.service';
 import { ProgressService } from '@features/progress/services/progress.service';
 import { BestScoreService } from '@features/progress/services/best-score.service';
@@ -5477,8 +5478,13 @@ describe('QuizSelectionComponent — completed tile has one check', () => {
               continueQuizId: '',
               quizCompleted: false
             }),
-            hasValidResultFor: (id: string) => id === opts.resultFor,
             quizCompleted: false
+          }
+        },
+        {
+          provide: FinalResultStoreService,
+          useValue: {
+            hasValidResultFor: (id: string) => id === opts.resultFor
           }
         },
         {
@@ -5607,7 +5613,7 @@ describe('QuizSelectionComponent — completed tile has one check', () => {
               } as any,
               q
             ),
-          quizService: { hasValidResultFor: () => hasResult }
+          finalResultStore: { hasValidResultFor: () => hasResult }
         } as any,
         { quizId } as any
       )
@@ -5649,7 +5655,7 @@ describe('QuizSelectionComponent — completed tile has one check', () => {
       QuizSelectionComponent.prototype.isCornerResultsUnavailable.call(
         {
           getLinkRouterLink: () => route,
-          quizService: { hasValidResultFor: () => hasResult }
+          finalResultStore: { hasValidResultFor: () => hasResult }
         } as any,
         { quizId: 'a' } as any
       );

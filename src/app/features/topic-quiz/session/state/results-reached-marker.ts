@@ -5,7 +5,7 @@ type GetAttemptId = () => string;
 
 /**
  * The Results round-trip marker belongs to one quiz and one attempt.
- * Keep its persisted format compatible with QuizService.hasValidResultFor.
+ * Keep its persisted format compatible with FinalResultStoreService.hasValidResultFor.
  * A new attempt invalidates an older marker without deleting it.
  */
 function resultsReachedToken(quizId: string, getAttemptId: GetAttemptId): string {

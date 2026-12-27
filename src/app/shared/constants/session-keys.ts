@@ -16,6 +16,8 @@ export const SK_IS_ANSWERED = 'isAnswered';
 // in-memory answered evidence). Self-invalidating: Restart / a new attempt mints
 // a new attemptId, so a stale marker stops matching without any explicit clear.
 export const SK_RESULTS_REACHED_ATTEMPT = 'resultsReachedAttempt';
+/** The persisted (scrubbed) Topic Quiz final-result snapshot. Read/written ONLY by final-result-store.service.ts. */
+export const SK_FINAL_RESULT = 'finalResult';
 export const SK_SAVED_QUESTION_INDEX = 'savedQuestionIndex';
 // The FURTHEST 1-based question index the current attempt has legitimately
 // unlocked (QuizGuard's own source of truth for the direct-route progression

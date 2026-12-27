@@ -1,4 +1,5 @@
 import { Service, inject } from '@angular/core';
+import { clearPersistedFinalResult } from '@features/topic-quiz/session/data/final-result-store.service';
 
 import {
   SK_COMPLETED_QUIZ_IDS,
@@ -225,7 +226,7 @@ export class QuizPersistenceService {
       sessionStorage.removeItem('rawSelectionsMap');
       sessionStorage.removeItem('selectionHistory');
       sessionStorage.removeItem(SK_IS_ANSWERED);
-      sessionStorage.removeItem('finalResult');
+      clearPersistedFinalResult();
       clearCompletedReview();
       sessionStorage.removeItem('elapsedTimes');
       sessionStorage.removeItem('completionTime');
