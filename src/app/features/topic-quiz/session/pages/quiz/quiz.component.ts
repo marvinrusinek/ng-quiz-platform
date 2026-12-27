@@ -456,7 +456,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
   }
 
   updateDotStatus(index: number): void {
-    this.dotStatusService.timerExpiredUnanswered.delete(index);
+    this.dotStatusService.clearTimerExpired(index);
     let status = this.getQuestionStatus(index, { forceRecompute: true });
 
     // Override with confirmed click status when it's more authoritative
@@ -471,7 +471,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
       }
     }
 
-    this.dotStatusService.dotStatusCache.set(index, status);
+    this.dotStatusService.setCachedStatus(index, status);
     this.cdRef.markForCheck();
   }
 
@@ -486,7 +486,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
   // committed — distinct from the generic 'pending' (unanswered) state.
   isDotTimedOut(index: number): boolean {
     return (
-      this.dotStatusService.timerExpiredUnanswered.has(index) ||
+      this.dotStatusService.hasTimerExpired(index) ||
       this.dotStatusService.isExpiredUnanswered(this.quizId(), index)
     );
   }

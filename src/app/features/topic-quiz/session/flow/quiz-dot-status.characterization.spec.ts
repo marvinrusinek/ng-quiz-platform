@@ -44,7 +44,7 @@ beforeEach(() => {
     lastClickedCorrectByQuestion: new Map(),
     hasRefreshBackup: false
   };
-  persistence = { getPersistedDotStatus: jest.fn(() => null), setPersistedDotStatus: jest.fn() };
+  persistence = { readConfirmedDotStatus: (i: number) => { const v = sessionStorage.getItem('dot_confirmed_' + i); return v === 'correct' || v === 'wrong' ? v : null; }, getPersistedDotStatus: jest.fn(() => null), setPersistedDotStatus: jest.fn() };
   quizState = { hasUserInteracted: jest.fn(() => false), _answeredQuestionIndices: new Set(), _hasUserInteracted: new Set() };
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
@@ -245,9 +245,9 @@ describe('dot class / status matrix (through the Simple entry points the compone
   });
 
   it('QUIRK (pinned, not endorsed): the cache ALONE does not turn a non-current dot green/red — it is only a short-circuit over live state', () => {
-    service.dotStatusCache.set(1, 'correct');
+    (service as any).dotStatusCache.set(1, 'correct');
     expect(service.getDotClassSimple({ ...base, index: 1, currentQuestionIndex: 0 })).toContain('pending');
-    service.dotStatusCache.set(3, 'wrong');
+    (service as any).dotStatusCache.set(3, 'wrong');
     expect(service.getDotClassSimple({ ...base, index: 3, currentQuestionIndex: 0 })).toContain('pending');
   });
 
@@ -261,10 +261,22 @@ describe('dot class / status matrix (through the Simple entry points the compone
     expect(service.getQuestionStatusSimple({ ...base, index: 5, currentQuestionIndex: 0 })).toBe('correct');
   });
 
+  it('a session-confirmed status (sessionStorage) restores the dot of the current question (no selections) when memory is empty, and corrupt values are ignored', () => {
+    sessionStorage.setItem('dot_confirmed_7', 'wrong');
+    sessionStorage.setItem('dot_confirmed_8', 'garbage');
+    try {
+      expect(service.getQuestionStatusSimple({ ...base, index: 7, currentQuestionIndex: 7 })).toBe('wrong');
+      expect(service.getQuestionStatusSimple({ ...base, index: 8, currentQuestionIndex: 8 })).toBe('pending');
+    } finally {
+      sessionStorage.removeItem('dot_confirmed_7');
+      sessionStorage.removeItem('dot_confirmed_8');
+    }
+  });
+
   it('a timer-expired unanswered dot is flagged by isExpiredUnanswered / timerExpiredUnanswered', () => {
-    service.timerExpiredUnanswered.add(6);
-    expect(service.timerExpiredUnanswered.has(6)).toBe(true);
+    (service as any).timerExpiredUnanswered.add(6);
+    expect((service as any).timerExpiredUnanswered.has(6)).toBe(true);
     service.clearAllMaps();
-    expect(service.timerExpiredUnanswered.has(6)).toBe(false);
+    expect((service as any).timerExpiredUnanswered.has(6)).toBe(false);
   });
 });

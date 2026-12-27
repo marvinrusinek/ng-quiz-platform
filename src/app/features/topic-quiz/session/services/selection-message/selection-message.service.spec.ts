@@ -83,7 +83,7 @@ describe('SelectionMessageService', () => {
         { provide: SelectedOptionService, useValue: selectedOptionServiceMock },
         {
           provide: QuizDotStatusService,
-          useValue: { timedOutFetForced: new Set<number>() }
+          useValue: { isTimedOut: () => false, markTimedOut: () => undefined }
         },
         {
           provide: ActivatedRoute,

@@ -265,7 +265,7 @@ export class QqcNavigationHandlerService {
       // the persisted state didn't capture the explanation text. Mirrors the
       // heading FET re-assertion gated on the same durable timeout flag.
       const durablyTimedOut =
-        this.dotStatusService?.timedOutFetForced?.has(qIdx) === true;
+        this.dotStatusService?.isTimedOut?.(qIdx) === true;
       const fallbackFetText = durablyTimedOut
         ? ownFetText ||
           this.explanationTextService.fetByIndex?.get(qIdx)?.trim() ||

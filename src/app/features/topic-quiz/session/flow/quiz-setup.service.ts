@@ -244,7 +244,7 @@ export class QuizSetupService {
           // baseline here overwrote the correct "Please select an option..."
           // nav-derived message with a first-visit framing on tab return.
           const alreadyTimedOut =
-            this.dotStatusService.timedOutFetForced.has(idx);
+            this.dotStatusService.isTimedOut(idx);
           // A question whose verdict already holds picks (a partial or finished question restored after a page refresh, whose selections
           // were cleared and so read as "not answered") is not fresh either: the baseline would replace its "Select N more…" message.
           const verdictHoldsPicks =
@@ -458,7 +458,7 @@ export class QuizSetupService {
             []
           ).length > 0;
         if (!answered) {
-          this.dotStatusService.timerExpiredUnanswered.add(idx);
+          this.dotStatusService.markTimerExpired(idx);
           host.cdRef.markForCheck();
         }
       });
@@ -707,17 +707,7 @@ export class QuizSetupService {
       swallow('quiz-setup.service.ts', err);
     }
     try {
-      this.dotStatusService.dotStatusCache.clear();
-    } catch (err: unknown) {
-      swallow('quiz-setup.service.ts', err);
-    }
-    try {
-      this.dotStatusService.pendingDotStatusOverrides.clear();
-    } catch (err: unknown) {
-      swallow('quiz-setup.service.ts', err);
-    }
-    try {
-      this.dotStatusService.activeDotClickStatus.clear();
+      this.dotStatusService.clearStatusMemos();
     } catch (err: unknown) {
       swallow('quiz-setup.service.ts', err);
     }

@@ -336,7 +336,7 @@ export class QclQuestionFetchService {
     // so the Next button stays enabled and its FET persists on tab return.
     // Single-answer timeouts have no selection, so the selection-only check
     // below would otherwise clear their answered/explanation state.
-    if (this.dotStatusService?.timedOutFetForced?.has(questionIndex) === true) {
+    if (this.dotStatusService?.isTimedOut?.(questionIndex) === true) {
       this.quizStateService.setAnswered(true);
       this.selectedOptionService.setAnswered(true, true);
       return true;

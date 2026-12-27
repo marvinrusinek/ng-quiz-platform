@@ -600,7 +600,7 @@ export class QqcQlStreamService {
     // so its FET shows and the timer is not restarted on tab return. Single-
     // answer timeouts have no selection, so the selection-only check below
     // would otherwise clear answered state and restart the timer.
-    if (this.dotStatusService?.timedOutFetForced?.has(idx) === true) {
+    if (this.dotStatusService?.isTimedOut?.(idx) === true) {
       isAnswered = true;
     }
 

@@ -75,6 +75,7 @@ describe('QuizDotStatusService', () => {
       toOriginalIndex: jest.fn()
     };
     persistence = {
+      readConfirmedDotStatus: (i: number) => { const v = sessionStorage.getItem('dot_confirmed_' + i); return v === 'correct' || v === 'wrong' ? v : null; },
       getPersistedDotStatus: jest.fn(() => null),
       setPersistedDotStatus: jest.fn()
     };
@@ -110,34 +111,34 @@ describe('QuizDotStatusService', () => {
   // ── state-map helpers ───────────────────────────────────────────
   describe('state map helpers', () => {
     it('clearAllMaps empties every tracking map/set', () => {
-      service.dotStatusCache.set(0, 'correct');
-      service.pendingDotStatusOverrides.set(0, 'wrong');
-      service.activeDotClickStatus.set(1, 'correct');
-      service.timerExpiredUnanswered.add(2);
-      service.timedOutFetForced.add(3);
+      (service as any).dotStatusCache.set(0, 'correct');
+      (service as any).pendingDotStatusOverrides.set(0, 'wrong');
+      (service as any).activeDotClickStatus.set(1, 'correct');
+      (service as any).timerExpiredUnanswered.add(2);
+      (service as any).timedOutFetForced.add(3);
 
       service.clearAllMaps();
 
-      expect(service.dotStatusCache.size).toBe(0);
-      expect(service.pendingDotStatusOverrides.size).toBe(0);
-      expect(service.activeDotClickStatus.size).toBe(0);
-      expect(service.timerExpiredUnanswered.size).toBe(0);
-      expect(service.timedOutFetForced.size).toBe(0);
+      expect((service as any).dotStatusCache.size).toBe(0);
+      expect((service as any).pendingDotStatusOverrides.size).toBe(0);
+      expect((service as any).activeDotClickStatus.size).toBe(0);
+      expect((service as any).timerExpiredUnanswered.size).toBe(0);
+      expect((service as any).timedOutFetForced.size).toBe(0);
     });
 
     it('clearForIndex removes only the three dot maps for that index', () => {
-      service.dotStatusCache.set(5, 'correct');
-      service.pendingDotStatusOverrides.set(5, 'wrong');
-      service.activeDotClickStatus.set(5, 'correct');
-      service.timerExpiredUnanswered.add(5);
+      (service as any).dotStatusCache.set(5, 'correct');
+      (service as any).pendingDotStatusOverrides.set(5, 'wrong');
+      (service as any).activeDotClickStatus.set(5, 'correct');
+      (service as any).timerExpiredUnanswered.add(5);
 
       service.clearForIndex(5);
 
-      expect(service.dotStatusCache.has(5)).toBe(false);
-      expect(service.pendingDotStatusOverrides.has(5)).toBe(false);
-      expect(service.activeDotClickStatus.has(5)).toBe(false);
+      expect((service as any).dotStatusCache.has(5)).toBe(false);
+      expect((service as any).pendingDotStatusOverrides.has(5)).toBe(false);
+      expect((service as any).activeDotClickStatus.has(5)).toBe(false);
       // timerExpiredUnanswered is intentionally NOT cleared here
-      expect(service.timerExpiredUnanswered.has(5)).toBe(true);
+      expect((service as any).timerExpiredUnanswered.has(5)).toBe(true);
     });
   });
 

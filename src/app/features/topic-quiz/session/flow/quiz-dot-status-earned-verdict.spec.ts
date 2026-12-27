@@ -16,7 +16,7 @@ describe('QuizDotStatusService dot from the earned verdict (TODO #80)', () => {
     const svc = Object.create(QuizDotStatusService.prototype) as any;
     svc.quizService = { getQuestionsInDisplayOrder: () => [{ questionText: TEXT }, { questionText: 'Q2' }], questions: [{ questionText: TEXT }, { questionText: 'Q2' }] };
     svc.selectedOptionService = { clickConfirmedDotStatus: new Map() };
-    svc.persistence = { setPersistedDotStatus: jest.fn(), getPersistedDotStatus: () => null };
+    svc.persistence = { setPersistedDotStatus: jest.fn(), getPersistedDotStatus: () => null, readConfirmedDotStatus: (i: number) => { const v = sessionStorage.getItem('dot_confirmed_' + i); return v === 'correct' || v === 'wrong' ? v : null; } };
     return svc;
   }
   beforeEach(() => sessionStorage.clear());

@@ -154,7 +154,7 @@ export class CqcOrchestratorService {
     host.timedOutIdxSubject.next(idx);
     // DURABLE timeout record (same idx as timedOutIdxSubject) — survives nav so
     // the heading re-asserts the FET on revisit for any timed-out question.
-    this.dotStatusService.timedOutFetForced.add(idx);
+    this.dotStatusService.markTimedOut(idx);
     (window as any).__quizTimerExpired = true;
 
     const isShuffled =

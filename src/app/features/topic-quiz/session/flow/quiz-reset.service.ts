@@ -172,9 +172,7 @@ export class QuizResetService {
 
     if (hasExistingState) return false;
 
-    this.dotStatusService.dotStatusCache.clear();
-    this.dotStatusService.pendingDotStatusOverrides.clear();
-    this.dotStatusService.activeDotClickStatus.clear();
+    this.dotStatusService.clearStatusMemos();
     this.quizPersistence.clearClickConfirmedDotStatus(totalQuestions);
     this.quizService.questionCorrectness?.clear();
     this.quizService.selectedOptionsMap?.clear();

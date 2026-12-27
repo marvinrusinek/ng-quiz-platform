@@ -2,6 +2,7 @@ import { Service, inject } from '@angular/core';
 
 import { SK_DOT_CONFIRMED } from '@shared/constants/session-keys';
 
+
 import { Option, QuizQuestion, SelectedOption } from '@shared/models';
 
 import { QuizPersistenceService } from '@features/topic-quiz/session/state/quiz-persistence.service';
@@ -91,16 +92,17 @@ export class QuizDotStatusService {
   private selectedOptionService = inject(SelectedOptionService);
 
   // ── properties ──────────────────────────────────────────────────
-  dotStatusCache = new Map<number, 'correct' | 'wrong' | 'pending'>();
-  pendingDotStatusOverrides = new Map<number, 'correct' | 'wrong'>();
-  activeDotClickStatus = new Map<number, 'correct' | 'wrong'>();
-  timerExpiredUnanswered = new Set<number>();
+  // The five collections are private: callers use the intent methods below.
+  private dotStatusCache = new Map<number, 'correct' | 'wrong' | 'pending'>();
+  private pendingDotStatusOverrides = new Map<number, 'correct' | 'wrong'>();
+  private activeDotClickStatus = new Map<number, 'correct' | 'wrong'>();
+  private timerExpiredUnanswered = new Set<number>();
   // Durable record of questions whose timer expired (keyed by the same
   // QuizContentComponent display index as timedOutIdxSubject). Unlike
   // timerExpiredUnanswered it is NEVER deleted by updateDotStatus, and unlike
   // timedOutIdxSubject it is NOT reset on navigation — so the heading keeps the
   // FET on revisit for ANY timed-out question. Cleared only on full reset.
-  timedOutFetForced = new Set<number>();
+  private timedOutFetForced = new Set<number>();
 
   // ═══════════════════════════════════════════════════════════════
   // STATE MAP HELPERS

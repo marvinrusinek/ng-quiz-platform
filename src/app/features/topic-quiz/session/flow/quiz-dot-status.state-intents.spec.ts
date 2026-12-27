@@ -22,7 +22,7 @@ beforeEach(() => {
       QuizDotStatusService,
       { provide: QuizService, useValue: { quizId: 'q', isShuffleEnabled: () => false, questions: [], activeQuiz: { questions: [] }, selectedOptionsMap: new Map(), userAnswers: [] } },
       { provide: QuizShuffleService, useValue: { toOriginalIndex: jest.fn() } },
-      { provide: QuizPersistenceService, useValue: { getPersistedDotStatus: () => null, setPersistedDotStatus: jest.fn() } },
+      { provide: QuizPersistenceService, useValue: { readConfirmedDotStatus: (i: number) => { const v = sessionStorage.getItem('dot_confirmed_' + i); return v === 'correct' || v === 'wrong' ? v : null; }, getPersistedDotStatus: () => null, setPersistedDotStatus: jest.fn() } },
       { provide: QuizStateService, useValue: { hasUserInteracted: () => false, _answeredQuestionIndices: new Set(), _hasUserInteracted: new Set() } },
       { provide: SelectedOptionService, useValue: { selectedOptionsMap: new Map(), clickConfirmedDotStatus: new Map(), lastClickedCorrectByQuestion: new Map(), hasRefreshBackup: false } }
     ]

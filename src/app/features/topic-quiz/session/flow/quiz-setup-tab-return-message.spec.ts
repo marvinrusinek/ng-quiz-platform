@@ -18,7 +18,7 @@ function setup(verdict: unknown, isAnswered = false) {
       isQuestionAnswered: () => isAnswered,
       selectedOption$: NEVER
     },
-    dotStatusService: { timedOutFetForced: new Set<number>() },
+    dotStatusService: { isTimedOut: () => false, markTimedOut: () => undefined },
     selectionMessageService: { forceBaseline },
     verdicts: { verdictFor: () => verdict },
     quizService: {

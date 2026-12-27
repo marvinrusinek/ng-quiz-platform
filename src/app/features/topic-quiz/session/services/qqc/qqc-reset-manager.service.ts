@@ -200,7 +200,7 @@ export class QqcResetManagerService {
     // first-visit framing on every revisit (Previous, or returning to the tab).
     // Let selectionMessageSig's own nav-derived computation own the message for
     // an already-timed-out question instead.
-    if (this.dotStatusService.timedOutFetForced.has(i0)) return;
+    if (this.dotStatusService.isTimedOut(i0)) return;
     // A question whose verdict already holds picks (answered before a page REFRESH, its selections cleared) is not fresh: the restore
     // asks the selection-message logic for its message, and this prompt would replace it. An ordinary revisit (the question has a revisit
     // snapshot from leaving it) keeps the prompt exactly as before.

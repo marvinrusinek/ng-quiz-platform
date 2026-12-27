@@ -179,6 +179,7 @@ describe('quiz-dot-status: the completeness rule follows the DECLARED type', () 
         {
           provide: QuizPersistenceService,
           useValue: {
+            readConfirmedDotStatus: (i: number) => { const v = sessionStorage.getItem('dot_confirmed_' + i); return v === 'correct' || v === 'wrong' ? v : null; },
             getPersistedDotStatus: jest.fn(() => null),
             setPersistedDotStatus: jest.fn()
           }
@@ -319,7 +320,7 @@ describe('selection-message: the message type follows the DECLARED type', () => 
         },
         {
           provide: QuizDotStatusService,
-          useValue: { timedOutFetForced: new Set<number>() }
+          useValue: { isTimedOut: () => false, markTimedOut: () => undefined }
         },
         {
           provide: ActivatedRoute,

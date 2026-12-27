@@ -126,7 +126,7 @@ export class QuizOptionProcessingService {
 
     if (immediate.canPersistOptimisticStatus) {
       this.quizPersistence.setPersistedDotStatus(quizId, idx, 'correct');
-      this.dotStatusService.pendingDotStatusOverrides.set(idx, 'correct');
+      this.dotStatusService.setPendingCorrect(idx);
     }
 
     let immediateMultiDotStatus: 'correct' | 'wrong' | null = null;
@@ -336,8 +336,7 @@ export class QuizOptionProcessingService {
 
     if (clickedIsCorrect) {
       this.quizPersistence.setPersistedDotStatus(quizId, idx, 'correct');
-      this.dotStatusService.pendingDotStatusOverrides.set(idx, 'correct');
-      this.dotStatusService.dotStatusCache.set(idx, 'correct');
+      this.dotStatusService.setOptimisticCorrect(idx);
       this.selectedOptionService.clickConfirmedDotStatus.set(idx, 'correct');
       writeSessionString(SK_DOT_CONFIRMED + idx, 'correct');
       // Capture the live elapsed now so the frozen revisit shows the right
@@ -594,10 +593,8 @@ export class QuizOptionProcessingService {
     quizId: string,
     status: 'correct' | 'wrong'
   ): void {
-    this.dotStatusService.activeDotClickStatus.set(idx, status);
+    this.dotStatusService.recordClickStatus(idx, status);
     this.quizPersistence.setPersistedDotStatus(quizId, idx, status);
-    this.dotStatusService.pendingDotStatusOverrides.set(idx, status);
-    this.dotStatusService.dotStatusCache.set(idx, status);
     this.selectedOptionService.clickConfirmedDotStatus.set(idx, status);
   }
 
@@ -675,10 +672,7 @@ export class QuizOptionProcessingService {
     // Ensure sessionStorage has a dot_confirmed_ entry
     try {
       if (sessionStorage.getItem(SK_DOT_CONFIRMED + idx) === null) {
-        const finalDotStatus =
-          this.dotStatusService.pendingDotStatusOverrides.get(idx) ??
-          this.dotStatusService.activeDotClickStatus.get(idx) ??
-          this.dotStatusService.dotStatusCache.get(idx);
+        const finalDotStatus = this.dotStatusService.getSettledStatus(idx);
         if (finalDotStatus === 'correct' || finalDotStatus === 'wrong') {
           sessionStorage.setItem(SK_DOT_CONFIRMED + idx, finalDotStatus);
         } else {

@@ -60,7 +60,7 @@ export class OptionItemTimerStateService {
    */
   hasQuestionEverExpired(qIdx: number): boolean {
     if (this.isLiveExpiryForQuestion(qIdx)) return true;
-    return this.dotStatusService.timedOutFetForced.has(qIdx);
+    return this.dotStatusService.isTimedOut(qIdx);
   }
 
   isExpiredForQuestion(

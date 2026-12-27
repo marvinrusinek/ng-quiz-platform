@@ -33,7 +33,7 @@ export class CqcFetGuardService {
       // persist across tab visibility cycles. Without this, the visibility
       // restamp computes the question text instead of the FET and overwrites
       // the heading on tab return.
-      if (this.dotStatusService.timerExpiredUnanswered?.has(idx)) return true;
+      if (this.dotStatusService.hasTimerExpired?.(idx)) return true;
       // SOC-set bypass flags are definitive interaction evidence — SOC only
       // sets them after verifying user-clicked selections satisfy the
       // question. Without this, a click→FET race in shuffled mode can leave

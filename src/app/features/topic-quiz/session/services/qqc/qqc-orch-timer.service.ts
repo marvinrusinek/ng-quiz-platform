@@ -227,7 +227,7 @@ export class QqcOrchTimerService {
     // normally stamps the durable flag never fires) and tab-return re-entry
     // hits the early-return below. Both must still keep Next enabled so the
     // user can advance, even when the question was never answered.
-    this.dotStatusService.timedOutFetForced.add(i0);
+    this.dotStatusService.markTimedOut(i0);
     this.selectedOptionService.setAnswered(true, true);
     this.nextButtonStateService.setNextButtonState(true);
 

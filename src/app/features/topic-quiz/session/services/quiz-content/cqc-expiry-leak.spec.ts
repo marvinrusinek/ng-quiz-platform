@@ -53,7 +53,7 @@ function makeHost(hostIndex: number) {
 /** The timer expired$ event, as the content host handles it (the real private handler, with its real collaborators). */
 function expiredEvent(hostIndex: number) {
   const { host, timedOutIdxSig, emitted } = makeHost(hostIndex);
-  const self: any = { dotStatusService: { timedOutFetForced } };
+  const self: any = { dotStatusService: { isTimedOut: (i: number) => timedOutFetForced.has(i), markTimedOut: (i: number) => void timedOutFetForced.add(i) } };
   (CqcOrchestratorService.prototype as any).handleTimerExpiry.call(self, host);
   return { timedOutIdx: timedOutIdxSig(), emitted };
 }
@@ -72,7 +72,7 @@ beforeEach(() => {
         provide: TimerService,
         useValue: { expiredForQuestionIndexSig, expiredOnArrivalSig }
       },
-      { provide: QuizDotStatusService, useValue: { timedOutFetForced } },
+      { provide: QuizDotStatusService, useValue: { isTimedOut: (i: number) => timedOutFetForced.has(i), markTimedOut: (i: number) => void timedOutFetForced.add(i) } },
       OptionItemTimerStateService
     ]
   });

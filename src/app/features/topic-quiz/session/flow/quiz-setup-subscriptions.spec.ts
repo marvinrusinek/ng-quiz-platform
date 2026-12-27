@@ -20,7 +20,7 @@ function wire(streams: ReturnType<typeof makeStreams>) {
     sharedVisibilityService: { pageVisibility$: NEVER },
     quizVisibilityRestoreService: { handleVisibilityChange: () => false },
     selectedOptionService: { isQuestionAnswered: () => false, selectedOption$: streams.selection$ },
-    dotStatusService: { timedOutFetForced: new Set<number>() },
+    dotStatusService: { isTimedOut: () => false, markTimedOut: () => undefined },
     selectionMessageService: { forceBaseline: jest.fn() },
     verdicts: { verdictFor: () => null },
     quizService: {
