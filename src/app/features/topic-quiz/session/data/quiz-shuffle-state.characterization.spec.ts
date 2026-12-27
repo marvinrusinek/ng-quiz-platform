@@ -22,6 +22,7 @@ import {
   SK_SHUFFLED_QUESTIONS_QUIZ_ID
 } from '@shared/constants/session-keys';
 
+import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 import { QuizDataLoaderService } from './quiz-data-loader.service';
 import { QuizService } from './quiz.service';
 
@@ -72,8 +73,8 @@ describe('shuffle state — boot / restore from localStorage', () => {
     expect(svc.isShuffleEnabled()).toBe(true);
     expect(loader.shouldShuffle()).toBe(true);
     expect(texts(svc.shuffledQuestions)).toEqual(['Q3', 'Q1', 'Q2']);
-    expect(texts(loader.shuffledQuestions)).toEqual(['Q3', 'Q1', 'Q2']);
-    expect(loader.questionsQuizId).toBe('quiz-a');
+    // Phase 7b: the loader keeps no copy of the order any more — QuizShuffleService is the single owner.
+    expect(texts(TestBed.inject(QuizShuffleService).heldOrder)).toEqual(['Q3', 'Q1', 'Q2']);
   });
 
   it('a missing _shuffleCacheV2 marker purges the persisted order once and sets the marker', () => {

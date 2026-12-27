@@ -80,7 +80,6 @@ function snapshot(svc: QuizService, loader: QuizDataLoaderService) {
     held: texts(svc.shuffledQuestions),
     sig: texts(svc.questionsSig()),
     display: texts(svc.getQuestionsInDisplayOrder()),
-    loaderHeld: texts(loader.shuffledQuestions),
     persisted: texts(JSON.parse(localStorage.getItem(SK_SHUFFLED_QUESTIONS) ?? '[]')),
     persistedQuizId: localStorage.getItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID)
   };
@@ -208,5 +207,48 @@ describe('shuffle producers — reload with a stored order and stored shuffle st
       expect(second.shuffle.toOriginalIndex(QUIZ, displayIdx)).toBe(toOriginal[displayIdx]);
       expect(CANONICAL[second.shuffle.toOriginalIndex(QUIZ, displayIdx)!]).toBe(text);
     });
+  });
+});
+
+describe('shuffle producers — shuffle OFF (added before Phase 7b, which merges the loader\'s order copy into the single owner)', () => {
+  it('same page: producer 2 publishes the canonical list and leaves the session\'s held list untouched', async () => {
+    const { svc, loader, data } = boot();
+    await firstValueFrom(data.prepareQuizSession(QUIZ));
+    const heldAfter1 = svc.shuffledQuestions;
+    const heldTexts = texts(heldAfter1);
+
+    const returned = await svc.fetchQuizQuestions(QUIZ);
+
+    expect(texts(returned)).toEqual(CANONICAL);
+    expect(texts(svc.questionsSig())).toEqual(CANONICAL);
+    expect(svc.shuffledQuestions).toBe(heldAfter1); // same array instance: not replaced, not cleared
+    expect(texts(svc.shuffledQuestions)).toEqual(heldTexts);
+    expect(loader.shouldShuffle()).toBe(false);
+  });
+
+  it('refresh with a stored session list: it is restored at boot, and the FIRST loader fetch removes the persisted keys (legacy behavior, pinned)', async () => {
+    const stored = JSON.stringify(
+      CANONICAL.map((t) => ({ questionText: t, options: [{ optionId: 1, text: 'x' }, { optionId: 2, text: 'y' }] }))
+    );
+    const { svc } = boot({ [SK_SHUFFLED_QUESTIONS]: stored, [SK_SHUFFLED_QUESTIONS_QUIZ_ID]: QUIZ });
+    expect(texts(svc.shuffledQuestions)).toEqual(CANONICAL); // restored at construction
+    expect(localStorage.getItem(SK_SHUFFLED_QUESTIONS)).not.toBeNull();
+
+    await svc.fetchQuizQuestions(QUIZ);
+
+    expect(localStorage.getItem(SK_SHUFFLED_QUESTIONS)).toBeNull();
+    expect(localStorage.getItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID)).toBeNull();
+    expect(texts(svc.shuffledQuestions)).toEqual(CANONICAL); // the in-memory held list is NOT cleared by it
+    expect(texts(svc.questionsSig())).toEqual(CANONICAL);
+  });
+
+  it('shuffle ON, same page: every loader fetch re-persists the (same) order after clearing the keys', async () => {
+    const { svc, data } = boot({ checkedShuffle: 'true' });
+    await firstValueFrom(data.prepareQuizSession(QUIZ));
+    const order = texts(svc.shuffledQuestions);
+    await svc.fetchQuizQuestions(QUIZ);
+    await svc.fetchQuizQuestions(QUIZ);
+    expect(texts(JSON.parse(localStorage.getItem(SK_SHUFFLED_QUESTIONS)!))).toEqual(order);
+    expect(localStorage.getItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID)).toBe(QUIZ);
   });
 });

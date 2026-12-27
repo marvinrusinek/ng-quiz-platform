@@ -16,34 +16,21 @@ export interface PrepareShuffleOpts {
   shuffleOptions?: boolean;
 }
 
-@Service()
-export class QuizShuffleService {
-  // ── properties ──────────────────────────────────────────────────
-  private shuffleByQuizId = new Map<string, ShuffleState>();
-
-  // ── the shuffle on/off flag (the ONE copy) ─────────────────────
-  // Seeded once from localStorage `checkedShuffle`; changed only by setEnabled().
-  // (QuizService and QuizDataLoaderService used to keep a copy each; the loader's
-  // was never updated after boot.)
-  private readonly enabledSig = signal<boolean>(
-    localStorage.getItem('checkedShuffle') === 'true'
-  );
-  /** Read-only signal view (QuizService turns it into `checkedShuffleimport { Service, signal } from '@angular/core';
-
-import { Option, QuizQuestion, ShuffleState } from '@shared/models';
-
-import { isOptionCorrect } from '@shared/utils/is-option-correct';
-import { norm } from '@shared/utils/text-norm';
-import { ArrayUtils } from '@shared/utils/array-utils';
-import { swallow } from '@shared/utils/error-logging';
-import {
-  SK_SHUFFLED_QUESTIONS,
-  SK_SHUFFLED_QUESTIONS_QUIZ_ID
-} from '@shared/constants/session-keys';
-
-export interface PrepareShuffleOpts {
-  shuffleQuestions?: boolean;
-  shuffleOptions?: boolean;
+/** The persisted order (with the one-time purge of caches written by older builds), or [] when absent/corrupt. */
+function readPersistedOrder(): QuizQuestion[] {
+  try {
+    if (!localStorage.getItem('_shuffleCacheV2')) {
+      localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
+      localStorage.removeItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
+      localStorage.setItem('_shuffleCacheV2', '1');
+      return [];
+    }
+    const stored = localStorage.getItem(SK_SHUFFLED_QUESTIONS);
+    return stored ? JSON.parse(stored) : [];
+  } catch (err: unknown) {
+    console.error('QuizShuffleService: persisted shuffled order read failed:', err);
+    return [];
+  }
 }
 
 @Service()
@@ -58,11 +45,48 @@ export class QuizShuffleService {
   private readonly enabledSig = signal<boolean>(
     localStorage.getItem('checkedShuffle') === 'true'
   );
-; keeping the observable out of here keeps this service constructible with `new`). */
+  /**
+   * Read-only signal view. QuizService turns it into `checkedShuffle$`; keeping the observable
+   * out of here keeps this service constructible with `new`.
+   */
   readonly enabled = this.enabledSig.asReadonly();
 
   isEnabled(): boolean {
     return this.enabledSig();
+  }
+
+  // ── the held order (the ONE copy) ──────────────────────────────
+  // The question order of the current session, shuffled or not: written by the
+  // session application (QuizSessionManagerService) and read through
+  // QuizService.shuffledQuestions. Seeded from localStorage at construction (with
+  // the one-time stale-cache purge) so a refresh keeps the same permutation.
+  private held: QuizQuestion[] = readPersistedOrder();
+
+  /** True until the first loader fetch: the held order came from storage, not from this page. */
+  private seededFromStorage = this.held.length > 0;
+
+  get heldOrder(): QuizQuestion[] {
+    return this.held;
+  }
+  set heldOrder(order: QuizQuestion[]) {
+    this.held = order;
+  }
+
+  /**
+   * The first loader fetch after a boot that restored an order from storage
+   * drops the persisted copy (legacy behavior, pinned by the characterization
+   * specs): the loader re-derives and, with shuffle on, re-persists it. The
+   * in-memory held order is NOT touched.
+   */
+  dropBootSeededPersistedOrder(): void {
+    if (!this.seededFromStorage) return;
+    this.seededFromStorage = false;
+    try {
+      localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
+      localStorage.removeItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
+    } catch (err: unknown) {
+      swallow('quiz-shuffle.service.ts#dropBootSeededPersistedOrder', err);
+    }
   }
 
   /**

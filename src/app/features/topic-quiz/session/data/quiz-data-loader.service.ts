@@ -16,7 +16,6 @@ import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuff
 
 import { TopicQuizQuestionsService } from '@core/api/topic-quiz-questions.service';
 import { questionsFromApiViews } from '@core/api/topic-quiz-content';
-import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { swallow } from '@shared/utils/error-logging';
 
 @Service()
@@ -45,29 +44,6 @@ export class QuizDataLoaderService {
   private canonicalQuestionIndexByText = new Map<string, Map<string, number>>();
 
   private fetchPromise: Promise<QuizQuestion[]> | null = null;
-
-  public shuffledQuestions: QuizQuestion[] = (() => {
-    try {
-      if (!localStorage.getItem('_shuffleCacheV2')) {
-        localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
-        localStorage.removeItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
-        localStorage.setItem('_shuffleCacheV2', '1');
-        return [];
-      }
-      const stored = localStorage.getItem(SK_SHUFFLED_QUESTIONS);
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  })();
-
-  questionsQuizId: string | null = (() => {
-    try {
-      return localStorage.getItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
-    } catch {
-      return null;
-    }
-  })();
 
   // S6p: no client-bank read. Questions come exclusively from the
   // authoritative /questions API response (see the removed "NO
@@ -136,14 +112,8 @@ export class QuizDataLoaderService {
     questionsSig: WritableSignal<QuizQuestion[]>,
     setInternalQuestions: (qs: QuizQuestion[]) => void
   ): Promise<QuizQuestion[]> {
-    this.restorePersistedShuffle(quizId);
-
-    const cached = this.tryReturnCachedShuffled(
-      quizId,
-      questionsSig,
-      setInternalQuestions
-    );
-    if (cached) return cached;
+    // The persisted order a boot restored is dropped on the first fetch (see QuizShuffleService).
+    this.quizShuffleService.dropBootSeededPersistedOrder();
 
     if (this.fetchPromise) return this.fetchPromise;
 
@@ -153,89 +123,6 @@ export class QuizDataLoaderService {
       setInternalQuestions
     );
     return this.fetchPromise;
-  }
-
-  // Restore persisted shuffled order from localStorage when shuffle is on
-  // and we don't already have a shuffled set in memory.
-  private restorePersistedShuffle(quizId: string): void {
-    if (
-      this.shouldShuffle() &&
-      (!this.shuffledQuestions || this.shuffledQuestions.length === 0)
-    ) {
-      try {
-        const persistedQuizId = localStorage.getItem(
-          SK_SHUFFLED_QUESTIONS_QUIZ_ID
-        );
-        const persisted = localStorage.getItem(SK_SHUFFLED_QUESTIONS);
-        if (persistedQuizId === quizId && persisted) {
-          const parsed = JSON.parse(persisted);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            this.shuffledQuestions = parsed;
-            this.questionsQuizId = quizId;
-          }
-        }
-      } catch (err: unknown) {
-        console.error(
-          'Failed to load shuffled questions from localStorage:',
-          err
-        );
-      }
-    }
-  }
-
-  // Return existing shuffledQuestions if valid for this quiz; otherwise clear
-  // stale/bad state and return null so the caller proceeds to fetch.
-  private tryReturnCachedShuffled(
-    quizId: string,
-    questionsSig: WritableSignal<QuizQuestion[]>,
-    setInternalQuestions: (qs: QuizQuestion[]) => void
-  ): QuizQuestion[] | null {
-    if (this.shuffledQuestions && this.shuffledQuestions.length > 0) {
-      const hasBadData = this.shuffledQuestions.some(
-        (q) =>
-          Array.isArray(q.options) &&
-          q.options.length > 1 &&
-          !q.options.some((o) => isOptionCorrect(o))
-      );
-
-      if (hasBadData) {
-        this.shuffledQuestions = [];
-        setInternalQuestions([]);
-        this.questionsQuizId = null;
-        try {
-          localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
-          localStorage.removeItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
-        } catch (err: unknown) {
-          console.error(
-            'Failed to clear bad shuffled questions from localStorage:',
-            err
-          );
-        }
-      } else {
-        const isSameQuiz = quizId && this.questionsQuizId === quizId;
-
-        if (isSameQuiz) {
-          if (
-            Array.isArray(this.shuffledQuestions) &&
-            this.shuffledQuestions.length > 0
-          ) {
-            questionsSig.set(this.shuffledQuestions);
-            return this.shuffledQuestions;
-          }
-        } else {
-          this.shuffledQuestions = [];
-          setInternalQuestions([]);
-          this.questionsQuizId = null;
-          try {
-            localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
-            localStorage.removeItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
-          } catch (err: unknown) {
-            swallow('quiz-data-loader.service.ts', err);
-          }
-        }
-      }
-    }
-    return null;
   }
 
   private async performFetch(
@@ -265,18 +152,7 @@ export class QuizDataLoaderService {
         this.topicQuizQuestions.loadQuestions(quizId)
       );
 
-      const isSameQuiz = quizId && this.questionsQuizId === quizId;
-      const cachedLen = this.shuffledQuestions?.length || 0;
-      const lengthMatches = cachedLen > 0 && cachedLen === views.length;
-
-      if (isSameQuiz && lengthMatches) {
-        questionsSig.set(this.shuffledQuestions);
-        return this.shuffledQuestions;
-      }
-
-      this.shuffledQuestions = [];
       setInternalQuestions([]);
-      this.questionsQuizId = quizId;
 
       // Option ids are assigned by the mapper, so the local `normalizeQuizQuestions`
       // (which also stamped `correct` flags and aligned `answer`) is bypassed —
@@ -344,7 +220,6 @@ export class QuizDataLoaderService {
       normalized
     );
 
-    this.shuffledQuestions = shuffled;
     try {
       localStorage.setItem(SK_SHUFFLED_QUESTIONS, JSON.stringify(shuffled));
       localStorage.setItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID, quizId);

@@ -38,7 +38,6 @@ import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.s
 import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 
 import {
-  SK_SHUFFLED_QUESTIONS,
   SK_SHUFFLED_QUESTIONS_QUIZ_ID,
   SK_USER_ANSWERS
 } from '@shared/constants/session-keys';
@@ -179,27 +178,14 @@ export class QuizService {
 
   checkedShuffle$ = toObservable(this.quizShuffleService.enabled);
 
-  public shuffledQuestions: QuizQuestion[] = (() => {
-    try {
-      // One-time purge of stale cache with corrupted correct flags
-      if (!localStorage.getItem('_shuffleCacheV2')) {
-        localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
-        localStorage.removeItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
-        localStorage.setItem('_shuffleCacheV2', '1');
-        return [];
-      }
-      const stored = localStorage.getItem(SK_SHUFFLED_QUESTIONS);
-      return stored ? JSON.parse(stored) : [];
-    } catch (err: unknown) {
-      console.error(
-        'QuizService.shuffledQuestions localStorage parse failed:',
-        err
-      );
-      return [];
-    }
-  })();
+  /** The session's held question order — owned by QuizShuffleService; this is the long-standing access point. */
+  get shuffledQuestions(): QuizQuestion[] {
+    return this.quizShuffleService.heldOrder;
+  }
+  set shuffledQuestions(order: QuizQuestion[]) {
+    this.quizShuffleService.heldOrder = order;
+  }
 
-  // Canonical question data is stored in dataLoader â€” access via getters below
   private get canonicalQuestionsByQuiz(): Map<string, QuizQuestion[]> {
     return this.dataLoader.getCanonicalQuestionsByQuiz();
   }
