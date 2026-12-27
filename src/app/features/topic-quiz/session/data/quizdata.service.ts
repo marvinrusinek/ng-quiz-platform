@@ -40,8 +40,6 @@ export class QuizDataService {
   private selectedQuizSig = signal<Quiz | null>(null);
   selectedQuiz$: Observable<Quiz | null> = toObservable(this.selectedQuizSig);
 
-  private readonly currentQuizSig = signal<Quiz | null>(null);
-
   readonly isContentAvailableSig = signal<boolean>(false);
   public isContentAvailable$: Observable<boolean> = toObservable(
     this.isContentAvailableSig
@@ -63,25 +61,8 @@ export class QuizDataService {
   // .service.ts's own S6g note documents the same for its last caller). See
   // the Stage 14 S6p final report for the full per-consumer trace.
 
-  getCurrentQuizId(): string | null {
-    const currentQuiz = this.currentQuizSig();
-    return currentQuiz ? currentQuiz.quizId : null;
-  }
-
   setSelectedQuiz(quiz: Quiz | null): void {
     this.selectedQuizSig.set(quiz);
-  }
-
-  getSelectedQuizSnapshot(): Quiz | null {
-    return this.selectedQuizSig();
-  }
-
-  setCurrentQuiz(quiz: Quiz): void {
-    this.currentQuizSig.set(quiz);
-  }
-
-  getCurrentQuizSnapshot(): Quiz | null {
-    return this.currentQuizSig();
   }
 
   updateContentAvailableState(isAvailable: boolean): void {
@@ -708,7 +689,6 @@ export class QuizDataService {
     };
 
     this.setSelectedQuiz(syncedQuiz);
-    this.setCurrentQuiz(syncedQuiz);
     this.quizService.setSelectedQuiz(syncedQuiz);
     this.quizService.setActiveQuiz(syncedQuiz);
   }

@@ -640,7 +640,6 @@ describe('IntroductionComponent — Start Quiz spinner lifecycle (cold-start fix
     // quiz for display purposes, but reports failure so onStartQuiz stops
     // here — it must NOT proceed to navigateToFirstQuestion, which is what
     // used to silently re-issue a second real fetch via ensureSessionQuestions.
-    expect(quizDataService.setCurrentQuiz).toHaveBeenCalledWith(ACTIVE_QUIZ);
     expect(quizNavigationService.resetUIAndNavigate).not.toHaveBeenCalled();
     expect(quizNavigationService.ensureSessionQuestions).not.toHaveBeenCalled();
     expect(component.startFailed()).toBe(true);

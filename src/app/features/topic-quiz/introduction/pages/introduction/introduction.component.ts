@@ -676,13 +676,8 @@ export class IntroductionComponent implements OnInit {
         return 'error';
       }
 
-      this.quizDataService.setCurrentQuiz({
-        ...activeQuiz,
-        questions: preparedQuestions
-      });
       return 'success';
     } catch (err: unknown) {
-      this.quizDataService.setCurrentQuiz(activeQuiz);
       return err instanceof TimeoutError ? 'timeout' : 'error';
     }
   }

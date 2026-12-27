@@ -76,6 +76,15 @@ export class QuizService {
     this.currentQuestionIndexSig.set(v);
     this.currentQuestionIndexSubject.next(v);
   }
+  /**
+   * The quiz the session is running. Set together with the loader's
+   * `currentQuizSig` by setActiveQuiz / setCurrentQuiz, but NOT cleared together:
+   * the session reset nulls this field (via the host interface) and leaves the
+   * loader signal on the old quiz, so after a reset the two can disagree. The
+   * signal feeds hasCachedQuestion and getTotalQuestionsCount; this field feeds
+   * canonical-question resolution. Kept as is on purpose (see
+   * quizservice-phase7-8-design, Addendum 4) — an investigation item, not a bug report.
+   */
   activeQuiz: Quiz | null = null;
   // S5a: no pristine client answer bank is loaded. Correctness comes from the
   // authorized verdict; content comes from `/questions`. Mirrors

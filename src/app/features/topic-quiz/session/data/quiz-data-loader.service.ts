@@ -64,10 +64,6 @@ export class QuizDataLoaderService {
     this.resources = [];
   }
 
-  setCurrentQuizSubject(quiz: Quiz | null): void {
-    this.currentQuizSig.set(quiz);
-  }
-
   async ensureQuizIdExists(
     quizId: string
   ): Promise<{ exists: boolean; resolvedId: string }> {
