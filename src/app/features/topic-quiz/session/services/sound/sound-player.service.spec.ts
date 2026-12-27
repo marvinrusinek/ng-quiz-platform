@@ -31,6 +31,9 @@ jest.mock('./sound.service', () => {
     resetAuthorizedVerdictSounds(): void {
       mockState.resets++;
     }
+    stopCues(): void {
+      mockState.calls.push(['stop']);
+    }
   }
   Service()(FakeSoundService);
   return {
@@ -91,6 +94,33 @@ describe('SoundPlayerService — lazy initialization', () => {
     p.play('incorrect');
     expect(mockState.calls).toEqual([['play', 'incorrect']]); // no await in between
     expect(mockState.loads).toBe(1);
+  });
+});
+
+describe('SoundPlayerService — stopCues and run capture', () => {
+  it('stopCues is a no-op before the audio layer loads and never causes it to load', async () => {
+    const p = player();
+    p.stopCues();
+    await settle();
+    expect(mockState.loads).toBe(0);
+    expect(mockState.calls).toEqual([]);
+  });
+
+  it('once loaded, stopCues stops the cues that are playing', async () => {
+    const p = player();
+    p.play('correct');
+    await settle();
+    p.stopCues();
+    expect(mockState.calls).toEqual([['play', 'correct'], ['stop']]);
+  });
+
+  it('captureRun is valid until a reset, then permanently invalid for that capture', () => {
+    const p = player();
+    const sameRun = p.captureRun();
+    expect(sameRun()).toBe(true);
+    p.resetAuthorizedVerdictSounds();
+    expect(sameRun()).toBe(false);
+    expect(p.captureRun()()).toBe(true);
   });
 });
 

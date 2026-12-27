@@ -307,6 +307,8 @@ export class SelectedOptionService {
       // consumers read. Errors are swallowed deliberately — a failed check must
       // leave the LAST CONFIRMED verdict in place rather than clearing it, and
       // the service already records an `error` phase for callers that care.
+      // The cue belongs to THIS question in THIS run — captured now, at submission, not when the response lands.
+      const sameRun = this.sound.captureRun();
       this.verdicts.checkAnswer(quizId, questionText, [...texts]).subscribe({
         next: (result) => {
           // CREDIT ON ARRIVAL. Click-time scoring cannot decide a
@@ -331,7 +333,12 @@ export class SelectedOptionService {
           this.applyAuthorizedMultiCompletion(questionText, texts, result);
 
           // The cue the click deliberately did not play.
-          this.playAuthorizedSelectionSounds(quizId, questionText);
+          this.playAuthorizedSelectionSounds(
+            quizId,
+            questionText,
+            questionIndex,
+            sameRun
+          );
         },
         error: () => {
           /* last confirmed state is retained */
@@ -362,19 +369,23 @@ export class SelectedOptionService {
    */
   private playAuthorizedSelectionSounds(
     quizId: string,
-    questionText: string
+    questionText: string,
+    clickedIndex: number,
+    sameRun: () => boolean
   ): void {
     try {
       const state = this.verdicts.verdictFor(quizId, questionText);
       // `checking` carries no judgement yet; only sound what was judged.
       if (state.phase === 'idle' || state.phase === 'checking') return;
 
-      // The audio layer (Howler) is loaded lazily by SoundPlayerService. A cue
-      // that has to wait for it is dropped if the player has moved to another
-      // question by the time it arrives.
-      const questionIndex = this.quizService?.currentQuestionIndex;
+      // The cue is only valid while the question it was submitted for is on screen, in the run it was submitted in.
+      // The index is the one captured at SUBMISSION (`clickedIndex`): reading it here, at arrival, made a late verdict
+      // for Q1 look current once the user had moved to Q2 and sound on the wrong question. The same check also drops a
+      // cue that had to wait for the lazily loaded audio layer.
       const stillCurrent = (): boolean =>
-        this.quizService?.currentQuestionIndex === questionIndex;
+        sameRun() &&
+        this.quizService?.quizId === quizId &&
+        this.quizService?.currentQuestionIndex === clickedIndex;
       for (const [text, isCorrect] of state.selectedVerdicts ?? []) {
         if (typeof isCorrect !== 'boolean') continue; // unknown stays silent
         this.sound.playAuthorizedVerdict(
@@ -560,6 +571,8 @@ export class SelectedOptionService {
     if (index$) {
       index$.pipe(distinctUntilChanged()).subscribe(() => {
         this.stopTimerEmitted = false;
+        // Leaving a question ends its answer cue (a ~4 s cue otherwise keeps sounding over the next, unanswered one).
+        this.sound.stopCues();
       });
     }
 

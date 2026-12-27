@@ -2,6 +2,7 @@ import { SoundService } from './sound.service';
 
 /** Howler is replaced by a recorder: the real library needs an audio device and the network. */
 const mockPlays: string[] = [];
+const mockStops: string[] = [];
 jest.mock('howler', () => ({
   Howl: class {
     private readonly name: string;
@@ -13,11 +14,22 @@ jest.mock('howler', () => ({
     play(): void {
       mockPlays.push(this.name);
     }
+    stop(): void {
+      mockStops.push(this.name);
+    }
   }
 }));
 
 beforeEach(() => {
   mockPlays.length = 0;
+  mockStops.length = 0;
+});
+
+describe('SoundService — stopCues', () => {
+  it('stops ONLY the two answer cues (never every Howl on the page)', () => {
+    new SoundService().stopCues();
+    expect(mockStops.sort()).toEqual(['correct', 'incorrect']);
+  });
 });
 
 describe('SoundService — authorized-verdict cues (behaviour kept by the lazy-loading change)', () => {

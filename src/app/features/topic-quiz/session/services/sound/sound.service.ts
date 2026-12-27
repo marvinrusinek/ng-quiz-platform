@@ -81,6 +81,21 @@ export class SoundService {
     this.play(soundKey);
   }
 
+  /**
+   * Cut off the answer cues that are still sounding. Only the two cue Howls are
+   * touched (never `Howler.stop()`, which would silence every Howl on the page),
+   * and a cue that is not playing is left alone.
+   */
+  stopCues(): void {
+    for (const name of ['correct', 'incorrect']) {
+      try {
+        this.sounds[name]?.stop();
+      } catch {
+        /* a failing stop must never reach the quiz */
+      }
+    }
+  }
+
   play(soundName: string): void {
     const sound = this.sounds[soundName];
     if (sound) sound.play();

@@ -56,6 +56,27 @@ export class SoundPlayerService {
     );
   }
 
+  /**
+   * Stop the answer cues that are playing right now. A no-op until the audio layer has loaded: nothing can be
+   * playing before then, and stopping must never be the reason Howler is fetched.
+   */
+  stopCues(): void {
+    try {
+      this.service?.stopCues();
+    } catch (err: unknown) {
+      swallow('sound-player.service#stopCues', err);
+    }
+  }
+
+  /**
+   * Capture the current run. The returned check is false once a reset (Restart / new attempt) has happened, so a
+   * verdict that was submitted in one run can never sound in the next.
+   */
+  captureRun(): () => boolean {
+    const generation = this.generation;
+    return () => generation === this.generation;
+  }
+
   /** A new run must be able to hear its answers again; cues still waiting for the audio layer belong to the old run and are dropped. */
   resetAuthorizedVerdictSounds(): void {
     this.generation++;
