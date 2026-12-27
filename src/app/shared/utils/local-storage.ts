@@ -8,11 +8,19 @@
 
 import { swallow } from './error-logging';
 
-/** Read a raw string from localStorage. Returns `fallback` on miss / error. */
-export function readLocalString(key: string, fallback = ''): string {
+/**
+ * Read a raw string from localStorage. Returns `fallback` on miss / error. `onError` (optional) is told about a failed read,
+ * for callers that log it; it never changes the returned value.
+ */
+export function readLocalString(
+  key: string,
+  fallback = '',
+  onError?: (err: unknown) => void
+): string {
   try {
     return localStorage.getItem(key) ?? fallback;
-  } catch {
+  } catch (err: unknown) {
+    onError?.(err);
     return fallback;
   }
 }
@@ -26,13 +34,21 @@ export function writeLocalString(key: string, value: string): void {
   }
 }
 
-/** Read a JSON-serializable value from localStorage. Returns `fallback` on miss / parse error. */
-export function readLocalJson<T>(key: string, fallback: T): T {
+/**
+ * Read a JSON-serializable value from localStorage. Returns `fallback` on miss / parse error. `onError` (optional) is told about
+ * a failed read or parse, for callers that log it; it never changes the returned value.
+ */
+export function readLocalJson<T>(
+  key: string,
+  fallback: T,
+  onError?: (err: unknown) => void
+): T {
   try {
     const raw = localStorage.getItem(key);
     if (raw == null) return fallback;
     return JSON.parse(raw) as T;
-  } catch {
+  } catch (err: unknown) {
+    onError?.(err);
     return fallback;
   }
 }

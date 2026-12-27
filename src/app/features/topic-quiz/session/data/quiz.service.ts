@@ -5,6 +5,7 @@ import {
   WritableSignal
 } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
+import { readLocalJson, readLocalString } from '@shared/utils/local-storage';
 import {
   BehaviorSubject,
   from,
@@ -88,14 +89,9 @@ export class QuizService {
   // The sanitized session quizzes, upserted by QuizSessionManagerService (the base for the next
   // upsert of the same quiz). No client answer bank exists, so this starts empty.
   quizData: Quiz[] | null = [];
-  quizId = (() => {
-    try {
-      return localStorage.getItem('quizId') ?? '';
-    } catch (err: unknown) {
-      console.error('QuizService.quizId localStorage read failed:', err);
-      return '';
-    }
-  })();
+  quizId = readLocalString('quizId', '', (err) =>
+    console.error('QuizService.quizId localStorage read failed:', err)
+  );
   private _questions: QuizQuestion[] = [];
 
   // Scoring state delegated to QuizScoringService â€” getters for backwards compat
@@ -117,17 +113,10 @@ export class QuizService {
   readonly questionsSig = signal<QuizQuestion[]>([]);
   questions$: Observable<QuizQuestion[]> = toObservable(this.questionsSig);
 
-  private questionsQuizId: string | null = (() => {
-    try {
-      return localStorage.getItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
-    } catch (err: unknown) {
-      console.error(
-        'QuizService.questionsQuizId localStorage read failed:',
-        err
-      );
-      return null;
-    }
-  })();
+  private questionsQuizId: string | null =
+    readLocalString(SK_SHUFFLED_QUESTIONS_QUIZ_ID, '', (err) =>
+      console.error('QuizService.questionsQuizId localStorage read failed:', err)
+    ) || null;
 
   currentQuestionIndexSig = signal<number>(0);
   // Sync mirror so observable subscribers (displayText$, etc.) receive
@@ -182,14 +171,9 @@ export class QuizService {
     this.quizShuffleService.heldOrder = order;
   }
 
-  userAnswers: any[] = (() => {
-    try {
-      return JSON.parse(localStorage.getItem(SK_USER_ANSWERS) ?? '[]');
-    } catch (err: unknown) {
-      console.error('QuizService.userAnswers localStorage parse failed:', err);
-      return [];
-    }
-  })();
+  userAnswers: any[] = readLocalJson<any[]>(SK_USER_ANSWERS, [], (err) =>
+    console.error('QuizService.userAnswers localStorage parse failed:', err)
+  );
   optionsSource: Subject<Option[]> = new Subject<Option[]>();
 
   nextQuestionSig = signal<QuizQuestion | null>(null);
