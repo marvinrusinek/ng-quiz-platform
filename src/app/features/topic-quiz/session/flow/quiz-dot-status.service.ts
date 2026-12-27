@@ -21,10 +21,9 @@ import {
   DotStatus,
   nonCurrentDotClass
 } from './dot-class';
+import { earnedDotStatus, isEarnedExpiredUnanswered } from './dot-earned-verdict';
 import { decideScoredDot } from './dot-scored-evaluation';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
-import { readPayload } from '@features/topic-quiz/session/services/verdict/earned-verdict-storage';
-import { canonicalize } from '@features/topic-quiz/session/services/verdict/local-verdict.adapter';
 
 
 /** Threaded context for the scored-status decision branches of getQuestionStatus. */
@@ -864,53 +863,24 @@ export class QuizDotStatusService {
     );
   }
 
-  /**
-   * The dot status the AUTHORIZED verdict gives a question (TODO #80): 'correct' / 'wrong' from a RESOLVED earned verdict, else null. A single-answer wrong click
-   * persists no dot_confirmed_* until the player leaves (a pending verdict persists nothing by design), so after a typed URL or a refresh the red dot fell back
-   * to pending. The earned-verdict snapshot is written when the server answers and survives both. Only a resolved verdict counts: pending, partial, expired
-   * and unknown questions stay as they were. Read-only; nothing is guessed from the answer key.
-   */
+  /** The dot status the AUTHORIZED verdict gives a question (TODO #80/#81); read-only. See dot-earned-verdict.ts. */
   dotFromEarnedVerdict(quizId: string, index: number): DotResolved | null {
-    try {
-      const text =
-        this.quizService?.getQuestionsInDisplayOrder?.()?.[index]
-          ?.questionText ?? this.quizService?.questions?.[index]?.questionText;
-      if (!quizId || !text) return null;
-      const canonical = canonicalize(text);
-      const entry = readPayload(quizId).find(
-        (e) => canonicalize(e.questionText) === canonical
-      );
-      // An EXPIRED question the player had already picked a (wrong) option on keeps that wrong dot (TODO #81); an expired one with no pick is untouched.
-      if (entry?.phase === 'expired')
-        return entry.selectedVerdicts.some(([, c]) => c === false) ? 'wrong' : null;
-      if (!entry || entry.phase !== 'resolved') return null;
-      if (entry.isResolvedCorrect === true) return 'correct';
-      if (entry.isResolvedCorrect === false) return 'wrong';
-      return null;
-    } catch {
-      return null;
-    }
+    return earnedDotStatus(quizId, this.displayedQuestionText(index));
   }
 
-  /**
-   * Did this question EXPIRE with no answer, according to the durable earned verdict (TODO #81)? The in-memory timerExpiredUnanswered set is lost on a refresh,
-   * which dropped the timed-out dot marker of an unanswered expired question. Read-only.
-   */
+  /** Did this question EXPIRE with no answer, per the durable earned verdict (TODO #81)? Read-only. */
   isExpiredUnanswered(quizId: string, index: number): boolean {
+    return isEarnedExpiredUnanswered(quizId, this.displayedQuestionText(index));
+  }
+
+  private displayedQuestionText(index: number): string | undefined {
     try {
-      const text =
+      return (
         this.quizService?.getQuestionsInDisplayOrder?.()?.[index]
-          ?.questionText ?? this.quizService?.questions?.[index]?.questionText;
-      if (!quizId || !text) return false;
-      const canonical = canonicalize(text);
-      return readPayload(quizId).some(
-        (e) =>
-          e.phase === 'expired' &&
-          e.selectedVerdicts.length === 0 &&
-          canonicalize(e.questionText) === canonical
+          ?.questionText ?? this.quizService?.questions?.[index]?.questionText
       );
     } catch {
-      return false;
+      return undefined;
     }
   }
 
