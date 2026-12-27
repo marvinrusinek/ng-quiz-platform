@@ -34,7 +34,6 @@ import {
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { QuizNavigationService } from '@features/topic-quiz/session/flow/quiz-navigation.service';
-import { QuizPersistenceService } from '@features/topic-quiz/session/state/quiz-persistence.service';
 import { QuizProgress } from '@features/topic-quiz/session/state/quiz-progress';
 import { questionIndexFromPath } from '@features/topic-quiz/session/state/results-visibility';
 import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
@@ -104,7 +103,6 @@ export class QuizComponent implements OnInit, AfterViewInit {
   private readonly dotStatusService = inject(QuizDotStatusService);
   private readonly nextButtonStateService = inject(NextButtonStateService);
   private readonly quizNavigationService = inject(QuizNavigationService);
-  private readonly quizPersistence = inject(QuizPersistenceService);
   private readonly progressionService = inject(QuizProgressionService);
   public readonly quizService = inject(QuizService);
   private readonly topicQuizTypeRegistry = inject(TopicQuizTypeRegistry);
@@ -444,34 +442,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
     this.updateProgressValue();
   }
 
-  getQuestionStatus(
-    index: number,
-    options?: { forceRecompute?: boolean }
-  ): 'correct' | 'wrong' | 'pending' {
-    return this.dotStatusService.getQuestionStatusSimple({
-      index,
-      ...this._dotParams,
-      options
-    });
-  }
-
   updateDotStatus(index: number): void {
-    this.dotStatusService.clearTimerExpired(index);
-    let status = this.getQuestionStatus(index, { forceRecompute: true });
-
-    // Override with confirmed click status when it's more authoritative
-    const confirmed =
-      this.selectedOptionService.clickConfirmedDotStatus.get(index);
-    if (confirmed === 'correct' || confirmed === 'wrong') {
-      if (
-        status === 'pending' ||
-        (status === 'wrong' && confirmed === 'correct')
-      ) {
-        status = confirmed;
-      }
-    }
-
-    this.dotStatusService.setCachedStatus(index, status);
+    this.dotStatusService.refreshDotStatus(index, this._dotParams);
     this.cdRef.markForCheck();
   }
 
@@ -482,13 +454,8 @@ export class QuizComponent implements OnInit, AfterViewInit {
     });
   }
 
-  // True only when this question's countdown ran out with no answer
-  // committed — distinct from the generic 'pending' (unanswered) state.
   isDotTimedOut(index: number): boolean {
-    return (
-      this.dotStatusService.hasTimerExpired(index) ||
-      this.dotStatusService.isExpiredUnanswered(this.quizId(), index)
-    );
+    return this.dotStatusService.isDotTimedOut(this.quizId(), index);
   }
 
   navigateToDot(index: number): void {
@@ -497,10 +464,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
     // (the same gate as Next), so the target is recorded as reached for this attempt; QuizGuard then accepts the route instead of
     // redirecting it to the next unlocked question. Skipped questions in between stay untouched: no answer, verdict or score.
     if (index > this.currentQuestionIndex()) this.questionCommands.unlock(index + 1);
-    this.dotStatusService.clearForIndex(index);
-    this.selectedOptionService.lastClickedCorrectByQuestion.clear();
-    this.quizPersistence.clearPersistedDotStatus(this.quizId(), index);
-    this.selectedOptionService.resetLocksForQuestion(index);
+    this.dotStatusService.resetDotForNavigation(this.quizId(), index);
     // Route through the navigation service (same path as Next/Prev) so the
     // destination question is fetched and EMITTED — a raw router.navigate only
     // changes the URL and leaves the displayed question unchanged.
@@ -525,11 +489,7 @@ export class QuizComponent implements OnInit, AfterViewInit {
     );
   }
 
-  // Read the URL question index — used as a fallback when
-  // this.currentQuestionIndex hasn't propagated yet during URL/dot
-  // navigation. The button-visibility getters depend on the index
-  // matching the URL, otherwise Prev/Restart/Show-Results all
-  // disappear on direct URL nav to a non-Q1 question.
+  // The URL question index wins over a stale signal (URL/dot navigation): the button getters need it, or Prev/Restart/Show-Results vanish on a direct URL.
   private getEffectiveQuestionIndex(): number {
     const signalIdx = this.currentQuestionIndex();
 

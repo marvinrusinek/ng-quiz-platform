@@ -5,6 +5,16 @@
 export type DotResolved = 'correct' | 'wrong';
 export type DotStatus = DotResolved | 'pending';
 
+/** A confirmed click status is more authoritative than a recomputed 'pending', or a recomputed 'wrong' when the click was correct. */
+export function reconcileWithConfirmed(status: DotStatus, confirmed: unknown): DotStatus {
+  if (confirmed === 'correct' || confirmed === 'wrong') {
+    if (status === 'pending' || (status === 'wrong' && confirmed === 'correct')) {
+      return confirmed;
+    }
+  }
+  return status;
+}
+
 export interface CurrentDotFacts {
   lastClickedCorrect: boolean | undefined;
   activeClick: DotResolved | undefined;

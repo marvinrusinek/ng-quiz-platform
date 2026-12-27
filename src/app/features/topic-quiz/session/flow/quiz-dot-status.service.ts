@@ -16,6 +16,7 @@ import {
 } from './dot-selection-matching';
 import { resolveSelectionsForQuestion } from './dot-selection-retrieval';
 import {
+  reconcileWithConfirmed,
   currentDotClass,
   DotResolved,
   DotStatus,
@@ -720,6 +721,39 @@ export class QuizDotStatusService {
         resolvedCorrectOptionCount > 1
       )
     );
+  }
+
+  /** Recompute one dot from scratch (the timer-expired mark is cleared first) and cache it. */
+  refreshDotStatus(
+    index: number,
+    params: Parameters<QuizDotStatusService['getQuestionStatusSimple']>[0] extends infer P ? Omit<P & object, 'index' | 'options'> : never
+  ): void {
+    this.clearTimerExpired(index);
+    const status = this.getQuestionStatusSimple({
+      index,
+      ...params,
+      options: { forceRecompute: true }
+    });
+    this.setCachedStatus(
+      index,
+      reconcileWithConfirmed(
+        status,
+        this.selectedOptionService.clickConfirmedDotStatus.get(index)
+      )
+    );
+  }
+
+  /** True only when this question's countdown ran out with no answer committed (not the generic unanswered 'pending'). */
+  isDotTimedOut(quizId: string, index: number): boolean {
+    return this.hasTimerExpired(index) || this.isExpiredUnanswered(quizId, index);
+  }
+
+  /** Forget everything remembered about a dot before its question is opened again from the pagination dots. */
+  resetDotForNavigation(quizId: string, index: number): void {
+    this.clearForIndex(index);
+    this.selectedOptionService.lastClickedCorrectByQuestion.clear();
+    this.persistence.clearPersistedDotStatus(quizId, index);
+    this.selectedOptionService.resetLocksForQuestion(index);
   }
 
   /** The dot status the AUTHORIZED verdict gives a question (TODO #80/#81); read-only. See dot-earned-verdict.ts. */

@@ -11,6 +11,7 @@ import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.s
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 
 import { QuizDotStatusService } from './quiz-dot-status.service';
+import { reconcileWithConfirmed } from './dot-class';
 
 let s: QuizDotStatusService;
 const st = (name: string) => (s as any)[name];
@@ -22,9 +23,9 @@ beforeEach(() => {
       QuizDotStatusService,
       { provide: QuizService, useValue: { quizId: 'q', isShuffleEnabled: () => false, questions: [], activeQuiz: { questions: [] }, selectedOptionsMap: new Map(), userAnswers: [] } },
       { provide: QuizShuffleService, useValue: { toOriginalIndex: jest.fn() } },
-      { provide: QuizPersistenceService, useValue: { readConfirmedDotStatus: (i: number) => { const v = sessionStorage.getItem('dot_confirmed_' + i); return v === 'correct' || v === 'wrong' ? v : null; }, getPersistedDotStatus: () => null, setPersistedDotStatus: jest.fn() } },
+      { provide: QuizPersistenceService, useValue: { clearPersistedDotStatus: jest.fn(), readConfirmedDotStatus: (i: number) => { const v = sessionStorage.getItem('dot_confirmed_' + i); return v === 'correct' || v === 'wrong' ? v : null; }, getPersistedDotStatus: () => null, setPersistedDotStatus: jest.fn() } },
       { provide: QuizStateService, useValue: { hasUserInteracted: () => false, _answeredQuestionIndices: new Set(), _hasUserInteracted: new Set() } },
-      { provide: SelectedOptionService, useValue: { selectedOptionsMap: new Map(), clickConfirmedDotStatus: new Map(), lastClickedCorrectByQuestion: new Map(), hasRefreshBackup: false } }
+      { provide: SelectedOptionService, useValue: { selectedOptionsMap: new Map(), clickConfirmedDotStatus: new Map(), lastClickedCorrectByQuestion: new Map(), hasRefreshBackup: false, resetLocksForQuestion: jest.fn() } }
     ]
   });
   s = TestBed.inject(QuizDotStatusService);
@@ -90,5 +91,40 @@ describe('dot state intents', () => {
     (s as any).setCachedStatus(5, 'pending');
     expect(st('dotStatusCache').get(5)).toBe('pending');
     expect(st('pendingDotStatusOverrides').has(5)).toBe(false);
+  });
+});
+
+describe('component-facing dot operations', () => {
+  it('reconcileWithConfirmed: a confirmed click beats pending, and beats wrong only when it was correct', () => {
+    expect(reconcileWithConfirmed('pending', 'wrong')).toBe('wrong');
+    expect(reconcileWithConfirmed('wrong', 'correct')).toBe('correct');
+    expect(reconcileWithConfirmed('correct', 'wrong')).toBe('correct');
+    expect(reconcileWithConfirmed('wrong', 'wrong')).toBe('wrong');
+    expect(reconcileWithConfirmed('pending', undefined)).toBe('pending');
+  });
+
+  it('isDotTimedOut: the live timer mark counts; so does nothing else without a durable expired verdict', () => {
+    expect(s.isDotTimedOut('q', 3)).toBe(false);
+    s.markTimerExpired(3);
+    expect(s.isDotTimedOut('q', 3)).toBe(true);
+  });
+
+  it('resetDotForNavigation clears the dot memos, last-clicked verdicts, persisted status and locks', () => {
+    s.recordClickStatus(2, 'correct');
+    const sel: any = TestBed.inject(SelectedOptionService);
+    const per: any = TestBed.inject(QuizPersistenceService);
+    sel.lastClickedCorrectByQuestion.set(2, true);
+    s.resetDotForNavigation('q', 2);
+    expect(st('dotStatusCache').has(2)).toBe(false);
+    expect(sel.lastClickedCorrectByQuestion.size).toBe(0);
+    expect(per.clearPersistedDotStatus).toHaveBeenCalledWith('q', 2);
+    expect(sel.resetLocksForQuestion).toHaveBeenCalledWith(2);
+  });
+
+  it('refreshDotStatus clears the timer-expired mark and caches a recomputed status', () => {
+    s.markTimerExpired(1);
+    s.refreshDotStatus(1, { quizId: 'q', currentQuestionIndex: 0, optionsToDisplay: [], currentQuestion: null, questionsArray: [] } as any);
+    expect(s.hasTimerExpired(1)).toBe(false);
+    expect(st('dotStatusCache').has(1)).toBe(true);
   });
 });
