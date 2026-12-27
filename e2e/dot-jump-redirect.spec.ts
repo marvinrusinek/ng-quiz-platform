@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { HEADING, startQuizViaUi, norm } from './helpers';
+import { HEADING, questionTextStart, startQuizViaUi, norm, tsQuiz } from './helpers';
 
 /**
  * Pagination dots open the exact question, answered or not. From an UNANSWERED Q1, dot 5 opens Q5; from the unanswered Q5, dot 4
@@ -22,20 +22,27 @@ test.describe('pagination dots open the exact question', () => {
       await expect(page).toHaveURL(new RegExp('/quiz/question/[^/]+/' + n + '$'));
       await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
     };
+    // The URL and visible option rows say which PAGE is open, not that its heading has been rendered yet: the heading still
+    // shows the previous question for a moment. Identify the intended question by its own text (fixture order: shuffle is off).
+    const headingShows = (n: number) =>
+      expect(page.locator(HEADING).first()).toHaveText(questionTextStart(tsQuiz.questions[n - 1].questionText), { timeout: 15_000 });
 
     await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
+    await headingShows(1);
     const q1Heading = await heading();
 
     // Q1 is still unanswered: dot 5 is not gated and opens Q5 itself, not Q2.
     await expect(dot(5)).not.toHaveClass(/disabled/);
     await dot(5).click();
     await onQuestion(5);
+    await headingShows(5);
     const q5Heading = await heading();
     expect(norm(q5Heading)).not.toBe(norm(q1Heading));
 
     // Q5 is unanswered too: dot 4 opens Q4.
     await dot(4).click();
     await onQuestion(4);
+    await headingShows(4);
     const q4Heading = await heading();
     expect(norm(q4Heading)).not.toBe(norm(q5Heading));
     const optionTexts = (await rows.allTextContents()).map((t) => norm(t));
@@ -57,15 +64,20 @@ test.describe('pagination dots open the exact question', () => {
     // Revisits by dot: Q5 (still unanswered), Q4 (answer kept), Q1 (still unanswered). No new checks, no notice.
     await dot(5).click();
     await onQuestion(5);
+    await headingShows(5);
     expect(norm(await heading())).toBe(norm(q5Heading));
     await dot(4).click();
     await onQuestion(4);
+    // The explanation replaces the question text once the revisit has restored it; wait for THAT state (a point-in-time read right
+    // after navigation saw the question text). If the explanation never comes back, this wait fails: a real defect, not a race.
+    await expect(page.locator(HEADING).first()).toContainText(/correct because/i, { timeout: 15_000 });
     // Q4 was answered correctly, so its revisit shows its explanation in the heading (the verified revisit contract), not Q5's text.
     const q4Revisit = norm(await heading());
     expect(q4Revisit).toMatch(/correct because/);
     expect(q4Revisit).not.toBe(norm(q5Heading));
     await dot(1).click();
     await onQuestion(1);
+    await headingShows(1);
     expect(norm(await heading())).toBe(norm(q1Heading));
 
     expect(checks).toHaveLength(1);
