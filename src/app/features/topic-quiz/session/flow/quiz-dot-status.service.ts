@@ -21,6 +21,7 @@ import {
   DotStatus,
   nonCurrentDotClass
 } from './dot-class';
+import { decideScoredDot } from './dot-scored-evaluation';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { readPayload } from '@features/topic-quiz/session/services/verdict/earned-verdict-storage';
 import { canonicalize } from '@features/topic-quiz/session/services/verdict/local-verdict.adapter';
@@ -710,12 +711,42 @@ export class QuizDotStatusService {
    */
   private resolveScoredDotStatus(p: ScoredDotParams): DotStatus {
     const ctx = this.buildScoredDotCtx(p);
-    return (
-      this.resolveOverrideDotStatus(ctx) ??
-      this.resolveSelectionDotStatus(ctx) ??
-      this.resolveAuthoritativeDotStatus(ctx) ??
-      this.resolveUnscoredFallbackDotStatus(ctx)
-    );
+    const decision = decideScoredDot({
+      index: ctx.index,
+      currentQuestionIndex: ctx.currentQuestionIndex,
+      selectionCount: ctx.selections.length,
+      questionHasLiveSessionState: ctx.questionHasLiveSessionState,
+      pendingOverrideStatus: ctx.pendingOverrideStatus,
+      activeClickStatus: ctx.activeClickStatus,
+      previousCached: ctx.previousCached,
+      hasScoredState: ctx.hasScoredState,
+      hasAuthoritativeCorrectState: ctx.hasAuthoritativeCorrectState,
+      scoredValue: this.quizService.questionCorrectness.get(ctx.scoringKey),
+      evaluatedStatus: ctx.evaluatedStatus,
+      hasOptimisticCorrectSelection: ctx.hasOptimisticCorrectSelection,
+      localStatus: ctx.localStatus,
+      isLiveMultiAnswerQuestion: ctx.isLiveMultiAnswerQuestion,
+      clickConfirmed: this.selectedOptionService.clickConfirmedDotStatus.get(
+        ctx.index
+      ),
+      lastClickedCorrect:
+        this.selectedOptionService.lastClickedCorrectByQuestion.get(ctx.index),
+      sessionConfirmed: () =>
+        this.persistence.readConfirmedDotStatus(ctx.index),
+      earnedVerdict: () => this.dotFromEarnedVerdict(ctx.quizId, ctx.index)
+    });
+    if (decision.persist) {
+      this.persistence.setPersistedDotStatus(
+        ctx.quizId,
+        ctx.index,
+        decision.status as DotResolved
+      );
+    }
+    if (decision.pendingOverride) {
+      ctx.pendingDotStatusOverrides.set(ctx.index, decision.pendingOverride);
+    }
+    if (!decision.skipCache) ctx.dotStatusCache.set(ctx.index, decision.status);
+    return decision.status;
   }
 
   /** Compute the scoring/evaluation context for the decision branches. Extracted verbatim. */
@@ -833,160 +864,6 @@ export class QuizDotStatusService {
     );
   }
 
-  /** setPersistedDotStatus + cache + return. Extracted (common to the scored branches). */
-  private persistAndCache(c: ScoredDotCtx, status: DotResolved): DotResolved {
-    this.persistence.setPersistedDotStatus(c.quizId, c.index, status);
-    c.dotStatusCache.set(c.index, status);
-    return status;
-  }
-
-  /** Cache + return (no persistence write). Extracted (common to the scored branches). */
-  private cacheAndReturn(c: ScoredDotCtx, status: DotStatus): DotStatus {
-    c.dotStatusCache.set(c.index, status);
-    return status;
-  }
-
-  /** When the last click for this index was confirmed correct, persist+cache+return 'correct'. Extracted verbatim. */
-  private tryClickConfirmedCorrect(c: ScoredDotCtx): DotResolved | null {
-    const clickConfirmed =
-      this.selectedOptionService.clickConfirmedDotStatus.get(c.index);
-    if (clickConfirmed === 'correct') {
-      return this.persistAndCache(c, 'correct');
-    }
-    return null;
-  }
-
-  /** Live-multi active/pending and current-question pending overrides. Extracted verbatim. */
-  private resolveOverrideDotStatus(c: ScoredDotCtx): DotStatus | null {
-    if (c.isLiveMultiAnswerQuestion && c.activeClickStatus) {
-      this.persistence.setPersistedDotStatus(
-        c.quizId,
-        c.index,
-        c.activeClickStatus
-      );
-      c.pendingDotStatusOverrides.set(c.index, c.activeClickStatus);
-      c.dotStatusCache.set(c.index, c.activeClickStatus);
-      return c.activeClickStatus;
-    }
-    if (c.isLiveMultiAnswerQuestion && c.pendingOverrideStatus) {
-      return this.persistAndCache(c, c.pendingOverrideStatus);
-    }
-    if (c.pendingOverrideStatus && c.index === c.currentQuestionIndex) {
-      return this.persistAndCache(c, c.pendingOverrideStatus);
-    }
-    return null;
-  }
-
-  /** Selection-driven branches: optimistic-correct, local-wrong, live-multi/non-current correct, eval-false. Extracted verbatim. */
-  private resolveSelectionDotStatus(c: ScoredDotCtx): DotStatus | null {
-    if (c.hasOptimisticCorrectSelection) {
-      return this.persistAndCache(c, 'correct');
-    }
-
-    if (
-      c.localStatus === 'wrong' &&
-      c.evaluatedStatus !== true &&
-      !c.hasAuthoritativeCorrectState
-    ) {
-      // Don't return 'wrong' if the most recent click was correct.
-      return (
-        this.tryClickConfirmedCorrect(c) ?? this.cacheAndReturn(c, 'wrong')
-      );
-    }
-
-    if (
-      c.index === c.currentQuestionIndex &&
-      c.isLiveMultiAnswerQuestion &&
-      c.localStatus === 'correct'
-    ) {
-      return this.cacheAndReturn(c, 'correct');
-    }
-
-    if (
-      c.index !== c.currentQuestionIndex &&
-      c.localStatus === 'correct' &&
-      (c.questionHasLiveSessionState || c.selections.length > 0)
-    ) {
-      return this.cacheAndReturn(c, 'correct');
-    }
-
-    if (
-      c.index === c.currentQuestionIndex &&
-      c.evaluatedStatus === false &&
-      (c.questionHasLiveSessionState || c.selections.length > 0)
-    ) {
-      return this.resolveCurrentEvalFalse(c);
-    }
-    return null;
-  }
-
-  /**
-   * Current question with eval-false: trust the per-click confirmed / last-clicked
-   * correct over the aggregate evaluation; otherwise 'wrong'. Extracted verbatim.
-   */
-  private resolveCurrentEvalFalse(c: ScoredDotCtx): DotResolved {
-    const confirmed = this.tryClickConfirmedCorrect(c);
-    if (confirmed) return confirmed;
-    const lastClickedCorrect =
-      this.selectedOptionService.lastClickedCorrectByQuestion.get(c.index);
-    if (lastClickedCorrect === true) {
-      return this.persistAndCache(c, 'correct');
-    }
-    return this.persistAndCache(c, 'wrong');
-  }
-
-  /**
-   * Authoritative-correct, evaluated, and non-current persisted branches; returns
-   * null to fall through to the unscored fallbacks. Extracted verbatim.
-   */
-  private resolveAuthoritativeDotStatus(c: ScoredDotCtx): DotStatus | null {
-    if (c.hasAuthoritativeCorrectState) {
-      return this.persistAndCache(c, 'correct');
-    }
-    if (c.evaluatedStatus === true || c.evaluatedStatus === false) {
-      return this.persistAndCache(c, c.evaluatedStatus ? 'correct' : 'wrong');
-    }
-    if (c.index !== c.currentQuestionIndex && c.localStatus === 'correct') {
-      return this.cacheAndReturn(c, c.localStatus);
-    }
-    if (c.index !== c.currentQuestionIndex) {
-      const persisted = this.quizService.questionCorrectness.get(c.scoringKey);
-      if (persisted === true || persisted === false) {
-        return this.persistAndCache(c, persisted ? 'correct' : 'wrong');
-      }
-    }
-    return null;
-  }
-
-  /**
-   * Unscored fallbacks: a no-eval restore, a non-current local-correct, a final
-   * eval pass, then clickConfirmedDotStatus / sessionStorage, then 'pending'.
-   * Always returns. Extracted verbatim.
-   */
-  private resolveUnscoredFallbackDotStatus(c: ScoredDotCtx): DotStatus {
-    if (!c.hasScoredState && c.evaluatedStatus === null) {
-      return this.resolveUnscoredNoEval(c);
-    }
-    if (c.localStatus === 'correct' && c.index !== c.currentQuestionIndex) {
-      return this.cacheAndReturn(c, c.localStatus);
-    }
-    if (c.evaluatedStatus === true || c.evaluatedStatus === false) {
-      return this.persistAndCache(c, c.evaluatedStatus ? 'correct' : 'wrong');
-    }
-    const finalConfirmed =
-      this.selectedOptionService.clickConfirmedDotStatus.get(c.index);
-    if (finalConfirmed === 'correct' || finalConfirmed === 'wrong') {
-      return this.cacheAndReturn(c, finalConfirmed);
-    }
-    const sessionVal = this.persistence.readConfirmedDotStatus(c.index);
-    if (sessionVal) return this.cacheAndReturn(c, sessionVal);
-
-    const earned = this.dotFromEarnedVerdict(c.quizId, c.index);
-    if (earned) return this.cacheAndReturn(c, earned);
-
-    return 'pending';
-  }
-
   /**
    * The dot status the AUTHORIZED verdict gives a question (TODO #80): 'correct' / 'wrong' from a RESOLVED earned verdict, else null. A single-answer wrong click
    * persists no dot_confirmed_* until the player leaves (a pending verdict persists nothing by design), so after a typed URL or a refresh the red dot fell back
@@ -1035,25 +912,6 @@ export class QuizDotStatusService {
     } catch {
       return false;
     }
-  }
-
-  /** No-scored-state, no-eval restore: previous cache, persisted, confirmed, else pending. Extracted verbatim. */
-  private resolveUnscoredNoEval(c: ScoredDotCtx): DotStatus {
-    if (c.previousCached === 'correct' || c.previousCached === 'wrong') {
-      return this.cacheAndReturn(c, c.previousCached);
-    }
-    if (c.localStatus === 'correct' || c.localStatus === 'wrong') {
-      return this.cacheAndReturn(c, c.localStatus);
-    }
-    const confirmed2 = this.selectedOptionService.clickConfirmedDotStatus.get(
-      c.index
-    );
-    if (confirmed2 === 'correct' || confirmed2 === 'wrong') {
-      return this.cacheAndReturn(c, confirmed2);
-    }
-    const earned = this.dotFromEarnedVerdict(c.quizId, c.index);
-    if (earned) return this.cacheAndReturn(c, earned);
-    return this.cacheAndReturn(c, 'pending');
   }
 
   // ═══════════════════════════════════════════════════════════════

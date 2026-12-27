@@ -6,6 +6,17 @@ import { QuizDotStatusService } from './quiz-dot-status.service';
  * lost. The AUTHORIZED verdict (earned-verdict snapshot, written when the server answers) already says how the question was judged, so the dot falls back to it
  * before giving up. Only a RESOLVED verdict counts; a pending/partial/expired/unknown question is still "pending" (nothing is guessed).
  */
+import { decideUnscoredNoEval } from './dot-scored-evaluation';
+
+/** The no-eval restore decision, fed the facts the service would read for . */
+const noEval = (svc: any, ctx: any): string =>
+  decideUnscoredNoEval({
+    previousCached: ctx.previousCached,
+    localStatus: ctx.localStatus,
+    clickConfirmed: svc.selectedOptionService.clickConfirmedDotStatus.get(ctx.index),
+    earnedVerdict: () => svc.dotFromEarnedVerdict(ctx.quizId, ctx.index)
+  } as any).status;
+
 describe('QuizDotStatusService dot from the earned verdict (TODO #80)', () => {
   const QUIZ = 'forms';
   const TEXT = 'What is the first step?';
@@ -49,10 +60,10 @@ describe('QuizDotStatusService dot from the earned verdict (TODO #80)', () => {
     const svc = build();
     const cache = new Map();
     const ctx: any = { index: 0, quizId: QUIZ, dotStatusCache: cache, pendingDotStatusOverrides: new Map(), pendingOverrideStatus: undefined, previousCached: undefined, localStatus: null };
-    expect(svc.resolveUnscoredNoEval(ctx)).toBe('wrong');
+    expect(noEval(svc, ctx)).toBe('wrong');
     // a confirmed click status still wins over the verdict
     svc.selectedOptionService.clickConfirmedDotStatus.set(0, 'correct');
-    expect(svc.resolveUnscoredNoEval({ ...ctx, dotStatusCache: new Map() })).toBe('correct');
+    expect(noEval(svc, ctx)).toBe('correct');
   });
 
   let interacted = false;
@@ -86,6 +97,6 @@ describe('QuizDotStatusService dot from the earned verdict (TODO #80)', () => {
   it('with no evidence anywhere the dot is still pending', () => {
     const svc = build();
     const ctx: any = { index: 0, quizId: QUIZ, dotStatusCache: new Map(), pendingDotStatusOverrides: new Map(), previousCached: undefined, localStatus: null };
-    expect(svc.resolveUnscoredNoEval(ctx)).toBe('pending');
+    expect(noEval(svc, ctx)).toBe('pending');
   });
 });
