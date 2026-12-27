@@ -57,9 +57,19 @@ async function completeCodeQuiz(page: Page) {
   // attempt to persist each unlock (Root Cause A, direct-route P1).
   await startQuizViaUi(page, 'fixture-whatsits', /fixture whatsits/i);
   for (let i = 0; i < codeQuiz.questions.length; i++) {
+    // Wait for THIS question's own text before reading it. For a few milliseconds after Next, the previous question's heading (or its answer
+    // explanation) is still in the DOM, so "a heading is visible" is not enough: reading it then matches no option, nothing is clicked, and
+    // Next stays disabled until the 30 s question timer expires. The full question text (anchored at the start; a multi-answer question appends
+    // its "select N" banner after it) identifies the question uniquely: no question's text is a prefix of another's.
+    const expectedText: string = codeQuiz.questions[i].questionText;
+    await expect(page.locator(HEADING).first(), `question ${i + 1} must show its own text before it is answered`).toHaveText(
+      new RegExp('^\\s*' + expectedText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+      { timeout: 15_000 }
+    );
     const heading = (await page.locator(HEADING).first().textContent()) ?? '';
     const rows = page.locator('.option-row');
     const corrects = await correctRowsForHeading(rows, codeQuiz, heading);
+    expect(corrects.length, `no correct option resolved for question ${i + 1} ("${heading.trim().slice(0, 60)}")`).toBeGreaterThan(0);
     for (const idx of corrects) {
       // A hover-cursor overlay can intercept the click momentarily right
       // after a preceding option's own overlay animates in — the same
