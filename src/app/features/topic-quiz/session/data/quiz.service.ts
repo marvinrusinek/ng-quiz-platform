@@ -8,7 +8,6 @@ import {
 import { toObservable } from '@angular/core/rxjs-interop';
 import {
   BehaviorSubject,
-  firstValueFrom,
   from,
   Observable,
   of,
@@ -36,6 +35,7 @@ import { QuizScoringService } from './quiz-scoring.service';
 import { QuizSessionManagerService } from './quiz-session-manager.service';
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
+import { QuestionHydrationService } from '@features/topic-quiz/session/data/question-hydration.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
@@ -66,6 +66,7 @@ export class QuizService {
   public readonly sessionManager = inject(QuizSessionManagerService);
   private readonly resolutionState = inject(QuestionResolutionStateService);
   private readonly injector = inject(Injector);
+  private readonly hydration = inject(QuestionHydrationService);
 
   /**
    * Field-style accessor backed by currentQuestionIndexSig (the signal
@@ -348,14 +349,7 @@ export class QuizService {
     // and every consumer keeps its existing inference as a fallback, so a slow
     // or failed load changes nothing. Resolved lazily to avoid a DI cycle —
     // the registry's HTTP stack would otherwise be constructed with QuizService.
-    try {
-      this.injector
-        .get(TopicQuizTypeRegistry, null)
-        ?.load(this.quizId)
-        .subscribe();
-    } catch (err: unknown) {
-      swallow('quiz.service.ts type-registry load', err);
-    }
+    this.hydration.loadDeclaredTypes(this.quizId);
   }
 
   public setActiveQuiz(quiz: Quiz): void {
@@ -480,33 +474,10 @@ export class QuizService {
   }
 
   async fetchQuizQuestions(quizId: string): Promise<QuizQuestion[]> {
-    // Ask the API what TYPE each question is before anything renders. The local
-    // bank declares `type` on none of its questions, so every consumer that
-    // checks `question.type` has been falling through to counting correct
-    // options — which makes question type an answer-key derivative. Loading
-    // here, at the one place questions are materialised, fixes that for all of
-    // them at once.
-    //
-    // Deliberately not fatal: this is a TRANSITIONAL slice and type is not
-    // correctness, so an unreachable API must leave the quiz playable on the
-    // existing count-based fallback. That stops being true at the /questions
-    // content cutover, when a failed load means there are no questions at all.
-    // Resolved lazily, like the load at `setQuizData` — a constructor-injected
-    // registry would drag its HTTP stack into QuizService's own construction.
-    let registry: TopicQuizTypeRegistry | null = null;
-    let typesLoaded: Promise<unknown> = Promise.resolve();
-    try {
-      registry = this.injector.get(TopicQuizTypeRegistry, null);
-      if (registry) {
-        // `load` is cached per quiz, so this rides on the in-flight request the
-        // setQuizData path already started rather than issuing a second one.
-        typesLoaded = firstValueFrom(registry.load(quizId)).catch(
-          () => undefined
-        );
-      }
-    } catch (err: unknown) {
-      swallow('quiz.service.ts type-registry load', err);
-    }
+    // Declared question types are requested BEFORE anything renders, and applied
+    // (together with the earned-verdict rehydration) once `/questions` has
+    // answered — see QuestionHydrationService for the ordering and why.
+    const hydration = this.hydration.begin(quizId);
 
     const questions = await this.dataLoader.fetchQuizQuestions(
       quizId,
@@ -516,34 +487,7 @@ export class QuizService {
       }
     );
 
-    // Awaited, unlike the fire-and-forget load at setQuizData: stamping after
-    // the questions render would leave the first question mid-flight on the
-    // count-based fallback, which is the race this slice exists to close.
-    await typesLoaded;
-    registry?.applyDeclaredTypes(questions);
-
-    // RESTORE WHAT THIS SESSION ALREADY EARNED.
-    //
-    // The verdict store is in memory, so a reload empties it and the UI used to
-    // repaint an already-answered question from the bundled answer key — the
-    // last correctness dependency on that asset.
-    //
-    // Deliberately here and not earlier: rehydration is validated against the
-    // CURRENT question set, so it can only run once `/questions` has answered.
-    // A persisted entry for a question this quiz no longer serves is dropped,
-    // and a live in-memory verdict always wins over a persisted one.
-    //
-    // Resolved lazily for the same reason as the registry above — constructing
-    // the verdict service eagerly here would pull its HTTP stack into
-    // QuizService's own construction.
-    try {
-      this.injector.get(QuestionVerdictService, null)?.rehydrateEarnedVerdicts(
-        quizId,
-        questions.map((q) => q?.questionText ?? '')
-      );
-    } catch (err: unknown) {
-      swallow('quiz.service.ts earned-verdict rehydrate', err);
-    }
+    await hydration.finish(questions);
 
     this.quizId = quizId;
     this.totalQuestions.set(questions.length);
