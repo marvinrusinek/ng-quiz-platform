@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -157,6 +159,8 @@ describe('no answer key, no claim — across every live transformation', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: BASE },
+        // QuizQuestionResolverService now reads the loader's canonical caches, and the loader needs the route.
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } }, params: of({}) } },
         TopicQuizTypeRegistry,
         QuizShuffleService,
         QuizQuestionResolverService
