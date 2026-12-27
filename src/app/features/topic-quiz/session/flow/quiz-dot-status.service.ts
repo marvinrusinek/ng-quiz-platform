@@ -15,12 +15,16 @@ import {
   hasOptimisticCorrectSelection
 } from './dot-selection-matching';
 import { resolveSelectionsForQuestion } from './dot-selection-retrieval';
+import {
+  currentDotClass,
+  DotResolved,
+  DotStatus,
+  nonCurrentDotClass
+} from './dot-class';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { readPayload } from '@features/topic-quiz/session/services/verdict/earned-verdict-storage';
 import { canonicalize } from '@features/topic-quiz/session/services/verdict/local-verdict.adapter';
 
-type DotStatus = 'correct' | 'wrong' | 'pending';
-type DotResolved = 'correct' | 'wrong';
 
 /** Threaded context for the scored-status decision branches of getQuestionStatus. */
 interface ScoredDotCtx {
@@ -1079,85 +1083,44 @@ export class QuizDotStatusService {
     } = params;
 
     if (index === currentQuestionIndex) {
-      const lastClickedCorrect =
-        this.selectedOptionService.lastClickedCorrectByQuestion.get(index);
-      if (lastClickedCorrect !== undefined) {
-        return `${lastClickedCorrect ? 'correct' : 'wrong'} current`;
-      }
-
-      const activeClickStatus = activeDotClickStatus.get(index);
-      if (activeClickStatus) return `${activeClickStatus} current`;
-
-      const pendingOverrideStatus = pendingDotStatusOverrides.get(index);
-      if (pendingOverrideStatus) return `${pendingOverrideStatus} current`;
-
-      if (!this.quizStateService.hasUserInteracted(index)) {
-        // On refresh, interaction state is lost — check clickConfirmedDotStatus (from sessionStorage)
-        const confirmedStatus =
-          this.selectedOptionService.clickConfirmedDotStatus.get(index);
-        if (confirmedStatus === 'correct' || confirmedStatus === 'wrong') {
-          return `${confirmedStatus} current`;
-        }
-        // TODO #80/#81: the interaction state is lost on a refresh / typed URL, but the AUTHORIZED verdict still says how the question was judged.
-        const earned = this.dotFromEarnedVerdict(quizId, index);
-        if (earned) return `${earned} current`;
-        if (timerExpiredUnanswered.has(index)) return 'pending';
-
-        return 'current';
-      }
-
-      const cachedStatus = dotStatusCache.get(index);
-      if (cachedStatus && cachedStatus !== 'pending') {
-        return `${cachedStatus} current`;
-      }
-
-      const persistedStatus = this.persistence.getPersistedDotStatus(
-        quizId,
-        index
-      );
-      if (persistedStatus === 'correct' || persistedStatus === 'wrong') {
-        return `${persistedStatus} current`;
-      }
-
-      // TODO #81: the interaction state survived the refresh but nothing else did: the authorized verdict still says how the question was judged.
-      const earnedInteracted = this.dotFromEarnedVerdict(quizId, index);
-      if (earnedInteracted) return `${earnedInteracted} current`;
-
-      if (timerExpiredUnanswered.has(index)) return 'pending';
-
-      return 'current';
+      return currentDotClass({
+        lastClickedCorrect:
+          this.selectedOptionService.lastClickedCorrectByQuestion.get(index),
+        activeClick: activeDotClickStatus.get(index),
+        pendingOverride: pendingDotStatusOverrides.get(index),
+        hasInteracted: this.quizStateService.hasUserInteracted(index),
+        clickConfirmed:
+          this.selectedOptionService.clickConfirmedDotStatus.get(index),
+        earnedVerdict: () => this.dotFromEarnedVerdict(quizId, index),
+        timerExpired: timerExpiredUnanswered.has(index),
+        cached: dotStatusCache.get(index),
+        persisted: () => this.persistence.getPersistedDotStatus(quizId, index)
+      });
     }
 
     // Non-current question
-    if (timerExpiredUnanswered.has(index)) return 'pending';
-
-    const scoringKey = this.getScoringKey(quizId, index);
-    const scoredCorrect = this.quizService.questionCorrectness.get(scoringKey);
-    const persisted = this.persistence.getPersistedDotStatus(quizId, index);
-    const confirmed =
-      this.selectedOptionService.clickConfirmedDotStatus.get(index);
-    const ssStored = this.persistence.readConfirmedDotStatus(index);
-
-    // 1. Ground truth: questionCorrectness
-    if (scoredCorrect === true) return 'correct';
-
-    // 2. Persisted dot status (localStorage)
-    if (persisted === 'correct') return 'correct';
-
-    // 3. clickConfirmedDotStatus (in-memory or sessionStorage fallback)
-    if (confirmed) return confirmed;
-    if (ssStored === 'correct' || ssStored === 'wrong') {
-      this.selectedOptionService.clickConfirmedDotStatus.set(index, ssStored);
-      return ssStored;
+    const outcome = nonCurrentDotClass({
+      timerExpired: timerExpiredUnanswered.has(index),
+      scoredCorrect: this.quizService.questionCorrectness.get(
+        this.getScoringKey(quizId, index)
+      ),
+      persisted: this.persistence.getPersistedDotStatus(quizId, index),
+      clickConfirmed:
+        this.selectedOptionService.clickConfirmedDotStatus.get(index),
+      sessionConfirmed: this.persistence.readConfirmedDotStatus(index)
+    });
+    if (outcome) {
+      if (outcome.adoptConfirmed) {
+        this.selectedOptionService.clickConfirmedDotStatus.set(
+          index,
+          outcome.adoptConfirmed
+        );
+      }
+      return outcome.cls;
     }
 
-    // 4. Explicit wrong from scoring
-    if (scoredCorrect === false) return 'wrong';
-    if (persisted === 'wrong') return 'wrong';
-
     // 5. Fallback
-    const status = this.getQuestionStatus({ ...params, options: undefined });
-    return status;
+    return this.getQuestionStatus({ ...params, options: undefined });
   }
 
   // ═══════════════════════════════════════════════════════════════
