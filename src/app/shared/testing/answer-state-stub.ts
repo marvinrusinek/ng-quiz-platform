@@ -1,7 +1,10 @@
 import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 
 /**
- * TEST-ONLY. The answer-state surface of QuizService, backed by real Maps.
+ * TEST-ONLY. The answer-state surface (QuestionResolutionStateService), backed by real Maps.
  *
  * The three states became signal-backed and private, reached through semantic
  * accessors, so that async verdict arrival notifies OnPush consumers. Specs
@@ -27,7 +30,7 @@ export function answerStateStub() {
   const version = signal(0);
   const bump = () => version.update((v) => v + 1);
 
-  return {
+  const stub = {
     // Direct handles, so existing `.get(idx)` assertions keep reading the
     // same storage the accessors write to.
     multiAnswerCompletion,
@@ -64,4 +67,9 @@ export function answerStateStub() {
       bump();
     }
   };
+
+  // The answer state now lives in QuestionResolutionStateService, and the code under test injects that. Hand it THIS object, so the
+  // maps a spec seeds and asserts against are the very ones the code under test reads and writes.
+  TestBed.overrideProvider(QuestionResolutionStateService, { useValue: stub });
+  return stub;
 }

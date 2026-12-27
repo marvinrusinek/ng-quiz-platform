@@ -26,6 +26,7 @@ const QUESTION = 'When is creating a custom attribute directive a good choice?';
 function deps(expiredIdx: number, expiredOnArrivalIdx: number) {
   return {
     idx: IDX,
+    resolutionState: { isMultiAnswerComplete: () => false },
     quizService: {
       getQuestionsInDisplayOrder: () => {
         const q = { questionText: QUESTION, options: [{}, {}, {}, {}] };

@@ -1,4 +1,5 @@
 import { Service, inject } from '@angular/core';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 
@@ -20,6 +21,7 @@ type Host = CqcHost;
 export class CqcFetGuardService {
   // ── injects ─────────────────────────────────────────────────────
   private dotStatusService = inject(QuizDotStatusService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
 
   /**
    * Does this index have concrete evidence that FET should be showing?
@@ -39,7 +41,7 @@ export class CqcFetGuardService {
       // causing gates here to block the FET write.
       if (host.explanationTextService?.fetBypassForQuestion?.get(idx) === true)
         return true;
-      if (host.quizService?.isQuestionResolved?.(idx) === true) return true;
+      if (this.resolutionState.isQuestionResolved(idx)) return true;
       return !!host.quizStateService.hasClickedInSession?.(idx);
     } catch {
       return false;

@@ -32,6 +32,7 @@ import { SoundPlayerService } from '@features/topic-quiz/session/services/sound/
 import { questionTextForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import type { QuestionCheckResult } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { FinalResultStoreService } from '@features/topic-quiz/session/data/final-result-store.service';
 import { QuizScoringService } from '@features/topic-quiz/session/data/quiz-scoring.service';
 import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
@@ -49,6 +50,7 @@ export class SelectedOptionService {
   private nextButtonStateService = inject(NextButtonStateService);
   private persistence = inject(SelectionPersistenceService);
   private quizService = inject(QuizService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
   private readonly finalResultStore = inject(FinalResultStoreService);
   private progression = inject(QuizProgressionService);
   private verdicts = inject(QuestionVerdictService);
@@ -431,14 +433,13 @@ export class SelectedOptionService {
       const displayIdx = this.resolveDisplayIndexByText(questionText);
       if (displayIdx < 0) return;
 
-      const quizService = this.quizService;
-      if (!quizService) return;
+      const resolutionState = this.resolutionState;
 
       // Idempotent by construction: these are set-to-true writes on a keyed
       // map, so a replayed or duplicated terminal verdict writes the same
       // value and triggers no second transition.
-      quizService.markMultiAnswerComplete?.(displayIdx);
-      quizService.markQuestionResolved?.(displayIdx);
+      resolutionState.markMultiAnswerComplete(displayIdx);
+      resolutionState.markQuestionResolved(displayIdx);
 
       // PERFECT is strictly stronger — completion AND nothing wrong picked.
       // Both halves come from authorized data: the revealed correct set, and
@@ -447,7 +448,7 @@ export class SelectedOptionService {
       const anyWrongPicked = [...submitted].some(
         (text) => !correctSet.has(norm(text))
       );
-      if (!anyWrongPicked) quizService.markMultiAnswerPerfect?.(displayIdx);
+      if (!anyWrongPicked) resolutionState.markMultiAnswerPerfect(displayIdx);
     } catch (err: unknown) {
       swallow('selectedoption.service#applyAuthorizedMultiCompletion', err);
     }
@@ -795,7 +796,7 @@ export class SelectedOptionService {
     // highlight. Partial/wrong answers never set this flag, so the delete
     // is a no-op for those cases anyway.
     if (this.quizService.questionCorrectness?.get?.(numericIndex) !== true) {
-      this.quizService.clearAnswerStateAt(numericIndex);
+      this.resolutionState.clearAnswerStateAt(numericIndex);
     }
   }
 

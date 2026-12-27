@@ -11,6 +11,7 @@ import { SK_DOT_CONFIRMED } from '@shared/constants/session-keys';
 
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { QuizDataLoaderService } from '@features/topic-quiz/session/data/quiz-data-loader.service';
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
@@ -33,6 +34,7 @@ export class QqcOptionClickOrchestratorService {
   // ── injects ─────────────────────────────────────────────────────
   private readonly nextButtonStateService = inject(NextButtonStateService);
   private readonly quizService = inject(QuizService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
   private readonly dataLoader = inject(QuizDataLoaderService);
   private readonly quizShuffleService = inject(QuizShuffleService);
   private readonly quizStateService = inject(QuizStateService);
@@ -158,7 +160,7 @@ export class QqcOptionClickOrchestratorService {
     // "not yet complete" — which is the same answer the old code gave before
     // the selection covered the set, so nothing completes on a guess.
     const allCorrectSelected =
-      this.quizService.isMultiAnswerComplete(questionIndex);
+      this.resolutionState.isMultiAnswerComplete(questionIndex);
 
     return { allCorrectSelected, selections };
   }

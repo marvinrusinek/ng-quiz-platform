@@ -1,4 +1,5 @@
 import { Service, effect, inject, untracked } from '@angular/core';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import type { SharedOptionHost } from './shared-option-host.types';
@@ -22,6 +23,7 @@ type Host = SharedOptionHost;
 @Service()
 export class OptionFeedbackEffectsService {
   private readonly verdicts = inject(QuestionVerdictService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
 
   // What `repaintOnVerdictArrival` last actually painted, per host. A fresh
   // clone never itself changes `isCorrect` — that field is written elsewhere,
@@ -246,7 +248,7 @@ export class OptionFeedbackEffectsService {
       (h.quizService as any)?.questions?.[qIdx]?.questionText;
 
     if (h.quizService.isDeclaredMultiAnswer?.(qText) !== true) return;
-    if (!h.quizService.isMultiAnswerComplete?.(qIdx)) return;
+    if (!this.resolutionState.isMultiAnswerComplete(qIdx)) return;
 
     const pristineCorrectTexts: Set<string> =
       h.quizService.getAuthorizedCorrectTextsForQuestion?.(qText) ??

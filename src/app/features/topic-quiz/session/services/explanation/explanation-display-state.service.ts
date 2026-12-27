@@ -1,4 +1,5 @@
 import { inject, Service, Injector, signal } from '@angular/core';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { toObservable } from '@angular/core/rxjs-interop';
 import {
   BehaviorSubject,
@@ -36,6 +37,7 @@ export type FETPayload = { idx: number; text: string; token: number };
 export class ExplanationDisplayStateService {
   // ── injects ─────────────────────────────────────────────────────
   private readonly formatter = inject(ExplanationFormatterService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
   private readonly gate = inject(ExplanationGateService);
   private readonly injector = inject(Injector);
 
@@ -910,7 +912,7 @@ export class ExplanationDisplayStateService {
             rawCorrectTexts.size > 0 &&
             [...rawCorrectTexts].every((t) => selTexts.has(t));
 
-          const oisPerfect = quizSvc.isQuestionResolved(index);
+          const oisPerfect = this.resolutionState.isQuestionResolved(index);
 
           if (!oisPerfect && !allCorrectSel) {
             return true;

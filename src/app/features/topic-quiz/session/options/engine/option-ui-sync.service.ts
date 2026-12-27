@@ -17,6 +17,7 @@ import { NextButtonStateService } from '@features/topic-quiz/session/state/next-
 import { OptionLockPolicyService } from '@features/topic-quiz/session/options/policy/option-lock-policy.service';
 import { OptionSelectionPolicyService } from '@features/topic-quiz/session/options/policy/option-selection-policy.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
@@ -70,6 +71,7 @@ export class OptionUiSyncService {
   private optionLockPolicyService = inject(OptionLockPolicyService);
   private optionSelectionPolicyService = inject(OptionSelectionPolicyService);
   private quizService = inject(QuizService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
   private selectedOptionService = inject(SelectedOptionService);
   private selectionMessageService = inject(SelectionMessageService);
 
@@ -1030,7 +1032,7 @@ export class OptionUiSyncService {
       // the user actually submitted.
       //
       // RESOLVED stays: "the user answered" follows from their own interaction.
-      this.quizService.markQuestionResolved(questionIndex);
+      this.resolutionState.markQuestionResolved(questionIndex);
       writeSessionString(SK_MULTI_PERFECT + questionIndex, 'true');
       // Force FET readiness even if already scored correct (to be safe)
       this.selectedOptionService.setAnswered(true, true);

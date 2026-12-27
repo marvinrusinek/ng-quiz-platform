@@ -81,6 +81,7 @@ function deps(over: DepsOverrides) {
 
   return {
     idx: IDX,
+    resolutionState: { isMultiAnswerComplete: () => false },
     quizService: {
       quizId: 'change-detection',
       getQuestionsInDisplayOrder: () =>

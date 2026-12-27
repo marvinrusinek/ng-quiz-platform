@@ -17,6 +17,7 @@ import { swallow } from '@shared/utils/error-logging';
 
 import { AnswerOptionsService } from './answer-options.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 
@@ -25,6 +26,7 @@ export class AnswerSelectionService {
   // ── injects ─────────────────────────────────────────────────────
   private readonly answerOptionsService = inject(AnswerOptionsService);
   private readonly quizService = inject(QuizService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
 
@@ -161,7 +163,7 @@ export class AnswerSelectionService {
         //
         // RESOLVED and the durable session mirror stay: the first needs no
         // correctness, and the second is what a revisit rehydrates from.
-        this.quizService.markQuestionResolved(activeQuestionIndex);
+        this.resolutionState.markQuestionResolved(activeQuestionIndex);
         writeSessionString(SK_MULTI_PERFECT + activeQuestionIndex, 'true');
         this.quizStateService.setAnswerSelected(true);
         return;

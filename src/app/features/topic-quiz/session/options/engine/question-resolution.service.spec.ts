@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 
 import { QuestionResolutionService } from './question-resolution.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
@@ -51,6 +52,7 @@ describe('QuestionResolutionService — multiPerfect authority (over-highlight r
       providers: [
         QuestionResolutionService,
         { provide: QuizService, useValue: quizService },
+        { provide: QuestionResolutionStateService, useValue: quizService },
         {
           provide: SelectedOptionService,
           useValue: {

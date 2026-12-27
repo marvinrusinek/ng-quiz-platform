@@ -1,4 +1,5 @@
 import { Service, inject, signal } from '@angular/core';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 
 import {
   buildHeadingInputs,
@@ -85,6 +86,7 @@ export class AnswerAnnouncementCoordinatorService {
     null;
 
   private readonly quizService = inject(QuizService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
   private readonly explanationTextService = inject(ExplanationTextService);
   private readonly timerService = inject(TimerService);
   private readonly selectedOptionService = inject(SelectedOptionService);
@@ -106,6 +108,7 @@ export class AnswerAnnouncementCoordinatorService {
     const deps: HeadingInputDeps = {
       idx,
       quizService: this.quizService,
+      resolutionState: this.resolutionState,
       explanationTextService: this.explanationTextService,
       timerService: this.timerService,
       selectedOptionService: this.selectedOptionService,

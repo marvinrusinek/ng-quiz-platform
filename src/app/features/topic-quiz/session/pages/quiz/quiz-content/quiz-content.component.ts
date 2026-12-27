@@ -18,6 +18,7 @@ import {
   viewChild
 } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import { ActivatedRoute } from '@angular/router';
@@ -71,6 +72,7 @@ export class QuizContentComponent implements OnInit {
     QuizQuestionManagerService
   );
   public readonly quizService = inject(QuizService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
   public readonly quizStateService = inject(QuizStateService);
   public readonly selectedOptionService = inject(SelectedOptionService);
   public readonly timerService = inject(TimerService);
@@ -190,6 +192,7 @@ export class QuizContentComponent implements OnInit {
     const inputs = buildHeadingInputs({
       idx,
       quizService: this.quizService,
+      resolutionState: this.resolutionState,
       explanationTextService: this.explanationTextService,
       timerService: this.timerService,
       selectedOptionService: this.selectedOptionService,
@@ -317,6 +320,7 @@ export class QuizContentComponent implements OnInit {
       const inputs = buildHeadingInputs({
         idx,
         quizService: this.quizService,
+        resolutionState: this.resolutionState,
         explanationTextService: this.explanationTextService,
         timerService: this.timerService,
         selectedOptionService: this.selectedOptionService,

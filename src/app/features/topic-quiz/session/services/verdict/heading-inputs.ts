@@ -25,6 +25,7 @@ import { norm } from '@shared/utils/text-norm';
 export interface HeadingInputDeps {
   idx: number;
   quizService: any;
+  resolutionState: { isMultiAnswerComplete(idx: number): boolean };
   explanationTextService: any;
   timerService: any;
   selectedOptionService: any;
@@ -308,7 +309,7 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
     isMultiAnswerComplete:
       verdictComplete !== null
         ? verdictComplete
-        : d.quizService.isMultiAnswerComplete?.(idx) === true ||
+        : d.resolutionState.isMultiAnswerComplete(idx) ||
           ets.fetBypassForQuestion?.get?.(idx) === true,
     isSingleAnswered: !isMultiAnswer && selectedCorrectFromAuthority > 0,
     // A LIVE timeout only.

@@ -5,6 +5,7 @@ import { OptionLockStateService } from '@features/topic-quiz/session/state/optio
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { QqcQuestionLoaderService } from '@features/topic-quiz/session/services/qqc/qqc-question-loader.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
@@ -29,6 +30,7 @@ export class QuizNavigationStateSyncService {
   private optionLockState = inject(OptionLockStateService);
   private quizQuestionLoaderService = inject(QqcQuestionLoaderService);
   private quizService = inject(QuizService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
   private questionVerdictService = inject(QuestionVerdictService);
   private quizStateService = inject(QuizStateService);
   private selectedOptionService = inject(SelectedOptionService);
@@ -153,7 +155,7 @@ export class QuizNavigationStateSyncService {
     // only buggy stale flags need wiping, and those won't have questionCorrectness.
     // The split states clear on exactly the same boundary as the union.
     const _wipeAt = (i: number) => {
-      this.quizService.clearAnswerStateAt(i);
+      this.resolutionState.clearAnswerStateAt(i);
     };
     const _scoredDest = _isScoredAt(index);
     if (!_scoredDest) _wipeAt(index);
@@ -288,7 +290,7 @@ export class QuizNavigationStateSyncService {
     // "Start the Quiz!" button only (`resetUIAndNavigate`'s one caller) —
     // a genuine browser refresh mid-quiz never reaches this method, so the
     // refresh-restores-FET contract is untouched.
-    this.quizService.clearAllAnswerState();
+    this.resolutionState.clearAllAnswerState();
     this.questionVerdictService.clearAll();
     this.questionVerdictService.clearEarnedVerdicts(quizId);
 

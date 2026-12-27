@@ -53,6 +53,7 @@ function deps(
 
   return {
     idx: 0,
+    resolutionState: { isMultiAnswerComplete: () => false },
     quizService: {
       quizId: 'directives',
       getQuestionsInDisplayOrder: () => [question],

@@ -55,6 +55,7 @@ function makeDeps(over: Over, ets: any) {
     state,
     deps: {
       idx: 0,
+      resolutionState: { isMultiAnswerComplete: () => false },
       quizService: {
         quizId: 'change-detection',
         getQuestionsInDisplayOrder: () => [question],

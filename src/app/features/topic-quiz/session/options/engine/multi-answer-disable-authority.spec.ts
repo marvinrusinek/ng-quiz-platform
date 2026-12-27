@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
@@ -234,7 +235,7 @@ describe('while incomplete, an unselected option reveals nothing', () => {
     const { clickState } = run(c, 0, [0]);
 
     expect(clickState.remaining).toBe(1);
-    expect(TestBed.inject(QuizService).isMultiAnswerComplete(0)).toBe(false);
+    expect(TestBed.inject(QuestionResolutionStateService).isMultiAnswerComplete(0)).toBe(false);
   });
 
   it('never names the outstanding answers in the click state', () => {
@@ -311,7 +312,7 @@ describe('completion is authorized disclosure', () => {
     verdictState = resolved();
     run(makeComp(), 2, [0, 2]);
 
-    expect(TestBed.inject(QuizService).isMultiAnswerComplete(0)).toBe(false);
+    expect(TestBed.inject(QuestionResolutionStateService).isMultiAnswerComplete(0)).toBe(false);
   });
 
   it('reveals the correct set from the verdict, ignoring the lying local set', () => {
@@ -348,8 +349,8 @@ describe('superset: extra wrong picks still count as complete', () => {
     // The click still RECOGNISES completion (remaining hits zero)...
     expect(clickState.remaining).toBe(0);
     // ...but does not record it; the verdict does.
-    expect(TestBed.inject(QuizService).isMultiAnswerComplete(0)).toBe(false);
-    expect(TestBed.inject(QuizService).isMultiAnswerPerfect(0)).toBe(false);
+    expect(TestBed.inject(QuestionResolutionStateService).isMultiAnswerComplete(0)).toBe(false);
+    expect(TestBed.inject(QuestionResolutionStateService).isMultiAnswerPerfect(0)).toBe(false);
   });
 
   it('keeps the wrong selection distinguishable from the right ones', () => {

@@ -4,6 +4,7 @@ import { FeedbackProps, Option, QuizQuestion } from '@shared/models';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import {
@@ -96,6 +97,7 @@ export interface DisabledStateContext {
 export class OptionClickHandlerService {
   // ── injects ─────────────────────────────────────────────────────
   private quizService = inject(QuizService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
   private selectedOptionService = inject(SelectedOptionService);
   private verdicts = inject(QuestionVerdictService);
 
@@ -522,7 +524,7 @@ export class OptionClickHandlerService {
         // COMPLETION, not resolved: this branch is already inside
         // `isMultiFromData`, and it asks whether the multi-answer question is
         // finished — a single-answer resolution says nothing about that.
-        const isFullyResolved = this.quizService.isMultiAnswerComplete(qIndex);
+        const isFullyResolved = this.resolutionState.isMultiAnswerComplete(qIndex);
         if (!isFullyResolved) return false;
       } else {
         return false;

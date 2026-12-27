@@ -5,7 +5,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
-import { QuizService } from './quiz.service';
+import { QuestionResolutionStateService } from '../state/question-resolution-state.service';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 
 /**
@@ -30,7 +30,7 @@ import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 (globalThis as any).structuredClone ??= (v: unknown) =>
   JSON.parse(JSON.stringify(v));
 
-let quiz: QuizService;
+let quiz: QuestionResolutionStateService;
 
 beforeEach(() => {
   TestBed.configureTestingModule({
@@ -47,7 +47,7 @@ beforeEach(() => {
       { provide: API_BASE_URL, useValue: 'https://api.test/api' }
     ]
   });
-  quiz = TestBed.inject(QuizService);
+  quiz = TestBed.inject(QuestionResolutionStateService);
 });
 
 describe('an async write is observed by a computed consumer', () => {

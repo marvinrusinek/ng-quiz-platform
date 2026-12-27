@@ -46,6 +46,7 @@ function deps(opts: {
   }));
   return {
     idx: 0,
+    resolutionState: { isMultiAnswerComplete: () => false },
     quizService: {
       quizId: 'rxjs',
       getQuestionsInDisplayOrder: () => [

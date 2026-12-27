@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
@@ -180,6 +181,7 @@ describe('option-click-handler disable logic: declared type beats the count', ()
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: 'https://api.test/api' },
         { provide: QuizService, useValue: quizService },
+        { provide: QuestionResolutionStateService, useValue: quizService },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -333,6 +335,7 @@ describe('shared-option-binding resolveBuildIsMulti: declared type beats the cou
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: 'https://api.test/api' },
         { provide: QuizService, useValue: quizService },
+        { provide: QuestionResolutionStateService, useValue: quizService },
         {
           provide: ActivatedRoute,
           useValue: {

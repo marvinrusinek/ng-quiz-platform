@@ -59,6 +59,7 @@ function deps(over: {
   const question = { questionText: QUESTION, options: [{}, {}, {}, {}] };
   return {
     idx: IDX,
+    resolutionState: { isMultiAnswerComplete: () => false },
     quizService: {
       quizId: 'router',
       getQuestionsInDisplayOrder: () =>

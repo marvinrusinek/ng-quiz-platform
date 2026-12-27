@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
 
@@ -226,6 +227,8 @@ describe('QuizNavigationService characterization', () => {
         { provide: QuizQuestionManagerService, useValue: collaborator('mgr') },
         { provide: TopicQuizTypeRegistry, useValue: collaborator('registry') },
         { provide: QuizService, useValue: quizService },
+        // clearAnswerStateAt / clearAllAnswerState now live on the resolution-state service; the same recording collaborator keeps the call log.
+        { provide: QuestionResolutionStateService, useValue: quizService },
         { provide: QuizStateService, useValue: quizState },
         { provide: SelectedOptionService, useValue: selected },
         { provide: TimerService, useValue: timer },

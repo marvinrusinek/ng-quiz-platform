@@ -16,6 +16,7 @@ import {
   verdictStateForDisplayIndex
 } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { declaredIsMultiAnswer } from '@shared/utils/question-type-authority';
@@ -79,6 +80,7 @@ export interface QuestionResolutionResult {
 @Service()
 export class QuestionResolutionService {
   private readonly quizService = inject(QuizService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
   private readonly verdicts = inject(QuestionVerdictService);
   private readonly typeRegistry = inject(TopicQuizTypeRegistry);
@@ -195,7 +197,7 @@ export class QuestionResolutionService {
   // verdict lands `status: 'resolved'` for THIS question with nothing wrong
   // submitted, so it cannot be true from a partial 1-of-N pick.
   private resolveMultiPerfect(qIdx: number): boolean {
-    let multiPerfect = this.quizService.isMultiAnswerPerfect(qIdx);
+    let multiPerfect = this.resolutionState.isMultiAnswerPerfect(qIdx);
     if (!multiPerfect) {
       multiPerfect = readSessionString(SK_MULTI_PERFECT + qIdx) === 'true';
     }

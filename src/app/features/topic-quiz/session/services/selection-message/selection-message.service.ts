@@ -7,6 +7,7 @@ import {
   untracked
 } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { Observable, Subscription } from 'rxjs';
 import { distinctUntilChanged, filter, take } from 'rxjs/operators';
 
@@ -93,6 +94,7 @@ export class SelectionMessageService {
   private _pendingMsgTokens = new Map<number, number>();
 
   private dotStatusService = inject(QuizDotStatusService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
   private explanationTextService = inject(ExplanationTextService);
   private quizService = inject(QuizService);
   private verdicts = inject(QuestionVerdictService);
@@ -242,7 +244,7 @@ export class SelectionMessageService {
       this.quizStateService.isQuestionAnswered?.(idx) === true ||
       qs?.questionCorrectness?.get?.(idx) === true ||
       (origIdx >= 0 && qs?.questionCorrectness?.get?.(origIdx) === true) ||
-      qs?.isQuestionResolved?.(idx) === true ||
+      this.resolutionState.isQuestionResolved(idx) ||
       this.explanationTextService?.fetBypassForQuestion?.get?.(idx) === true
     );
   }

@@ -25,6 +25,7 @@ import {
   selectedVerdictFor
 } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
@@ -47,6 +48,7 @@ export class SocAnswerProcessingService {
   private feedbackService = inject(FeedbackService);
   private nextButtonStateService = inject(NextButtonStateService);
   private quizService = inject(QuizService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
   private quizStateService = inject(QuizStateService);
   private selectedOptionService = inject(SelectedOptionService);
   private selectionMessageService = inject(SelectionMessageService);
@@ -437,7 +439,7 @@ export class SocAnswerProcessingService {
     // bank-derived click-time gate. Completion arrives with the verdict.
     //
     // RESOLVED either way: the user has answered, which needs no correctness.
-    this.quizService.markQuestionResolved(displayIdx);
+    this.resolutionState.markQuestionResolved(displayIdx);
     writeSessionString(SK_MULTI_PERFECT + displayIdx, 'true');
     this.explanationTextService._fetLocked = false;
     this.explanationTextService.unlockExplanation();
@@ -1104,7 +1106,7 @@ export class SocAnswerProcessingService {
       // RESOLVED still fires immediately: "the user has answered" follows from
       // their own interaction and needs no correctness. Same for the durable
       // session mirror, which is what a revisit rehydrates from.
-      this.quizService.markQuestionResolved(displayIdx);
+      this.resolutionState.markQuestionResolved(displayIdx);
       writeSessionString(SK_MULTI_PERFECT + displayIdx, 'true');
     }
 

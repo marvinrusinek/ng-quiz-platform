@@ -24,6 +24,7 @@ import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindin
 import { OptionService } from '@features/topic-quiz/session/options/view/option.service';
 import { QuestionResolutionService } from '@features/topic-quiz/session/options/engine/question-resolution.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { FeedbackPolicyService } from '@core/feedback/feedback-policy.service';
@@ -86,6 +87,7 @@ export class OptionItemComponent implements OnInit {
   private readonly optionService = inject(OptionService);
   private readonly questionResolution = inject(QuestionResolutionService);
   private readonly quizService = inject(QuizService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
   /** Declared question type (single vs multi) — NOT derived from the answer key. */
   private readonly typeRegistry = inject(TopicQuizTypeRegistry);
   /** Correctness authority for per-option highlighting. */
@@ -994,7 +996,7 @@ export class OptionItemComponent implements OnInit {
       return true;
     }
 
-    if (this.quizService.isMultiAnswerComplete(_qIdx)) {
+    if (this.resolutionState.isMultiAnswerComplete(_qIdx)) {
       // Read both signals directly — registers template dependencies so this
       // OnPush component re-renders when selections change.
       const selectionsMap = this.selectedOptionService.selectedOptionsMapSig();
@@ -1020,7 +1022,7 @@ export class OptionItemComponent implements OnInit {
     // Fallback to the legacy flag path if pristine resolution failed
     // (no quizInitialState match, etc.).
     if (
-      this.quizService.isQuestionResolved(_qIdx) &&
+      this.resolutionState.isQuestionResolved(_qIdx) &&
       this.binding()?.disabled === true
     ) {
       return true;
@@ -1297,7 +1299,7 @@ export class OptionItemComponent implements OnInit {
       const _qIdxARBg =
         this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
       if (
-        this.quizService.isQuestionResolved(_qIdxARBg) ||
+        this.resolutionState.isQuestionResolved(_qIdxARBg) ||
         this.binding()?.cssClasses?.['correct-option'] === true
       ) {
         return CORRECT_COLOR;
@@ -1392,7 +1394,7 @@ export class OptionItemComponent implements OnInit {
     if (this.type() === 'multiple' && !this.binding()?.isSelected) {
       const _qIdx =
         this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-      if (this.quizService.isMultiAnswerComplete(_qIdx)) {
+      if (this.resolutionState.isMultiAnswerComplete(_qIdx)) {
         // Read the signal directly so OnPush auto-tracks selection changes.
         const selectionsMapBg =
           this.selectedOptionService.selectedOptionsMapSig();
@@ -1414,7 +1416,7 @@ export class OptionItemComponent implements OnInit {
       }
       // Legacy flag fallback
       if (
-        this.quizService.isQuestionResolved(_qIdx) &&
+        this.resolutionState.isQuestionResolved(_qIdx) &&
         !this.isCurrentOptionCorrect()
       ) {
         return DISABLED_COLOR;
@@ -1498,7 +1500,7 @@ export class OptionItemComponent implements OnInit {
     if (this.isCurrentOptionCorrect()) {
       const _qIdxAR =
         this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-      if (this.quizService.isQuestionResolved(_qIdxAR)) return true;
+      if (this.resolutionState.isQuestionResolved(_qIdxAR)) return true;
       if (this.binding()?.cssClasses?.['correct-option'] === true) return true;
     }
 
@@ -1565,7 +1567,7 @@ export class OptionItemComponent implements OnInit {
       // `null` (unknown) leave the options alone, so nothing greys out on a
       // guess.
       if (this.quizService.isDeclaredMultiAnswer(liveQT) !== true) return;
-      if (!this.quizService.isMultiAnswerComplete(_qIdx)) return;
+      if (!this.resolutionState.isMultiAnswerComplete(_qIdx)) return;
 
       const selectionsMap = this.selectedOptionService.selectedOptionsMapSig();
       const selections = selectionsMap.get(_qIdx) ?? [];

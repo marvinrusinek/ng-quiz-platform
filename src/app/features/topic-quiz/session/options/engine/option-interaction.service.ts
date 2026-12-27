@@ -12,6 +12,7 @@ import { writeSessionString } from '@shared/utils/session-storage';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { TopicQuizDotVerdictSyncService } from '@features/topic-quiz/session/services/verdict/dot-verdict-sync.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
@@ -77,6 +78,7 @@ interface ClickContext extends ClickContextBase {
 export class OptionInteractionService {
   // ── injects ─────────────────────────────────────────────────────
   private quizService = inject(QuizService);
+  private readonly resolutionState = inject(QuestionResolutionStateService);
   private verdicts = inject(QuestionVerdictService);
   private dotVerdictSync = inject(TopicQuizDotVerdictSyncService);
   private quizStateService = inject(QuizStateService);
@@ -640,7 +642,7 @@ export class OptionInteractionService {
       // RESOLVED only. A single-answer question that resolves is not a
       // multi-answer completion, and writing one here is what made the old
       // union claim things it could not support.
-      this.quizService.markQuestionResolved(qIdx);
+      this.resolutionState.markQuestionResolved(qIdx);
       writeSessionString(SK_MULTI_PERFECT + qIdx, 'true');
       // NO SCORE HERE — the gate is answer-key derived; credit is applied by
       // creditResolvedQuestion on authorized verdict arrival. `scoreFired`
