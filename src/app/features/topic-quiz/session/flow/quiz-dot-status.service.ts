@@ -138,11 +138,6 @@ export class QuizDotStatusService {
     return index;
   }
 
-  getCandidateQuestionIndices(quizId: string, index: number): number[] {
-    const scoringKey = this.getScoringKey(quizId, index);
-    return Array.from(new Set([index, scoringKey]));
-  }
-
   // ═══════════════════════════════════════════════════════════════
   // QUESTION LOOKUP
   // ═══════════════════════════════════════════════════════════════
@@ -636,7 +631,7 @@ export class QuizDotStatusService {
   // LIVE SESSION STATE CHECK
   // ═══════════════════════════════════════════════════════════════
 
-  hasLiveSessionStateForQuestion(quizId: string, index: number): boolean {
+  private hasLiveSessionStateForQuestion(quizId: string, index: number): boolean {
     const selectedViaService =
       this.selectedOptionService?.selectedOptionsMap?.get(index);
     if (Array.isArray(selectedViaService) && selectedViaService.length > 0) {
@@ -660,7 +655,7 @@ export class QuizDotStatusService {
   // QUIZ FRESH CHECK
   // ═══════════════════════════════════════════════════════════════
 
-  isQuizFreshAtQuestionOne(currentQuestionIndex: number): boolean {
+  private isQuizFreshAtQuestionOne(currentQuestionIndex: number): boolean {
     if (currentQuestionIndex !== 0) return false;
 
     const hasSelectionsInSelectedOptionService =
@@ -727,7 +722,7 @@ export class QuizDotStatusService {
     });
   }
 
-  getQuestionStatus(params: GetQuestionStatusParams): DotStatus {
+  private getQuestionStatus(params: GetQuestionStatusParams): DotStatus {
     const {
       index,
       quizId,

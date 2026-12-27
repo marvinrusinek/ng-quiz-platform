@@ -149,7 +149,7 @@ describe('QuizDotStatusService', () => {
   });
 
   // ── scoring key ─────────────────────────────────────────────────
-  describe('getScoringKey / getCandidateQuestionIndices', () => {
+  describe('getScoringKey', () => {
     it('returns the index unchanged when shuffle is off', () => {
       quizService.isShuffleEnabled.mockReturnValue(false);
       expect(service.getScoringKey('quiz-1', 4)).toBe(4);
@@ -172,14 +172,6 @@ describe('QuizDotStatusService', () => {
       expect(service.getScoringKey('quiz-1', 2)).toBe(2);
     });
 
-    it('candidate indices dedupe display + scoring keys', () => {
-      quizService.isShuffleEnabled.mockReturnValue(true);
-      quizShuffleService.toOriginalIndex.mockReturnValue(7);
-      expect(service.getCandidateQuestionIndices('quiz-1', 2)).toEqual([2, 7]);
-
-      quizShuffleService.toOriginalIndex.mockReturnValue(2);
-      expect(service.getCandidateQuestionIndices('quiz-1', 2)).toEqual([2]);
-    });
   });
 
   // ── question lookup ─────────────────────────────────────────────
