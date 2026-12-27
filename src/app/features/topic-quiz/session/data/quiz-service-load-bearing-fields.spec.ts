@@ -85,17 +85,4 @@ describe('QuizService load-bearing fields (tripwires)', () => {
       'function'
     );
   });
-
-  /**
-   * Pristine helpers (added 2026-05-31 in commit b256e9fb). Must remain
-   * even though they are unused by today's consumers — they exist for
-   * future migration off inline `for (quiz) for (pq)` walks.
-   */
-  it('exposes getPristineCorrectTextsForQuestion / Options / Count helpers', () => {
-    expect(typeof service.getPristineCorrectTextsForQuestion).toBe('function');
-    expect(typeof service.getPristineCorrectOptionsForQuestion).toBe(
-      'function'
-    );
-    expect(typeof service.getPristineCorrectCountForQuestion).toBe('function');
-  });
 });

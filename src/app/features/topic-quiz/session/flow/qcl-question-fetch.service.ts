@@ -121,7 +121,6 @@ export class QclQuestionFetchService {
     if (!question) return empty;
 
     this.quizQuestionLoaderService.resetHeadlineStreams(index);
-    this.quizService.updateCurrentQuestion(question);
 
     const options = question.options ?? [];
     const explanation = question.explanation ?? '';

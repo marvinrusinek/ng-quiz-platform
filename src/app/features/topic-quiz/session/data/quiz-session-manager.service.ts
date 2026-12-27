@@ -65,7 +65,6 @@ export interface QuizSessionState {
   get questionCorrectness(): Map<number, boolean>;
   set questionCorrectness(val: Map<number, boolean>);
   emitQuestionAndOptions(q: QuizQuestion, opts: Option[], idx?: number): void;
-  updateCurrentQuestion(q: QuizQuestion): void;
   resetAll(): void;
   resetScore(): void;
   setQuizStatus(val: QuizStatus): void;

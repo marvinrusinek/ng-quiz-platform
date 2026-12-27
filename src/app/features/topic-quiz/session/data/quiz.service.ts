@@ -25,7 +25,6 @@ import {
   QuizScore,
   QuizSelectionParams,
   QuizStatus,
-  Resource,
   SelectedOption,
   toDurableFinalResult
 } from '@shared/models';
@@ -133,7 +132,6 @@ export class QuizService {
     ReadonlyMap<number, boolean>
   >(new Map());
   /** Reactive handle for computed/template use. */
-  readonly multiAnswerCompletionSig = this._multiAnswerCompletion.asReadonly();
 
   /**
    * PERFECT: completion AND nothing incorrect selected.
@@ -145,7 +143,6 @@ export class QuizService {
   private readonly _multiAnswerPerfect = signal<ReadonlyMap<number, boolean>>(
     new Map()
   );
-  readonly multiAnswerPerfectSig = this._multiAnswerPerfect.asReadonly();
 
   /**
    * The user's answer interaction for this question has reached a resolved
@@ -167,7 +164,6 @@ export class QuizService {
   private readonly _questionResolved = signal<ReadonlyMap<number, boolean>>(
     new Map()
   );
-  readonly questionResolvedSig = this._questionResolved.asReadonly();
 
   // ── Semantic accessors ─────────────────────────────────────────────
   // Reads are signal reads, so a consumer that calls one inside a computed or
@@ -275,12 +271,6 @@ export class QuizService {
   selectedOptionsMap: Map<number, SelectedOption[]> = new Map();
 
   answers: Option[] = [];
-  // Single source of truth: delegates to dataLoader so loadResourcesForQuiz()
-  // doesn't have to mirror the value into a separate field.
-  get resources(): Resource[] {
-    return this.dataLoader.resources;
-  }
-
   readonly totalQuestions = signal<number>(0);
   get correctCount(): number {
     return this.scoringService.correctCountSig();
@@ -291,7 +281,6 @@ export class QuizService {
 
   selectedQuiz: Quiz | null = null;
   selectedQuizSig = signal<Quiz | null>(null);
-  selectedQuiz$: Observable<Quiz | null> = toObservable(this.selectedQuizSig);
   startedQuizId = '';
   continueQuizId = '';
   completedQuizId = '';
@@ -304,13 +293,6 @@ export class QuizService {
     return this.scoringService.correctAnswersCountSig;
   }
 
-  public get correctAnswersCountTextSig(): WritableSignal<string> {
-    return this.bannerService.correctAnswersCountTextSig;
-  }
-  public get correctAnswersText$(): Observable<string> {
-    return this.bannerService.correctAnswersText$;
-  }
-
   multipleAnswer = false;
 
   currentQuestionSig = signal<QuizQuestion | null>(null);
@@ -320,9 +302,6 @@ export class QuizService {
 
   currentOptionsSig = signal<Option[]>([]);
   totalQuestions$: Observable<number> = toObservable(this.totalQuestions);
-
-  readonly questionDataSig = signal<any>(null);
-  questionData$ = toObservable(this.questionDataSig);
 
   private readonly shuffleEnabledSig = signal<boolean>(
     localStorage.getItem('checkedShuffle') === 'true'
@@ -368,12 +347,8 @@ export class QuizService {
   optionsSource: Subject<Option[]> = new Subject<Option[]>();
 
   nextQuestionSig = signal<QuizQuestion | null>(null);
-  nextQuestion$: Observable<QuizQuestion | null> = toObservable(
-    this.nextQuestionSig
-  );
 
   nextOptionsSig = signal<Option[]>([]);
-  nextOptions$: Observable<Option[]> = toObservable(this.nextOptionsSig);
 
   public get badgeTextSig(): WritableSignal<string> {
     return this.bannerService.badgeTextSig;
@@ -388,29 +363,11 @@ export class QuizService {
   private quizResetSource = new Subject<void>();
   quizReset$ = this.quizResetSource.asObservable();
 
-  get score(): number {
-    return this.scoringService.scoreSig();
-  }
-  set score(val: number) {
-    this.scoringService.scoreSig.set(val);
-  }
-  get quizScore(): QuizScore | null {
-    return this.scoringService.quizScore;
-  }
-  set quizScore(val: QuizScore | null) {
-    this.scoringService.quizScore = val;
-  }
   get highScores(): QuizScore[] {
     return this.scoringService.highScores;
   }
   set highScores(val: QuizScore[]) {
     this.scoringService.highScores = val;
-  }
-  get highScoresLocal(): QuizScore[] {
-    return this.scoringService.highScoresLocal;
-  }
-  set highScoresLocal(val: QuizScore[]) {
-    this.scoringService.highScoresLocal = val;
   }
 
   questionPayloadSig = signal<QuestionPayload | null>(null);
@@ -832,7 +789,7 @@ export class QuizService {
         // was cleared elsewhere.
         const _scored = this.questionCorrectness?.get?.(safeIndex) === true;
         if (!_userAnsweredCorrectly && !_scored) {
-          this.wipeCompletionStateAt(safeIndex);
+          this.clearAnswerStateAt(safeIndex);
         }
       } catch (err: unknown) {
         console.error(
@@ -841,7 +798,7 @@ export class QuizService {
         );
         // If the check fails for any reason, fall back to clearing
         // (safer than leaving a possibly-stale flag set).
-        this.wipeCompletionStateAt(safeIndex);
+        this.clearAnswerStateAt(safeIndex);
       }
     }
 
@@ -981,10 +938,6 @@ export class QuizService {
     this.questionsLoadedSig.set(state);
   }
 
-  saveHighScores(): void {
-    this.scoringService.saveHighScores(this.quizId, this.totalQuestions());
-  }
-
   recordCompletedQuizScore(
     quizId: string,
     score: number,
@@ -1021,14 +974,8 @@ export class QuizService {
   get quizDataLoader(): QuizDataLoaderService {
     return this.dataLoader;
   }
-  get quizQuestionResolver(): QuizQuestionResolverService {
-    return this.questionResolver;
-  }
   get quizOptions(): QuizOptionsService {
     return this.optionsService;
-  }
-  get quizScoring(): QuizScoringService {
-    return this.scoringService;
   }
 
   setCheckedShuffle(isChecked: boolean): void {
@@ -1207,80 +1154,7 @@ export class QuizService {
     return this._pristineByQText.get(key) ?? null;
   }
 
-  /**
-   * Lazy O(1) lookup of pristine correct option texts for a given live
-   * questionText. Replaces the nested `for (quiz) for (question)` scan
-   * over `quizInitialState` that was being run inside hot template
-   * methods (isDisabled / getOptionBackgroundColor / etc.) on every CD
-   * cycle for every option-item â€” easily thousands of string compares
-   * per click. Derived on-demand from the pristine-by-text cache and
-   * memoized so repeat lookups are also O(1).
-   */
-  public getPristineCorrectTextsForQuestion(
-    questionText: string | null | undefined
-  ): Set<string> {
-    const key = norm(questionText);
-    if (!key) return new Set();
-    if (!this._correctTextsByQText) this._correctTextsByQText = new Map();
-    const cached = this._correctTextsByQText.get(key);
-    if (cached) return cached;
-    const pq = this.getPristineQuestionByText(questionText);
-    if (!pq) {
-      const empty = new Set<string>();
-      this._correctTextsByQText.set(key, empty);
-      return empty;
-    }
-    const texts = new Set<string>();
-    for (const opt of (pq as any).options ?? []) {
-      if (isOptionCorrect(opt?.correct)) {
-        const txt = norm(opt?.text);
-        if (txt) texts.add(txt);
-      }
-    }
-    this._correctTextsByQText.set(key, texts);
-    return texts;
-  }
-
-  /**
-   * Lazy O(1) lookup of the full pristine correct Option[] for a given live
-   * questionText. Same memoization strategy as the texts helper; returns the
-   * actual Option references (not clones) so callers needing full option
-   * objects don't have to re-walk quizInitialState.
-   */
-  public getPristineCorrectOptionsForQuestion(
-    questionText: string | null | undefined
-  ): Option[] {
-    const key = norm(questionText);
-    if (!key) return [];
-    if (!this._correctOptionsByQText) this._correctOptionsByQText = new Map();
-    const cached = this._correctOptionsByQText.get(key);
-    if (cached) return cached;
-    const pq = this.getPristineQuestionByText(questionText);
-    if (!pq) {
-      const empty: Option[] = [];
-      this._correctOptionsByQText.set(key, empty);
-      return empty;
-    }
-    const opts = ((pq as any).options ?? []).filter((o: any) =>
-      isOptionCorrect(o)
-    ) as Option[];
-    this._correctOptionsByQText.set(key, opts);
-    return opts;
-  }
-
-  /**
-   * Convenience: number of pristine correct options for a given live
-   * questionText. Derived from the cached correct-options helper.
-   */
-  public getPristineCorrectCountForQuestion(
-    questionText: string | null | undefined
-  ): number {
-    return this.getPristineCorrectOptionsForQuestion(questionText).length;
-  }
-
   private _pristineByQText: Map<string, QuizQuestion> | null = null;
-  private _correctTextsByQText: Map<string, Set<string>> | null = null;
-  private _correctOptionsByQText: Map<string, Option[]> | null = null;
 
   private buildPristineByTextCache(): Map<string, QuizQuestion> {
     const cache = new Map<string, QuizQuestion>();
@@ -1458,10 +1332,6 @@ export class QuizService {
    * answered — a survivor would be exactly the kind of stale flag the
    * conditional wipe above exists to remove.
    */
-  private wipeCompletionStateAt(idx: number): void {
-    this.clearAnswerStateAt(idx);
-  }
-
   private resolveShuffleQuizId(): string | null {
     return (
       this.quizId ||
@@ -1517,7 +1387,6 @@ export class QuizService {
 
     // Emit to individual subjects
     this.nextQuestionSig.set(result.questionToEmit);
-    this.updateCurrentQuestion(result.questionToEmit);
     this.nextOptionsSig.set(result.optionsToUse);
 
     // Emit the combined payload
@@ -1526,12 +1395,6 @@ export class QuizService {
       options: result.optionsToUse,
       explanation: result.questionToEmit.explanation ?? ''
     });
-  }
-
-  // When the service receives a new question (usually in a method
-  // that loads the next question), push the text into the source:
-  public updateCurrentQuestion(_question: QuizQuestion): void {
-    // Kept as an extension point; callers notify QuizService of question changes
   }
 
   /**

@@ -258,7 +258,6 @@ export class QuizContentLoaderService {
       this.quizService.questions?.[idx] ?? params.questionsArray[idx] ?? null;
     if (question) {
       this.quizStateService.updateCurrentQuestion(question);
-      this.quizService.updateCurrentQuestion(question);
     }
 
     const isNavigation = prevIdx !== null && prevIdx !== idx;
