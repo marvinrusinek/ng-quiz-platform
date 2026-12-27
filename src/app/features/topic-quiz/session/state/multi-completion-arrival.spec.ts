@@ -8,7 +8,7 @@ import { SelectedOptionService } from './selectedoption.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import type { QuestionCheckResult } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
-import { answerStateStub } from '@shared/testing/answer-state-stub';
+import { answerStateStub } from '@features/topic-quiz/session/testing/answer-state-stub';
 
 /**
  * WHERE multi-answer completion comes from.

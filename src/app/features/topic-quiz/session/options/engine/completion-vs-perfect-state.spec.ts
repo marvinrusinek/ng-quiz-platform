@@ -14,7 +14,7 @@ import { SelectedOptionService } from '@features/topic-quiz/session/state/select
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { IDLE_VERDICT_STATE } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
-import { answerStateStub } from '@shared/testing/answer-state-stub';
+import { answerStateStub } from '@features/topic-quiz/session/testing/answer-state-stub';
 
 /**
  * COMPLETION is not PERFECT.

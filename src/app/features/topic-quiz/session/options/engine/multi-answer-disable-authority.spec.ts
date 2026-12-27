@@ -16,7 +16,7 @@ import {
   IDLE_VERDICT_STATE,
   type QuestionVerdictState
 } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
-import { answerStateStub } from '@shared/testing/answer-state-stub';
+import { answerStateStub } from '@features/topic-quiz/session/testing/answer-state-stub';
 
 /**
  * The multi-answer disable/lock mutation.

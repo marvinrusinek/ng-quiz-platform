@@ -12,7 +12,7 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
-import { answerStateStub } from '@shared/testing/answer-state-stub';
+import { answerStateStub } from '@features/topic-quiz/session/testing/answer-state-stub';
 
 /**
  * QQC OPTION SELECTION — THE FET EMISSION GATE IS A TYPE DECISION.
