@@ -48,16 +48,16 @@ import { restoreAnswersFor, shouldWipeCompletionOnRevisit } from '@features/topi
 @Service()
 export class QuizService {
   // ── injects ─────────────────────────────────────────────────────
-  public readonly answerEvaluation = inject(QuizAnswerEvaluationService);
-  public readonly bannerService = inject(QuizBannerService);
-  public readonly dataLoader = inject(QuizDataLoaderService);
-  public readonly optionsService = inject(QuizOptionsService);
-  public readonly questionEmitter = inject(QuizQuestionEmitterService);
-  public readonly questionResolver = inject(QuizQuestionResolverService);
+  private readonly answerEvaluation = inject(QuizAnswerEvaluationService);
+  private readonly bannerService = inject(QuizBannerService);
+  private readonly dataLoader = inject(QuizDataLoaderService);
+  private readonly optionsService = inject(QuizOptionsService);
+  private readonly questionEmitter = inject(QuizQuestionEmitterService);
+  private readonly questionResolver = inject(QuizQuestionResolverService);
   private readonly quizShuffleService = inject(QuizShuffleService);
   private readonly quizStateService = inject(QuizStateService);
   public readonly scoringService = inject(QuizScoringService);
-  public readonly sessionManager = inject(QuizSessionManagerService);
+  private readonly sessionManager = inject(QuizSessionManagerService);
   private readonly resolutionState = inject(QuestionResolutionStateService);
   private readonly hydration = inject(QuestionHydrationService);
 
@@ -85,21 +85,9 @@ export class QuizService {
    * quizservice-phase7-8-design, Addendum 4) — an investigation item, not a bug report.
    */
   activeQuiz: Quiz | null = null;
-  // S5a: no pristine client answer bank is loaded. Correctness comes from the
-  // authorized verdict; content comes from `/questions`. Mirrors
-  // `QuizDataLoaderService.quizInitialState` (see that file for the full
-  // rationale) via the constructor sync below — never repopulated here.
-  quizInitialState: Quiz[] = [];
-  quizData: Quiz[] | null = this.quizInitialState;
-  data: {
-    questionText: string;
-    correctAnswersText?: string;
-    currentOptions: Option[];
-  } = {
-    questionText: '',
-    correctAnswersText: '',
-    currentOptions: []
-  };
+  // The sanitized session quizzes, upserted by QuizSessionManagerService (the base for the next
+  // upsert of the same quiz). No client answer bank exists, so this starts empty.
+  quizData: Quiz[] | null = [];
   quizId = (() => {
     try {
       return localStorage.getItem('quizId') ?? '';
@@ -314,7 +302,6 @@ export class QuizService {
     // every time questions load — this seed was always empty-content anyway
     // (dataLoader.initializeData() never populated real questions from the
     // bank; see its own note), so dropping it changes nothing observable.
-    this.quizInitialState = this.dataLoader.quizInitialState;
 
     // Fetch this quiz's DECLARED question types alongside the local content.
     //
@@ -346,18 +333,12 @@ export class QuizService {
     this.totalQuestions.set((quiz.questions ?? []).length);
 
     // Load resources for this quiz
-    this.loadResourcesForQuiz(quiz.quizId);
-
     // Push quiz into the source-of-truth signal
     this.currentQuizSig.set(quiz);
   }
 
   // Load resources for a specific quiz ID. `resources` is a getter that
   // delegates to dataLoader, so no mirror assignment is needed.
-  loadResourcesForQuiz(quizId: string): void {
-    this.dataLoader.loadResourcesForQuiz(quizId);
-  }
-
   getActiveQuiz(): Quiz | null {
     return this.activeQuiz;
   }

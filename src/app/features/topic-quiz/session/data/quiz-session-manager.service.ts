@@ -38,7 +38,6 @@ export interface QuizSessionState {
   activeQuiz: Quiz | null;
   selectedQuiz: Quiz | null;
   quizData: Quiz[] | null;
-  quizInitialState: Quiz[];
   shuffledQuestions: QuizQuestion[];
   answers: Option[];
   correctAnswers: Map<string, number[]>;
@@ -224,9 +223,6 @@ export class QuizSessionManagerService {
 
     const baseQuiz =
       state.quizData.find((quiz) => quiz.quizId === quizId) ||
-      (Array.isArray(state.quizInitialState)
-        ? state.quizInitialState.find((quiz) => quiz.quizId === quizId)
-        : undefined) ||
       state.activeQuiz ||
       state.selectedQuiz ||
       ({ quizId } as Quiz);

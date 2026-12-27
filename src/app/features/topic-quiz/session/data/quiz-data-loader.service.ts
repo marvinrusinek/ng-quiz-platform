@@ -1,11 +1,10 @@
 import { inject, Service, signal, WritableSignal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, Observable } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 
-import { Quiz, QuizQuestion, Resource } from '@shared/models';
+import { Quiz, QuizQuestion } from '@shared/models';
 
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 
@@ -17,7 +16,6 @@ export class QuizDataLoaderService {
   // ── injects ─────────────────────────────────────────────────────
   private readonly quizShuffleService = inject(QuizShuffleService);
   private readonly activatedRoute = inject(ActivatedRoute);
-  private readonly http = inject(HttpClient);
   private readonly topicQuizQuestions = inject(TopicQuizQuestionsService);
 
   // ── remaining variables ─────────────────────────────────────────
@@ -26,9 +24,6 @@ export class QuizDataLoaderService {
   // it is not a cache to repopulate from a client-side source. See
   // `getCanonicalQuestions`/`getPristineQuestion` for the API-derived,
   // answer-key-free content sources this replaced.
-  quizInitialState: Quiz[] = [];
-  resources: Resource[] = [];
-
   readonly currentQuizSig = signal<Quiz | null>(null);
   readonly currentQuiz$: Observable<Quiz | null> = toObservable(
     this.currentQuizSig
@@ -51,17 +46,6 @@ export class QuizDataLoaderService {
     resolvedQuizId: string;
   } {
     return { questions: [], totalQuestions: 0, resolvedQuizId: quizId };
-  }
-
-  // S6p: resources now come from the API-backed TopicQuizResourcesService
-  // (statistics.component.ts#resourcesApi), not this client-bank-backed
-  // lookup — quizResources/resources here are unread by any production
-  // consumer. Left as a no-op rather than deleted outright so callers that
-  // still invoke it (quiz.service.ts#setActiveQuiz) don't need a matching
-  // edit in this pass; see the Stage 14 final-report inventory for full
-  // disposition.
-  loadResourcesForQuiz(_quizId: string): void {
-    this.resources = [];
   }
 
   async ensureQuizIdExists(
@@ -170,32 +154,6 @@ export class QuizDataLoaderService {
     } finally {
       this.fetchPromise = null;
     }
-  }
-
-  // Normalize raw quiz questions: assign option ids, align answers, stamp correct flags.
-  private normalizeQuizQuestions(quiz: Quiz): QuizQuestion[] {
-    return (quiz.questions ?? []).map((q, qIdx) => {
-      const optsWithIds = this.quizShuffleService.assignOptionIds(
-        q.options ?? [],
-        qIdx
-      );
-      const alignedAnswers = this.quizShuffleService.alignAnswersWithOptions(
-        q.answer,
-        optsWithIds
-      );
-
-      const correctIds = new Set(alignedAnswers.map((a) => Number(a.optionId)));
-      const finalOpts = optsWithIds.map((o) => ({
-        ...o,
-        correct: correctIds.has(Number(o.optionId))
-      }));
-
-      return {
-        ...q,
-        options: finalOpts.map((o) => ({ ...o })),
-        answer: alignedAnswers.map((a) => ({ ...a }))
-      } as QuizQuestion;
-    });
   }
 
   // Build the shuffled order, persist it to localStorage, and publish it.

@@ -99,6 +99,7 @@ describe('resetQuestions — content sourced from the canonical API cache, not q
       (t) => (t ?? '').trim().toLowerCase()
     );
 
+    // The state no longer declares a bank; seeding one anyway proves nothing reads it.
     const state = makeState({
       quizInitialState: [
         {
@@ -109,7 +110,7 @@ describe('resetQuestions — content sourced from the canonical API cache, not q
           questions: [{ questionText: 'FROM PRISTINE BANK', options: [] }]
         } as any
       ]
-    });
+    } as any);
     service.resetQuestions(state);
 
     expect(state.questions.map((q) => q.questionText)).not.toContain(

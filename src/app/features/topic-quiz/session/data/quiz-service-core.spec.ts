@@ -193,7 +193,7 @@ describe('QuizService core state + query methods', () => {
         .spyOn(service, 'checkIfAnsweredCorrectly')
         .mockResolvedValue(true);
       jest
-        .spyOn(service.answerEvaluation, 'resolveAnswerOptions')
+        .spyOn((service as any).answerEvaluation, 'resolveAnswerOptions')
         .mockReturnValue([]);
 
       service.updateUserAnswer(2, [9]);

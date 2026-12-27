@@ -299,29 +299,6 @@ export class SharedOptionExplanationService {
       question;
     let correctCount = 0;
     const pristineCorrectTexts = new Set<string>();
-    const qText = this.normalize(
-      authQuestion?.questionText ?? question?.questionText
-    );
-    try {
-      for (const quiz of this.quizService?.quizInitialState ?? []) {
-        for (const pq of quiz?.questions ?? []) {
-          if (this.normalize(pq?.questionText) !== qText) continue;
-          const correctOpts = (pq?.options ?? []).filter((o: any) =>
-            isOptionCorrect(o)
-          );
-          if (correctOpts.length === 0) continue;
-          correctCount = correctOpts.length;
-          for (const o of correctOpts) {
-            const t = this.normalize(o?.text);
-            if (t) pristineCorrectTexts.add(t);
-          }
-          break;
-        }
-        if (correctCount > 0) break;
-      }
-    } catch {
-      /* ignore */
-    }
     if (correctCount === 0) {
       correctCount = (authQuestion?.options ?? question!.options).filter(
         (o: any) => isOptionCorrect(o)

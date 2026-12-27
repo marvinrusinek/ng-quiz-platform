@@ -498,12 +498,8 @@ export class OptionIdResolverService {
 
     for (const opt of mapSelections) recordSelection(opt);
 
-    const dataOptions = Array.isArray(quizService?.data?.currentOptions)
-      ? quizService.data.currentOptions
-      : [];
-
     const baseOptions =
-      [canonicalOptions, dataOptions, mapSelections].find(
+      [canonicalOptions, mapSelections].find(
         (options) => Array.isArray(options) && options.length > 0
       ) || [];
 
