@@ -305,20 +305,26 @@ export class QuizService {
   public setActiveQuiz(quiz: Quiz): void {
     this.activeQuiz = quiz;
     this.quizId = quiz.quizId;
-    // When shuffle is active, emit shuffled questions to subscribers so
-    // host.questionsArray doesn't get poisoned with unshuffled data.
+    this.publishQuestions(quiz.quizId, quiz.questions ?? []);
+
+    // Push quiz into the source-of-truth signal (after the questions, unlike setCurrentQuiz)
+    this.currentQuizSig.set(quiz);
+  }
+
+  /**
+   * Publish a quiz's questions to subscribers and record which quiz they belong to. When shuffle is active the HELD order is
+   * emitted instead, so `questionsSig` subscribers (host.questionsArray, ...) never briefly hold unshuffled data that
+   * downstream code would read as the display order.
+   */
+  private publishQuestions(quizId: string, questions: QuizQuestion[]): void {
     if (this.isShuffleEnabled() && this.shuffledQuestions.length > 0) {
       this.questionsSig.set(this.shuffledQuestions);
     } else {
-      this.questionsSig.set(quiz.questions ?? []);
+      this.questionsSig.set(questions);
     }
-    this.questionsQuizId = quiz.quizId;
-    this.questions = quiz.questions ?? [];
-    this.totalQuestions.set((quiz.questions ?? []).length);
-
-    // Load resources for this quiz
-    // Push quiz into the source-of-truth signal
-    this.currentQuizSig.set(quiz);
+    this.questionsQuizId = quizId;
+    this.questions = questions;
+    this.totalQuestions.set(questions.length);
   }
 
   // Load resources for a specific quiz ID. `resources` is a getter that
@@ -333,17 +339,7 @@ export class QuizService {
     if (q?.quizId) this.quizId = q.quizId;
 
     if (Array.isArray(q?.questions)) {
-      // When shuffle is active, do NOT emit unshuffled questions to subscribers.
-      // That causes questionsArray in QuizComponent to briefly hold unshuffled
-      // data, which downstream code reads as the display question source.
-      if (this.isShuffleEnabled() && this.shuffledQuestions.length > 0) {
-        this.questionsSig.set(this.shuffledQuestions);
-      } else {
-        this.questionsSig.set(q.questions);
-      }
-      this.questionsQuizId = q.quizId;
-      this.questions = q.questions;
-      this.totalQuestions.set(q.questions.length);
+      this.publishQuestions(q.quizId, q.questions);
     }
   }
 
