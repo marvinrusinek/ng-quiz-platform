@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { quizData, startQuizViaUi, advanceToQuestion, HEADING, NEXT_BTN, PREV_BTN } from './helpers';
+import { quizData, startQuizViaUi, advanceToQuestion, HEADING, NEXT_BTN, PREV_BTN, questionTextStart } from './helpers';
 import {
   ANNOUNCER_MODES,
   announcerMark,
@@ -241,6 +241,8 @@ for (const mode of ANNOUNCER_MODES) test.describe(`Topic Quiz navigation-arrival
     await startQuizViaUi(page, 'fixture-doohickeys', /fixture doohickeys/i);
 
     for (let q = 0; q < 2; q++) {
+      // Answer THIS question only once it is the one on screen: right after Next the previous question's rows are still in the DOM.
+      await expect(page.locator(HEADING).first()).toHaveText(questionTextStart(doohickeys.questions[q].questionText));
       const correctIdxs: number[] = doohickeys.questions[q].options
         .map((o: any, i: number) => ((o.correct === true || o.correct === 'true') ? i : -1))
         .filter((i: number) => i >= 0);

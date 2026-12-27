@@ -1,6 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 
-import { HEADING, NEXT_BTN, PREV_BTN, startQuizViaUi } from './helpers';
+import { HEADING, NEXT_BTN, PREV_BTN, findQuestionIn, startQuizViaUi, tsQuiz } from './helpers';
 
 /**
  * The composed FET must survive leaving and returning to the tab.
@@ -184,6 +184,12 @@ test.describe('revisit navigation does not leak explanations', () => {
 
     await page.locator(NEXT_BTN).click();
     await page.locator('.option-row').first().waitFor({ state: 'visible' });
+
+    // The previous question's heading (its explanation) stays in the DOM for a few ms after Next, and its rows are visible too: wait until the
+    // heading is a QUESTION of this quiz (the new question has replaced it) before reading it.
+    await expect
+      .poll(async () => !!findQuestionIn(tsQuiz, (await page.locator(HEADING).first().textContent()) ?? ''))
+      .toBe(true);
 
     // Nothing has been checked on Q2, so no FET may be showing — neither a
     // leaked one nor a fabricated placeholder.

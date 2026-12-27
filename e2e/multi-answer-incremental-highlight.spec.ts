@@ -36,7 +36,6 @@ import { diQuiz, correctIndicesForHeading, HEADING, NEXT_BTN, PREV_BTN, startQui
  * the question) reveals the full set.
  */
 
-const MSG = '.instructions-message';
 
 /**
  * Reaches the shared 3-correct multi-answer question (fixture-gadgets Q3)
@@ -63,7 +62,7 @@ test.describe('multi-answer incremental highlighting (3-correct question)', () =
     const correct = await openDiMulti(page);
 
     await page.locator('.option-row').nth(correct[0]).click({ timeout: 15_000 });
-    await expect(page.locator(MSG)).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.option-row').nth(correct[0])).toHaveClass(/correct-option/, { timeout: 15_000 });
 
     expect(await classesOf(page, correct[0])).toContain('correct-option');
 
@@ -82,7 +81,7 @@ test.describe('multi-answer incremental highlighting (3-correct question)', () =
     const correct = await openDiMulti(page);
 
     await page.locator('.option-row').nth(correct[0]).click({ timeout: 15_000 });
-    await expect(page.locator(MSG)).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.option-row').nth(correct[0])).toHaveClass(/correct-option/, { timeout: 15_000 });
     await page.locator('.option-row').nth(correct[1]).click({ timeout: 15_000 });
     await page.waitForTimeout(800);
 

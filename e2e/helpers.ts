@@ -36,6 +36,14 @@ export const NEXT_BTN = '.nav-btn[aria-label="Next Question"]';
 export const PREV_BTN = '.nav-btn[aria-label="Previous Question"]';
 export const RESULTS_BTN = '.show-results-btn';
 
+/**
+ * Matches a heading that STARTS with the given question text (a multi-answer question appends its "select N" banner after it). Used to wait
+ * until a question is the one on screen: for a few milliseconds after Next the previous question's heading (or its answer explanation) is
+ * still in the DOM, so "a heading is visible" does not prove the new question has rendered. Assumes plain question text (no markup).
+ */
+export const questionTextStart = (text: string): RegExp =>
+  new RegExp('^\\s*' + (text || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+
 export const norm = (s: string) =>
   (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
 
