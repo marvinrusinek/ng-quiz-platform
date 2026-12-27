@@ -601,7 +601,7 @@ export class QqcOptionSelectionService {
       const data = {
         questionText: currentQuestion.questionText,
         explanationText: currentQuestion.explanation,
-        correctAnswersText: this.quizService.getCorrectAnswersAsString(),
+        correctAnswersText: '',
         options: optionsToDisplay
       };
 

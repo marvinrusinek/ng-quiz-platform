@@ -609,7 +609,7 @@ export class QuizOptionProcessingService {
       params;
 
     const authoritativeCorrectness =
-      await this.quizService.checkIfAnsweredCorrectly(idx, false);
+      await this.quizService.checkIfAnsweredCorrectly(idx);
 
     if (authoritativeCorrectness === true) {
       // S5b: the PRISTINE GUARD that used to run here cross-checked

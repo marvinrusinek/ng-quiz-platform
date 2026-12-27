@@ -185,22 +185,6 @@ describe('QuizService core state + query methods', () => {
     });
   });
 
-  // ── getCorrectAnswersAsString ───────────────────────────────────
-  describe('getCorrectAnswersAsString', () => {
-    it('joins answer ids with commas within a question and semicolons between', () => {
-      service.correctAnswers = new Map<string, number[]>([
-        ['q1', [1, 2]],
-        ['q2', [3]]
-      ]);
-      expect(service.getCorrectAnswersAsString()).toBe('1,2;3');
-    });
-
-    it('returns an empty string when there are no correct answers', () => {
-      service.correctAnswers = new Map();
-      expect(service.getCorrectAnswersAsString()).toBe('');
-    });
-  });
-
   // ── updateUserAnswer ────────────────────────────────────────────
   describe('updateUserAnswer', () => {
     it('writes the answer ids to userAnswers + localStorage and re-checks correctness', () => {
@@ -218,7 +202,7 @@ describe('QuizService core state + query methods', () => {
       expect(
         JSON.parse(localStorage.getItem(SK_USER_ANSWERS) ?? '[]')[2]
       ).toEqual([9]);
-      expect(checkSpy).toHaveBeenCalledWith(2, false);
+      expect(checkSpy).toHaveBeenCalledWith(2);
     });
   });
 

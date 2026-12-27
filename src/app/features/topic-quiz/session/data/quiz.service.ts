@@ -647,12 +647,6 @@ export class QuizService {
     );
   }
 
-  getCorrectAnswersAsString(): string {
-    return Array.from(this.correctAnswers.values())
-      .map((a) => a.join(','))
-      .join(';');
-  }
-
   updateAnswersForOption(selectedOption: Option): void {
     if (!this.answers) this.answers = [];
 
@@ -825,14 +819,11 @@ export class QuizService {
     );
 
     if (!this.isShuffleEnabled()) {
-      this.checkIfAnsweredCorrectly(questionIndex, false);
+      this.checkIfAnsweredCorrectly(questionIndex);
     }
   }
 
-  async checkIfAnsweredCorrectly(
-    index: number = -1,
-    updateScore: boolean = false
-  ): Promise<boolean> {
+  async checkIfAnsweredCorrectly(index: number = -1): Promise<boolean> {
     const qIndex = index >= 0 ? index : this.currentQuestionIndex;
 
     let currentQuestionValue: QuizQuestion | null = null;
@@ -859,15 +850,6 @@ export class QuizService {
     this.multipleAnswer = result.multipleAnswer;
     this.answers = result.resolvedAnswers;
 
-    if (updateScore && result.answerIds.length > 0) {
-      this.incrementScore(
-        result.answerIds,
-        result.isCorrect,
-        this.multipleAnswer,
-        qIndex
-      );
-    }
-
     return result.isCorrect;
   }
 
@@ -885,24 +867,6 @@ export class QuizService {
   // Deleted rather than left callable. Removing only the guard would have left
   // an UNGUARDED path that still scores from whatever correctness a caller
   // decided locally, which is strictly worse than what was there before.
-
-  incrementScore(
-    answers: number[],
-    correctAnswerFound: boolean,
-    isMultipleAnswer: boolean,
-    questionIndex: number = -1
-  ): void {
-    const qIndex =
-      questionIndex >= 0 ? questionIndex : this.currentQuestionIndex;
-    this.scoringService.incrementScore(
-      answers,
-      correctAnswerFound,
-      isMultipleAnswer,
-      qIndex,
-      this.isShuffleEnabled(),
-      this.quizId
-    );
-  }
 
   resetScore(): void {
     this.scoringService.resetScore(this.quizId);

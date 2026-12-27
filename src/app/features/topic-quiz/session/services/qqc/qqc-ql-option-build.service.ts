@@ -345,7 +345,7 @@ export class QqcQlOptionBuildService {
     return {
       questionText: question.questionText,
       explanationText: question.explanation || 'No explanation available',
-      correctAnswersText: this.quizService.getCorrectAnswersAsString() || '',
+      correctAnswersText: '',
       options: options || []
     };
   }

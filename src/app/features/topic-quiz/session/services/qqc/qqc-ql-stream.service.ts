@@ -694,7 +694,7 @@ export class QqcQlStreamService {
     this.quizStateService.updateCurrentQuestion({ ...q, options: opts });
 
     await this.loadQuestionContents(idx);
-    await this.quizService.checkIfAnsweredCorrectly(idx, false);
+    await this.quizService.checkIfAnsweredCorrectly(idx);
 
     this.questionTextLoaded = true;
     this.hasOptionsLoaded = true;

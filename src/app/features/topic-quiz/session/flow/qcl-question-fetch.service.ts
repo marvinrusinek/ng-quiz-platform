@@ -458,7 +458,7 @@ export class QclQuestionFetchService {
       this.quizService.questionCorrectness.delete(questionIndex);
       this.quizService.sendCorrectCountToResults(0);
     } else {
-      await this.quizService.checkIfAnsweredCorrectly(questionIndex, false);
+      await this.quizService.checkIfAnsweredCorrectly(questionIndex);
     }
   }
 
