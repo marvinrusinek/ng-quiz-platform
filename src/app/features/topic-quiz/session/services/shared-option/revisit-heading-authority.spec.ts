@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { SharedOptionExplanationService } from './shared-option-explanation.service';
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizDataLoaderService } from '@features/topic-quiz/session/data/quiz-data-loader.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 
@@ -53,6 +54,7 @@ beforeEach(() => {
         }
       },
       { provide: QuizService, useValue: {} },
+      { provide: QuizDataLoaderService, useValue: {} },
       { provide: SelectedOptionService, useValue: {} }
     ]
   });

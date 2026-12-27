@@ -10,6 +10,7 @@ import {
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { FeedbackService } from '@features/topic-quiz/session/services/feedback/feedback.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizOptionsService } from '@features/topic-quiz/session/data/quiz-options.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
@@ -27,6 +28,7 @@ export class QqcOptionSelectionService {
   private readonly explanationTextService = inject(ExplanationTextService);
   private readonly feedbackService = inject(FeedbackService);
   private readonly quizService = inject(QuizService);
+  private readonly quizOptions = inject(QuizOptionsService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
   private readonly selectionMessageService = inject(SelectionMessageService);
@@ -230,7 +232,7 @@ export class QqcOptionSelectionService {
       }
 
       // Ensure optionId is assigned to all options in the current question
-      currentQuestion.options = this.quizService.quizOptions.assignOptionIds(
+      currentQuestion.options = this.quizOptions.assignOptionIds(
         currentQuestion.options,
         currentQuestionIndex
       );
@@ -533,7 +535,7 @@ export class QqcOptionSelectionService {
       await this.checkAndHandleCorrectAnswer(currentQuestionIndex);
 
       const totalCorrectAnswers =
-        this.quizService.quizOptions.getTotalCorrectAnswers(currentQuestion);
+        this.quizOptions.getTotalCorrectAnswers(currentQuestion);
 
       // Update the question state in the QuizStateService
       this.quizStateService.updateQuestionState(

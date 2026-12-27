@@ -22,7 +22,6 @@ import {
   QuestionPayload,
   Quiz,
   QuizQuestion,
-  QuizScore,
   QuizSelectionParams,
   QuizStatus,
   SelectedOption,
@@ -363,12 +362,6 @@ export class QuizService {
   private quizResetSource = new Subject<void>();
   quizReset$ = this.quizResetSource.asObservable();
 
-  get highScores(): QuizScore[] {
-    return this.scoringService.highScores;
-  }
-  set highScores(val: QuizScore[]) {
-    this.scoringService.highScores = val;
-  }
 
   questionPayloadSig = signal<QuestionPayload | null>(null);
   questionPayload$ = toObservable(this.questionPayloadSig).pipe(
@@ -938,20 +931,6 @@ export class QuizService {
     this.questionsLoadedSig.set(state);
   }
 
-  recordCompletedQuizScore(
-    quizId: string,
-    score: number,
-    totalQuestions: number,
-    attemptId: string
-  ): void {
-    this.scoringService.recordCompletedQuizScore(
-      quizId,
-      score,
-      totalQuestions,
-      attemptId
-    );
-  }
-
   startNewAttempt(): string {
     return this.scoringService.startNewAttempt();
   }
@@ -960,22 +939,8 @@ export class QuizService {
     return this.scoringService.getCurrentAttemptId();
   }
 
-  calculatePercentageOfCorrectlyAnsweredQuestions(): number {
-    return this.scoringService.calculatePercentageOfCorrectlyAnsweredQuestions(
-      this.totalQuestions()
-    );
-  }
-
   isShuffleEnabled(): boolean {
     return this.shuffleEnabledSig();
-  }
-
-  // Expose sub-services for direct access by consumers that need them
-  get quizDataLoader(): QuizDataLoaderService {
-    return this.dataLoader;
-  }
-  get quizOptions(): QuizOptionsService {
-    return this.optionsService;
   }
 
   setCheckedShuffle(isChecked: boolean): void {

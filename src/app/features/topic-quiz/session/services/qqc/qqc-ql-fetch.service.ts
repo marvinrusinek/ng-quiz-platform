@@ -5,6 +5,7 @@ import { take } from 'rxjs/operators';
 import { Option, QuizQuestion } from '@shared/models';
 
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizOptionsService } from '@features/topic-quiz/session/data/quiz-options.service';
 
 import { delay } from '@shared/utils/delay';
 
@@ -16,6 +17,7 @@ import { delay } from '@shared/utils/delay';
 export class QqcQlFetchService {
   // ── injects ─────────────────────────────────────────────────────
   private readonly quizService = inject(QuizService);
+  private readonly quizOptions = inject(QuizOptionsService);
 
   // ── remaining variables ─────────────────────────────────────────
   private isLoadingInProgress = false;
@@ -342,13 +344,13 @@ export class QqcQlFetchService {
       );
 
       if (questionData) {
-        questionData.options = this.quizService.quizOptions.assignOptionIds(
+        questionData.options = this.quizOptions.assignOptionIds(
           questionData.options,
           params.currentQuestionIndex
         );
 
         questionData.options =
-          this.quizService.quizOptions.assignOptionActiveStates(
+          this.quizOptions.assignOptionActiveStates(
             questionData.options,
             false
           );

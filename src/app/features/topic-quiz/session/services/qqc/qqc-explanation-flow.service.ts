@@ -14,6 +14,7 @@ import { QqcExplanationDisplayService } from './qqc-explanation-display.service'
 import { QqcExplanationManagerService } from './qqc-explanation-manager.service';
 import { QuizQuestionManagerService } from '@features/topic-quiz/session/flow/quizquestionmgr.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizOptionsService } from '@features/topic-quiz/session/data/quiz-options.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 
 /**
@@ -34,6 +35,7 @@ export class QqcExplanationFlowService {
     QuizQuestionManagerService
   );
   private readonly quizService = inject(QuizService);
+  private readonly quizOptions = inject(QuizOptionsService);
   private readonly quizStateService = inject(QuizStateService);
 
   /**
@@ -244,7 +246,7 @@ export class QqcExplanationFlowService {
       );
 
       const totalCorrectAnswers =
-        this.quizService.quizOptions.getTotalCorrectAnswers(
+        this.quizOptions.getTotalCorrectAnswers(
           params.currentQuestion
         );
 

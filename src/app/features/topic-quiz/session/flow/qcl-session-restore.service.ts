@@ -6,6 +6,7 @@ import { ExplanationTextService } from '@features/topic-quiz/session/services/ex
 import { QuizQuestionDataService } from './quiz-question-data.service';
 import { QuizScoringService } from './quiz-scoring.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizOptionsService } from '@features/topic-quiz/session/data/quiz-options.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import type { SessionSnapshotResult } from './qcl.types';
@@ -22,6 +23,7 @@ export class QclSessionRestoreService {
   private quizQuestionDataService = inject(QuizQuestionDataService);
   private quizScoringService = inject(QuizScoringService);
   private quizService = inject(QuizService);
+  private readonly quizOptions = inject(QuizOptionsService);
   private quizStateService = inject(QuizStateService);
   private selectedOptionService = inject(SelectedOptionService);
 
@@ -70,7 +72,7 @@ export class QclSessionRestoreService {
     const selectedQuestion = hydratedQuestions[normalizedIndex];
     if (!selectedQuestion) return empty;
 
-    const normalizedOptions = this.quizService.quizOptions
+    const normalizedOptions = this.quizOptions
       .assignOptionIds(selectedQuestion.options ?? [], normalizedIndex)
       .map((option) => ({
         ...option,

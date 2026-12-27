@@ -22,6 +22,7 @@ import { Option, QuestionType, QuizQuestion } from '@shared/models';
 
 import { ExplanationFormatterService } from './explanation-formatter.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizDataLoaderService } from '@features/topic-quiz/session/data/quiz-data-loader.service';
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 
 describe('FET display integration', () => {
@@ -82,11 +83,6 @@ describe('FET display integration', () => {
         getPristineQuestion: jest.fn(
           (i: number) => [singleAnswerQ, multiAnswerQ][i] ?? null
         ),
-        quizDataLoader: {
-          getCanonicalQuestions: jest
-            .fn()
-            .mockReturnValue([singleAnswerQ, multiAnswerQ])
-        }
       };
       shuffleServiceMock = {
         toOriginalIndex: jest.fn((_id: string, idx: number) => idx)
@@ -96,6 +92,14 @@ describe('FET display integration', () => {
         providers: [
           ExplanationFormatterService,
           { provide: QuizService, useValue: quizServiceMock },
+          {
+            provide: QuizDataLoaderService,
+            useValue: {
+              getCanonicalQuestions: jest
+                .fn()
+                .mockReturnValue([singleAnswerQ, multiAnswerQ])
+            }
+          },
           { provide: QuizShuffleService, useValue: shuffleServiceMock },
           {
             provide: ActivatedRoute,

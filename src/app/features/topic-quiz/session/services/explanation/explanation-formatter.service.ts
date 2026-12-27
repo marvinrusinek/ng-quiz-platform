@@ -16,6 +16,7 @@ import {
   authorizedExplanation
 } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizDataLoaderService } from '@features/topic-quiz/session/data/quiz-data-loader.service';
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 import {
   pinAllOfTheAboveLast,
@@ -871,7 +872,9 @@ export class ExplanationFormatterService {
     // ROBUSTNESS FIX: find origIdx by question text if mapping fails.
     if (!pristine && targetQuestionText) {
       const canonical =
-        quizSvc.quizDataLoader.getCanonicalQuestions(resolvedQuizId);
+        this.injector
+          .get(QuizDataLoaderService)
+          .getCanonicalQuestions(resolvedQuizId);
       const foundIdx = canonical.findIndex(
         (q: QuizQuestion) =>
           this.normalizeLocalText(q.questionText) ===

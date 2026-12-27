@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { QqcOptionClickOrchestratorService } from './qqc-option-click-orchestrator.service';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizDataLoaderService } from '@features/topic-quiz/session/data/quiz-data-loader.service';
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
@@ -66,6 +67,7 @@ describe('QqcOptionClickOrchestratorService — dead evtOpt.correct branches (St
         QqcOptionClickOrchestratorService,
         { provide: NextButtonStateService, useValue: {} },
         { provide: QuizService, useValue: {} },
+        { provide: QuizDataLoaderService, useValue: {} },
         { provide: QuizShuffleService, useValue: {} },
         { provide: QuizStateService, useValue: {} },
         { provide: SelectedOptionService, useValue: selectedOptionService },

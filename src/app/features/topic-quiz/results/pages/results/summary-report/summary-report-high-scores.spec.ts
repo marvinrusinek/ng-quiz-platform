@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 
 import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizScoringService } from '@features/topic-quiz/session/data/quiz-scoring.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
 import { SummaryReportComponent } from './summary-report.component';
@@ -51,13 +52,18 @@ describe('SummaryReportComponent — High Scores rows', () => {
           provide: QuizService,
           useValue: {
             quizId: 'dependency-injection',
-            highScores: scores,
             totalQuestions: () => 7,
             correctAnswersCountSig: 7,
-            calculatePercentageOfCorrectlyAnsweredQuestions: () => 100,
             isShuffleEnabled: () => false,
             getFinalResultSnapshot: () => null,
             patchFinalResultCompletionTime: () => undefined
+          }
+        },
+        {
+          provide: QuizScoringService,
+          useValue: {
+            highScores: scores,
+            calculatePercentageOfCorrectlyAnsweredQuestions: () => 100
           }
         },
         {

@@ -17,6 +17,8 @@ import { QuestionTimingService } from '@features/topic-quiz/session/services/tim
 import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.service';
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizDataLoaderService } from '@features/topic-quiz/session/data/quiz-data-loader.service';
+import { QuizOptionsService } from '@features/topic-quiz/session/data/quiz-options.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { ResetBackgroundService } from '@features/topic-quiz/session/services/ui/reset-background.service';
 import { ResetStateService } from '@features/topic-quiz/session/state/reset-state.service';
@@ -40,6 +42,8 @@ export class QqcQlStreamService {
   private readonly explanationTextService = inject(ExplanationTextService);
   private readonly quizDataService = inject(QuizDataService);
   private readonly quizService = inject(QuizService);
+  private readonly dataLoader = inject(QuizDataLoaderService);
+  private readonly quizOptions = inject(QuizOptionsService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly resetBackgroundService = inject(ResetBackgroundService);
   private readonly resetStateService = inject(ResetStateService);
@@ -143,7 +147,7 @@ export class QqcQlStreamService {
       if (!quizId) return;
 
       const hasCachedQuestion =
-        this.quizService.quizDataLoader.hasCachedQuestion(
+        this.dataLoader.hasCachedQuestion(
           quizId,
           questionIndex
         );
@@ -334,7 +338,7 @@ export class QqcQlStreamService {
 
     if (
       activeQuizId &&
-      this.quizService.quizDataLoader.hasCachedQuestion(activeQuizId, index)
+      this.dataLoader.hasCachedQuestion(activeQuizId, index)
     )
       return true;
 
@@ -510,7 +514,7 @@ export class QqcQlStreamService {
     }));
 
     const active: Option[] =
-      this.quizService.quizOptions.assignOptionActiveStates(hydrated, false);
+      this.quizOptions.assignOptionActiveStates(hydrated, false);
 
     const options: Option[] =
       typeof structuredClone === 'function'

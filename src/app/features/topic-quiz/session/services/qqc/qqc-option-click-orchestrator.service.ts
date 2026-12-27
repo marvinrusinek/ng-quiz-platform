@@ -11,6 +11,7 @@ import { SK_DOT_CONFIRMED } from '@shared/constants/session-keys';
 
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizDataLoaderService } from '@features/topic-quiz/session/data/quiz-data-loader.service';
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
@@ -32,6 +33,7 @@ export class QqcOptionClickOrchestratorService {
   // ── injects ─────────────────────────────────────────────────────
   private readonly nextButtonStateService = inject(NextButtonStateService);
   private readonly quizService = inject(QuizService);
+  private readonly dataLoader = inject(QuizDataLoaderService);
   private readonly quizShuffleService = inject(QuizShuffleService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
@@ -433,7 +435,7 @@ export class QqcOptionClickOrchestratorService {
 
     // Try to find origIdx by question text if mapping fails
     if (!pristine && params.questionText) {
-      const canonical = this.quizService.quizDataLoader.getCanonicalQuestions(
+      const canonical = this.dataLoader.getCanonicalQuestions(
         params.quizId
       );
       const normalize = (s: string) => s.replace(/\s/g, '').toLowerCase();

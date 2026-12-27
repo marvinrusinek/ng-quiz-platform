@@ -23,6 +23,7 @@ import { QuizDataService } from '@features/topic-quiz/session/data/quizdata.serv
 import { QuizDotStatusService } from './quiz-dot-status.service';
 import { QuizQuestionDataService } from './quiz-question-data.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizOptionsService } from '@features/topic-quiz/session/data/quiz-options.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
@@ -40,6 +41,7 @@ export class QclQuestionFetchService {
   private quizQuestionDataService = inject(QuizQuestionDataService);
   private quizQuestionLoaderService = inject(QqcQuestionLoaderService);
   private quizService = inject(QuizService);
+  private readonly quizOptions = inject(QuizOptionsService);
   private quizStateService = inject(QuizStateService);
   private selectedOptionService = inject(SelectedOptionService);
   private selectionMessageService = inject(SelectionMessageService);
@@ -293,7 +295,7 @@ export class QclQuestionFetchService {
       correct: opt.correct ?? false,
       feedback: opt.feedback ?? `The correct options are: ${opt.text}`
     }));
-    const finalOptions = this.quizService.quizOptions.assignOptionActiveStates(
+    const finalOptions = this.quizOptions.assignOptionActiveStates(
       hydratedOptions,
       false
     );
@@ -513,7 +515,7 @@ export class QclQuestionFetchService {
     const questionText =
       question.questionText?.trim() ?? 'No question available';
 
-    const optionsWithIds = this.quizService.quizOptions
+    const optionsWithIds = this.quizOptions
       .assignOptionIds(question.options || [], questionIndex)
       .map((option, index) => ({
         ...option,

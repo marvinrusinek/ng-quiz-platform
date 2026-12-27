@@ -19,6 +19,7 @@ import { QuizMetadata, QuizScore } from '@shared/models';
 
 import { TopicQuizMetadataService } from '@core/api/topic-quiz-metadata.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizScoringService } from '@features/topic-quiz/session/data/quiz-scoring.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
 import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-exposed-text.directive';
@@ -44,6 +45,7 @@ export class SummaryReportComponent implements OnInit {
   // ── injects ─────────────────────────────────────────────────────
   private readonly metadataApi = inject(TopicQuizMetadataService);
   private readonly quizService = inject(QuizService);
+  private readonly scoringService = inject(QuizScoringService);
   private readonly timerService = inject(TimerService);
   private readonly cdRef = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -144,7 +146,9 @@ export class SummaryReportComponent implements OnInit {
         totalQuestionsAttempted: this.quizService.totalQuestions(),
         correctAnswersCount: this.quizService.correctAnswersCountSig,
         percentage:
-          this.quizService.calculatePercentageOfCorrectlyAnsweredQuestions(),
+          this.scoringService.calculatePercentageOfCorrectlyAnsweredQuestions(
+            this.quizService.totalQuestions()
+          ),
         completionTime
       });
 
@@ -163,7 +167,7 @@ export class SummaryReportComponent implements OnInit {
       // written once at completion in ResultsComponent.ngOnInit
       // (quizService.recordCompletedQuizScore). Writing here re-fired on every
       // section switch and produced duplicate rows.
-      this.highScores.set(this.quizService.highScores);
+      this.highScores.set(this.scoringService.highScores);
 
       // "Date/Time Completed" must reflect the ORIGINAL completion, not this
       // render. The snapshot's completedAt is stamped when the results are first

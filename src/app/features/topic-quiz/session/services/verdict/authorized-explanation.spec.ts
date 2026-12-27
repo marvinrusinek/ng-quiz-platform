@@ -14,6 +14,7 @@ import {
 import { IDLE_VERDICT_STATE } from './question-verdict.types';
 import type { QuestionVerdictState } from './question-verdict.types';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizDataLoaderService } from '@features/topic-quiz/session/data/quiz-data-loader.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
@@ -116,9 +117,12 @@ beforeEach(() => {
           isShuffleEnabled: () => false,
           shuffledQuestions: [],
           quizInitialState: [],
-          quizDataLoader: { getCanonicalQuestions: () => questions },
           ...answerStateStub()
         }
+      },
+      {
+        provide: QuizDataLoaderService,
+        useValue: { getCanonicalQuestions: () => questions }
       },
       {
         provide: SelectedOptionService,

@@ -9,6 +9,7 @@ import { NextButtonStateService } from '@features/topic-quiz/session/state/next-
 import { QqcStatePersistenceService } from '@features/topic-quiz/session/state/qqc-state-persistence.service';
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizOptionsService } from '@features/topic-quiz/session/data/quiz-options.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
@@ -31,6 +32,7 @@ export class QqcNavigationHandlerService {
   private readonly explanationTextService = inject(ExplanationTextService);
   private readonly nextButtonStateService = inject(NextButtonStateService);
   private readonly quizService = inject(QuizService);
+  private readonly quizOptions = inject(QuizOptionsService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
   private readonly statePersistence = inject(QqcStatePersistenceService);
@@ -190,7 +192,7 @@ export class QqcNavigationHandlerService {
           !Number.isNaN(params.currentQuestionIndex)
             ? params.currentQuestionIndex
             : 0;
-        optionsToDisplay = this.quizService.quizOptions.assignOptionIds(
+        optionsToDisplay = this.quizOptions.assignOptionIds(
           restored.parsedOptions,
           storageIndex
         );

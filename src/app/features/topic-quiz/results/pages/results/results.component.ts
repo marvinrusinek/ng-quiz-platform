@@ -57,6 +57,7 @@ import {
 
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
+import { QuizScoringService } from '@features/topic-quiz/session/data/quiz-scoring.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
@@ -128,6 +129,7 @@ export class ResultsComponent implements OnInit {
   // ── injects ─────────────────────────────────────────────────────
   private readonly dotStatusService = inject(QuizDotStatusService);
   private readonly quizService = inject(QuizService);
+  private readonly scoringService = inject(QuizScoringService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
   private readonly timerService = inject(TimerService);
@@ -490,11 +492,11 @@ export class ResultsComponent implements OnInit {
       // quizId unless it was independently validated as a legitimate completed
       // result for that exact quiz (see setCompletedQuiz()).
       if (this.routeResultIsValid) {
-        this.quizService.recordCompletedQuizScore(
+        this.scoringService.recordCompletedQuizScore(
           snapshot.quizId,
           snapshot.percentage,
           snapshot.total,
-          this.quizService.getCurrentAttemptId()
+          this.scoringService.getCurrentAttemptId()
         );
       }
     }
@@ -754,7 +756,7 @@ export class ResultsComponent implements OnInit {
     try {
       sessionStorage.setItem(
         SK_RESULTS_REACHED_ATTEMPT,
-        `${id}|${this.quizService.getCurrentAttemptId()}`
+        `${id}|${this.scoringService.getCurrentAttemptId()}`
       );
     } catch (err: unknown) {
       swallow('results.component#markResultsReached', err);
