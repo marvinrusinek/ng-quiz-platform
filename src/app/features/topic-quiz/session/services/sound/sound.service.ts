@@ -4,6 +4,7 @@ import { Howl } from 'howler';
 import { SelectedOption } from '@shared/models';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
+import { swallow } from '@shared/utils/error-logging';
 
 @Service()
 export class SoundService {
@@ -90,8 +91,8 @@ export class SoundService {
     for (const name of ['correct', 'incorrect']) {
       try {
         this.sounds[name]?.stop();
-      } catch {
-        /* a failing stop must never reach the quiz */
+      } catch (err: unknown) {
+        swallow('sound.service.ts#stopCues', err); // a failing stop must never reach the quiz
       }
     }
   }
