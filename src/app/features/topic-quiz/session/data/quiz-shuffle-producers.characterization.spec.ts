@@ -133,10 +133,10 @@ describe('shuffle producers — persisted flag, first load (no stored order)', (
 });
 
 describe('shuffle producers — runtime toggle in the intro (no reload)', () => {
-  it('QUIRK (pinned, not endorsed): producer 2 runs with the loader\'s STALE (off) flag after producer 1 shuffled — questionsSig is re-published in CANONICAL order while the held/display order stays shuffled', async () => {
+  it('CORRECTED in Phase 7a (was a pinned quirk): after a runtime toggle both producers see the SAME flag, so questionsSig, the held order and the display order all agree', async () => {
     const { svc, loader, data } = boot(); // booted OFF
     svc.setCheckedShuffle(true);
-    expect(loader.isShuffleEnabled()).toBe(false);
+    expect(loader.shouldShuffle()).toBe(true);
 
     await firstValueFrom(data.prepareQuizSession(QUIZ));
     const afterProducer1 = snapshot(svc, loader);
@@ -144,10 +144,10 @@ describe('shuffle producers — runtime toggle in the intro (no reload)', () => 
 
     const returned = await svc.fetchQuizQuestions(QUIZ);
 
-    expect(texts(returned)).toEqual(CANONICAL); // the loader did not shuffle
+    expect(texts(returned)).toEqual(afterProducer1.held); // the loader re-derives the same order (prepareShuffle is idempotent)
     const s = snapshot(svc, loader);
-    expect(s.sig).toEqual(CANONICAL); // questionsSig now disagrees with the display order...
-    expect(s.display).toEqual(afterProducer1.held); // ...which still follows the held shuffled order
+    expect(s.sig).toEqual(afterProducer1.held);
+    expect(s.display).toEqual(afterProducer1.held);
     expect(s.held).toEqual(afterProducer1.held);
   });
 

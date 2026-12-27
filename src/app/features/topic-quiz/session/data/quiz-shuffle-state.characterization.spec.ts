@@ -59,7 +59,7 @@ describe('shuffle state — boot / restore from localStorage', () => {
   it('starts OFF with no persisted order', () => {
     const { svc, loader } = boot();
     expect(svc.isShuffleEnabled()).toBe(false);
-    expect(loader.isShuffleEnabled()).toBe(false);
+    expect(loader.shouldShuffle()).toBe(false);
     expect(svc.shuffledQuestions).toEqual([]);
   });
 
@@ -70,7 +70,7 @@ describe('shuffle state — boot / restore from localStorage', () => {
       [SK_SHUFFLED_QUESTIONS_QUIZ_ID]: 'quiz-a'
     });
     expect(svc.isShuffleEnabled()).toBe(true);
-    expect(loader.isShuffleEnabled()).toBe(true);
+    expect(loader.shouldShuffle()).toBe(true);
     expect(texts(svc.shuffledQuestions)).toEqual(['Q3', 'Q1', 'Q2']);
     expect(texts(loader.shuffledQuestions)).toEqual(['Q3', 'Q1', 'Q2']);
     expect(loader.questionsQuizId).toBe('quiz-a');
@@ -138,11 +138,13 @@ describe('shuffle state — setCheckedShuffle (the intro toggle)', () => {
     expect(seen[seen.length - 1]).toBe(true);
   });
 
-  it('QUIRK (pinned, not endorsed): the toggle updates QuizService only — the data loader keeps the flag it booted with', () => {
+  it('CORRECTED in Phase 7a (was a pinned quirk): there is ONE flag — the data loader follows the toggle', () => {
     const { svc, loader } = boot(); // booted OFF
     svc.setCheckedShuffle(true);
     expect(svc.isShuffleEnabled()).toBe(true);
-    expect(loader.isShuffleEnabled()).toBe(false);
+    expect(loader.shouldShuffle()).toBe(true);
+    svc.setCheckedShuffle(false);
+    expect(loader.shouldShuffle()).toBe(false);
   });
 });
 

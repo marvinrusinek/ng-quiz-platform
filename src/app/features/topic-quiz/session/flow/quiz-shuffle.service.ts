@@ -1,4 +1,4 @@
-import { Service } from '@angular/core';
+import { Service, signal } from '@angular/core';
 
 import { Option, QuizQuestion, ShuffleState } from '@shared/models';
 
@@ -6,6 +6,10 @@ import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
 import { ArrayUtils } from '@shared/utils/array-utils';
 import { swallow } from '@shared/utils/error-logging';
+import {
+  SK_SHUFFLED_QUESTIONS,
+  SK_SHUFFLED_QUESTIONS_QUIZ_ID
+} from '@shared/constants/session-keys';
 
 export interface PrepareShuffleOpts {
   shuffleQuestions?: boolean;
@@ -16,6 +20,69 @@ export interface PrepareShuffleOpts {
 export class QuizShuffleService {
   // ── properties ──────────────────────────────────────────────────
   private shuffleByQuizId = new Map<string, ShuffleState>();
+
+  // ── the shuffle on/off flag (the ONE copy) ─────────────────────
+  // Seeded once from localStorage `checkedShuffle`; changed only by setEnabled().
+  // (QuizService and QuizDataLoaderService used to keep a copy each; the loader's
+  // was never updated after boot.)
+  private readonly enabledSig = signal<boolean>(
+    localStorage.getItem('checkedShuffle') === 'true'
+  );
+  /** Read-only signal view (QuizService turns it into `checkedShuffleimport { Service, signal } from '@angular/core';
+
+import { Option, QuizQuestion, ShuffleState } from '@shared/models';
+
+import { isOptionCorrect } from '@shared/utils/is-option-correct';
+import { norm } from '@shared/utils/text-norm';
+import { ArrayUtils } from '@shared/utils/array-utils';
+import { swallow } from '@shared/utils/error-logging';
+import {
+  SK_SHUFFLED_QUESTIONS,
+  SK_SHUFFLED_QUESTIONS_QUIZ_ID
+} from '@shared/constants/session-keys';
+
+export interface PrepareShuffleOpts {
+  shuffleQuestions?: boolean;
+  shuffleOptions?: boolean;
+}
+
+@Service()
+export class QuizShuffleService {
+  // ── properties ──────────────────────────────────────────────────
+  private shuffleByQuizId = new Map<string, ShuffleState>();
+
+  // ── the shuffle on/off flag (the ONE copy) ─────────────────────
+  // Seeded once from localStorage `checkedShuffle`; changed only by setEnabled().
+  // (QuizService and QuizDataLoaderService used to keep a copy each; the loader's
+  // was never updated after boot.)
+  private readonly enabledSig = signal<boolean>(
+    localStorage.getItem('checkedShuffle') === 'true'
+  );
+; keeping the observable out of here keeps this service constructible with `new`). */
+  readonly enabled = this.enabledSig.asReadonly();
+
+  isEnabled(): boolean {
+    return this.enabledSig();
+  }
+
+  /**
+   * Turn shuffle on/off: persist the flag, drop the persisted order (it would
+   * not match the new setting) and every per-quiz shuffle state, so the next
+   * session draws a fresh order. The held order and the question list belong to
+   * their own owners and are cleared by the caller.
+   */
+  setEnabled(isChecked: boolean): void {
+    this.enabledSig.set(isChecked);
+    try {
+      localStorage.setItem('checkedShuffle', String(isChecked));
+      // Clear the stale persisted order to prevent a mismatch.
+      localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
+      localStorage.removeItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
+    } catch (err: unknown) {
+      swallow('quiz-shuffle.service.ts#setEnabled', err);
+    }
+    this.clearAll();
+  }
 
   // ── public methods ──────────────────────────────────────────────
 

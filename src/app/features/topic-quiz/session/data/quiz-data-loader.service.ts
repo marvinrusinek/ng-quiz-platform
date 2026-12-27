@@ -2,7 +2,7 @@ import { inject, Service, signal, WritableSignal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { firstValueFrom, from, Observable, of } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 
 import { Quiz, QuizQuestion, Resource } from '@shared/models';
@@ -17,7 +17,6 @@ import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuff
 import { TopicQuizQuestionsService } from '@core/api/topic-quiz-questions.service';
 import { questionsFromApiViews } from '@core/api/topic-quiz-content';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
-import { ArrayUtils } from '@shared/utils/array-utils';
 import { swallow } from '@shared/utils/error-logging';
 
 @Service()
@@ -46,14 +45,6 @@ export class QuizDataLoaderService {
   private canonicalQuestionIndexByText = new Map<string, Map<string, number>>();
 
   private fetchPromise: Promise<QuizQuestion[]> | null = null;
-
-  private readonly shuffleEnabledSig = signal<boolean>(
-    localStorage.getItem('checkedShuffle') === 'true'
-  );
-  checkedShuffle$ = toObservable(this.shuffleEnabledSig);
-
-  // Read-only signal alias for new code; existing $ subscribers unaffected.
-  readonly checkedShuffleSig = this.shuffleEnabledSig.asReadonly();
 
   public shuffledQuestions: QuizQuestion[] = (() => {
     try {
@@ -370,55 +361,7 @@ export class QuizDataLoaderService {
   }
 
   shouldShuffle(): boolean {
-    return this.shuffleEnabledSig();
-  }
-
-  isShuffleEnabled(): boolean {
-    return this.shuffleEnabledSig();
-  }
-
-  setCheckedShuffle(isChecked: boolean): void {
-    this.shuffleEnabledSig.set(isChecked);
-    try {
-      localStorage.setItem('checkedShuffle', String(isChecked));
-      localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
-      localStorage.removeItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
-    } catch (err: unknown) {
-      swallow('quiz-data-loader.service.ts', err);
-    }
-
-    this.quizShuffleService.clearAll();
-    this.shuffledQuestions = [];
-    this.questionsQuizId = null;
-  }
-
-  getShuffledQuestions(
-    quizId: string,
-    questionsSig: WritableSignal<QuizQuestion[]>,
-    fetchQuizQuestionsFn: (id: string) => Promise<QuizQuestion[]>
-  ): Observable<QuizQuestion[]> {
-    if (this.shuffledQuestions && this.shuffledQuestions.length > 0) {
-      return of(this.shuffledQuestions);
-    }
-
-    const cachedQuestions = questionsSig();
-    if (Array.isArray(cachedQuestions) && cachedQuestions.length > 0) {
-      const shuffled = this.shuffleQuestions(cachedQuestions);
-      return of(shuffled);
-    }
-
-    if (!quizId) return of([]);
-
-    return from(fetchQuizQuestionsFn(quizId)).pipe(
-      map((questions) => this.shuffleQuestions(questions))
-    );
-  }
-
-  shuffleQuestions(questions: QuizQuestion[]): QuizQuestion[] {
-    if (this.shouldShuffle() && questions && questions.length > 0) {
-      return ArrayUtils.shuffleArray([...questions]);
-    }
-    return questions;
+    return this.quizShuffleService.isEnabled();
   }
 
   // ═══════════════════════════════════════════════════════════════════════

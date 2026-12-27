@@ -46,7 +46,6 @@ import {
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
 import { restoreAnswersFor, shouldWipeCompletionOnRevisit } from '@features/topic-quiz/session/data/question-revisit';
-import { swallow } from '@shared/utils/error-logging';
 
 @Service()
 export class QuizService {
@@ -178,10 +177,7 @@ export class QuizService {
   currentOptionsSig = signal<Option[]>([]);
   totalQuestions$: Observable<number> = toObservable(this.totalQuestions);
 
-  private readonly shuffleEnabledSig = signal<boolean>(
-    localStorage.getItem('checkedShuffle') === 'true'
-  );
-  checkedShuffle$ = toObservable(this.shuffleEnabledSig);
+  checkedShuffle$ = toObservable(this.quizShuffleService.enabled);
 
   public shuffledQuestions: QuizQuestion[] = (() => {
     try {
@@ -711,24 +707,13 @@ export class QuizService {
   }
 
   isShuffleEnabled(): boolean {
-    return this.shuffleEnabledSig();
+    return this.quizShuffleService.isEnabled();
   }
 
   setCheckedShuffle(isChecked: boolean): void {
-    this.shuffleEnabledSig.set(isChecked);
-    try {
-      localStorage.setItem('checkedShuffle', String(isChecked));
-
-      // Clear stale shuffledQuestions from localStorage to prevent mismatch
-      localStorage.removeItem(SK_SHUFFLED_QUESTIONS);
-      localStorage.removeItem(SK_SHUFFLED_QUESTIONS_QUIZ_ID);
-    } catch (err: unknown) {
-      swallow('quiz.service.ts', err);
-    }
-
-    // Clear shuffle state on toggle to ensure fresh shuffle
-    // This prevents stale shuffled data from being used when toggling
-    this.quizShuffleService.clearAll();
+    // Persist the flag and clear the persisted order + per-quiz shuffle state
+    // (one owner: QuizShuffleService), then the held order.
+    this.quizShuffleService.setEnabled(isChecked);
     this.shuffledQuestions = [];
 
     // Also clear basic questions to force a fresh fetch/shuffle cycle
