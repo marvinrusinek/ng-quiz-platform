@@ -5,7 +5,7 @@ import {
   WritableSignal
 } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
-import { readLocalJson, readLocalString } from '@shared/utils/local-storage';
+import { readLocalString } from '@shared/utils/local-storage';
 import {
   BehaviorSubject,
   from,
@@ -25,7 +25,10 @@ import {
   SelectedOption
 } from '@shared/models';
 
-import { QuizAnswerEvaluationService } from './quiz-answer-evaluation.service';
+import {
+  AnswerTrackingContext,
+  QuizAnswerEvaluationService
+} from './quiz-answer-evaluation.service';
 import { QuizDataLoaderService } from './quiz-data-loader.service';
 import { QuizOptionsService } from './quiz-options.service';
 import { QuizQuestionEmitterService } from './quiz-question-emitter.service';
@@ -37,10 +40,7 @@ import { QuestionHydrationService } from '@features/topic-quiz/session/data/ques
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 
-import {
-  SK_SHUFFLED_QUESTIONS_QUIZ_ID,
-  SK_USER_ANSWERS
-} from '@shared/constants/session-keys';
+import { SK_SHUFFLED_QUESTIONS_QUIZ_ID } from '@shared/constants/session-keys';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { restoreAnswersFor, shouldWipeCompletionOnRevisit } from '@features/topic-quiz/session/data/question-revisit';
@@ -126,7 +126,6 @@ export class QuizService {
 
   selectedOptionsMap: Map<number, SelectedOption[]> = new Map();
 
-  answers: Option[] = [];
   readonly totalQuestions = signal<number>(0);
   get correctCount(): number {
     return this.scoringService.correctCountSig();
@@ -149,7 +148,6 @@ export class QuizService {
     return this.scoringService.correctAnswersCountSig;
   }
 
-  multipleAnswer = false;
 
   currentQuestionSig = signal<QuizQuestion | null>(null);
   public currentQuestion$: Observable<QuizQuestion | null> = toObservable(
@@ -169,9 +167,13 @@ export class QuizService {
     this.quizShuffleService.heldOrder = order;
   }
 
-  userAnswers: any[] = readLocalJson<any[]>(SK_USER_ANSWERS, [], (err) =>
-    console.error('QuizService.userAnswers localStorage parse failed:', err)
-  );
+  /** The user's selected option ids per question — owned by QuizAnswerEvaluationService (kept here: 9 files and the reset code read/assign it). */
+  get userAnswers(): any[] {
+    return this.answerEvaluation.userAnswers;
+  }
+  set userAnswers(v: any[]) {
+    this.answerEvaluation.userAnswers = v;
+  }
   optionsSource: Subject<Option[]> = new Subject<Option[]>();
 
   nextQuestionSig = signal<QuizQuestion | null>(null);
@@ -524,7 +526,7 @@ export class QuizService {
 
     // Restore answers from persistence so a revisit does not decrement the score.
     const prevSelected = this.selectedOptionsMap.get(safeIndex);
-    this.answers = restoreAnswersFor(
+    this.answerEvaluation.answers = restoreAnswersFor(
       prevSelected && prevSelected.length > 0 ? this.questions[safeIndex] : null, // getter handles shuffle
       prevSelected
     );
@@ -591,22 +593,7 @@ export class QuizService {
   }
 
   updateAnswersForOption(selectedOption: Option): void {
-    if (!this.answers) this.answers = [];
-
-    const isOptionSelected = this.answers.some(
-      (answer: Option) => answer.optionId === selectedOption.optionId
-    );
-    if (!isOptionSelected) this.answers.push(selectedOption);
-
-    const answerIds = this.answers
-      .map((answer: Option) => answer.optionId)
-      .filter((id): id is number => id !== undefined);
-
-    // Update the persistent userAnswers array for the current question
-    if (this.currentQuestionIndex >= 0) {
-      if (!this.userAnswers) this.userAnswers = [];
-      this.userAnswers[this.currentQuestionIndex] = answerIds;
-    }
+    this.answerEvaluation.addAnswerForOption(this.answerContext, selectedOption);
   }
 
   returnQuizSelectionParams(): QuizSelectionParams {
@@ -707,78 +694,19 @@ export class QuizService {
   }
 
   updateUserAnswer(questionIndex: number, answerIds: number[]): void {
-    this.userAnswers[questionIndex] = answerIds;
-    try {
-      localStorage.setItem(SK_USER_ANSWERS, JSON.stringify(this.userAnswers));
-    } catch (err: unknown) {
-      console.error(
-        'QuizService.updateUserAnswer localStorage write failed:',
-        err
-      );
-    }
-
-    let question = this.questions[questionIndex];
-    if (this.isShuffleEnabled() && this.quizId) {
-      const resolved = this.resolveCanonicalQuestion(questionIndex, null);
-      if (resolved) question = resolved;
-    }
-
-    this.answers = this.answerEvaluation.resolveAnswerOptions(
-      answerIds,
-      question,
+    this.answerEvaluation.recordUserAnswer(
+      this.answerContext,
       questionIndex,
-      this.isShuffleEnabled()
+      answerIds
     );
-
     if (!this.isShuffleEnabled()) {
       this.checkIfAnsweredCorrectly(questionIndex);
     }
   }
 
-  async checkIfAnsweredCorrectly(index: number = -1): Promise<boolean> {
-    const qIndex = index >= 0 ? index : this.currentQuestionIndex;
-
-    let currentQuestionValue: QuizQuestion | null = null;
-    if (this.isShuffleEnabled()) {
-      const resolved = this.resolveCanonicalQuestion(qIndex, null);
-      if (resolved) currentQuestionValue = resolved;
-    } else {
-      currentQuestionValue =
-        this.questions[qIndex] ?? this.currentQuestionSig();
-    }
-
-    if (!currentQuestionValue) return false;
-
-    const storedAnswerIds = Array.isArray(this.userAnswers[qIndex])
-      ? (this.userAnswers[qIndex] as number[])
-      : [];
-
-    const result = await this.answerEvaluation.evaluateCorrectness(
-      qIndex,
-      currentQuestionValue,
-      storedAnswerIds
-    );
-
-    this.multipleAnswer = result.multipleAnswer;
-    this.answers = result.resolvedAnswers;
-
-    return result.isCorrect;
+  checkIfAnsweredCorrectly(index: number = -1): Promise<boolean> {
+    return this.answerEvaluation.checkCorrectness(this.answerContext, index);
   }
-
-  // `scoreDirectly()` is GONE, along with the `verifyScoreAgainstPristine`
-  // guard it ran first.
-  //
-  // It took an `isCorrect` its callers had already decided from the local
-  // answer key, then cross-checked that decision against the bank before
-  // crediting — an answer-key gate protecting an answer-key claim. Ten call
-  // sites across six services fed it, and every one of them has been removed:
-  // Topic Quiz score credit now comes only from
-  // QuizScoringService.creditResolvedQuestion, applied when the authorized
-  // verdict arrives.
-  //
-  // Deleted rather than left callable. Removing only the guard would have left
-  // an UNGUARDED path that still scores from whatever correctness a caller
-  // decided locally, which is strictly worse than what was there before.
 
   resetScore(): void {
     this.scoringService.resetScore(this.quizId);
@@ -810,6 +738,16 @@ export class QuizService {
    * answered — a survivor would be exactly the kind of stale flag the
    * conditional wipe above exists to remove.
    */
+  /** What answer tracking reads from this service (see AnswerTrackingContext). */
+  private readonly answerContext: AnswerTrackingContext = {
+    questionAt: (i) => this.questions[i],
+    canonicalAt: (i) => this.resolveCanonicalQuestion(i, null),
+    currentQuestion: () => this.currentQuestionSig(),
+    currentIndex: () => this.currentQuestionIndex,
+    isShuffleEnabled: () => this.isShuffleEnabled(),
+    quizId: () => this.quizId
+  };
+
   private resolveShuffleQuizId(): string | null {
     return (
       this.quizId ||

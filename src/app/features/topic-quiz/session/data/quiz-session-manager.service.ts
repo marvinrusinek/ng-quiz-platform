@@ -1,4 +1,5 @@
 import { inject, Service, WritableSignal } from '@angular/core';
+import { QuizAnswerEvaluationService } from '@features/topic-quiz/session/data/quiz-answer-evaluation.service';
 import { QuizBannerService } from '@features/topic-quiz/session/data/quiz-banner.service';
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -35,14 +36,11 @@ export interface QuizSessionState {
   quizId: string;
   currentQuestionIndex: number;
   quizCompleted: boolean;
-  multipleAnswer: boolean;
   activeQuiz: Quiz | null;
   selectedQuiz: Quiz | null;
   quizData: Quiz[] | null;
   shuffledQuestions: QuizQuestion[];
-  answers: Option[];
   correctAnswers: Map<string, number[]>;
-  userAnswers: any[];
   selectedOptionsMap: Map<number, SelectedOption[]>;
   correctCount: number;
   totalQuestions: WritableSignal<number>;
@@ -78,6 +76,7 @@ export interface QuizSessionState {
 @Service()
 export class QuizSessionManagerService {
   // ── injects ─────────────────────────────────────────────────────
+  private readonly answerEvaluation = inject(QuizAnswerEvaluationService);
   private readonly banner = inject(QuizBannerService);
   private readonly dataLoader = inject(QuizDataLoaderService);
   private readonly optionsService = inject(QuizOptionsService);
@@ -316,7 +315,7 @@ export class QuizSessionManagerService {
     state.optionsSource.next([]);
     state.questionPayloadSig.set(null);
     this.scoringService.correctAnswersCountSig.set(0);
-    state.userAnswers = [];
+    this.answerEvaluation.userAnswers = [];
     try {
       localStorage.removeItem(SK_USER_ANSWERS);
     } catch (err: unknown) {
@@ -338,8 +337,8 @@ export class QuizSessionManagerService {
     state.currentQuestionIndex = 0;
     state.questionCorrectness.clear();
     state.selectedOptionsMap.clear();
-    state.userAnswers = [];
-    state.answers = [];
+    this.answerEvaluation.userAnswers = [];
+    this.answerEvaluation.answers = [];
     state.shuffledQuestions = [];
     state.questions = [];
     state.quizCompleted = false;

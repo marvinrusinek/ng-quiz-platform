@@ -122,7 +122,7 @@ describe('QuizService core state + query methods', () => {
   // ── updateAnswersForOption ──────────────────────────────────────
   describe('updateAnswersForOption', () => {
     beforeEach(() => {
-      service.answers = [];
+      (service as any).answerEvaluation.answers = [];
       service.userAnswers = [];
       service.currentQuestionIndex = 0;
     });
@@ -131,7 +131,7 @@ describe('QuizService core state + query methods', () => {
       service.updateAnswersForOption({ optionId: 5 } as Option);
       service.updateAnswersForOption({ optionId: 7 } as Option);
 
-      expect(service.answers.map((a) => a.optionId)).toEqual([5, 7]);
+      expect((service as any).answerEvaluation.answers.map((a: any) => a.optionId)).toEqual([5, 7]);
       expect(service.userAnswers[0]).toEqual([5, 7]);
     });
 
@@ -139,7 +139,7 @@ describe('QuizService core state + query methods', () => {
       service.updateAnswersForOption({ optionId: 5 } as Option);
       service.updateAnswersForOption({ optionId: 5 } as Option);
 
-      expect(service.answers.length).toBe(1);
+      expect((service as any).answerEvaluation.answers.length).toBe(1);
       expect(service.userAnswers[0]).toEqual([5]);
     });
 

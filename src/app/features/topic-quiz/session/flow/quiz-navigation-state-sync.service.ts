@@ -1,4 +1,5 @@
 import { Service, inject } from '@angular/core';
+import { QuizAnswerEvaluationService } from '@features/topic-quiz/session/data/quiz-answer-evaluation.service';
 
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
@@ -27,6 +28,7 @@ import { isQuestionScoredAt } from './quiz-navigation.scoring';
 @Service()
 export class QuizNavigationStateSyncService {
   private explanationTextService = inject(ExplanationTextService);
+  private readonly answerEvaluation = inject(QuizAnswerEvaluationService);
   private optionLockState = inject(OptionLockStateService);
   private quizQuestionLoaderService = inject(QqcQuestionLoaderService);
   private quizService = inject(QuizService);
@@ -255,7 +257,7 @@ export class QuizNavigationStateSyncService {
     this.quizService.questionCorrectness.clear();
     this.quizService.selectedOptionsMap.clear();
     this.quizService.userAnswers = [];
-    this.quizService.answers = [];
+    this.answerEvaluation.answers = [];
     this.selectedOptionService.resetSelectionState();
     this.selectedOptionService.clearAllSelectionsForQuiz(quizId);
 

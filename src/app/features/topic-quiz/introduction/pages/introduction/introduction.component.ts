@@ -11,6 +11,7 @@ import {
   signal
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { QuizAnswerEvaluationService } from '@features/topic-quiz/session/data/quiz-answer-evaluation.service';
 import { QuizBannerService } from '@features/topic-quiz/session/data/quiz-banner.service';
 import {
   IMAGE_LOADER,
@@ -124,6 +125,7 @@ export class IntroductionComponent implements OnInit {
   private readonly quizNavigationService = inject(QuizNavigationService);
   private readonly quizPersistence = inject(QuizPersistenceService);
   private readonly quizService = inject(QuizService);
+  private readonly answerEvaluation = inject(QuizAnswerEvaluationService);
   private readonly quizShuffleService = inject(QuizShuffleService);
   private readonly selectedOptionService = inject(SelectedOptionService);
   private readonly timerService = inject(TimerService);
@@ -625,7 +627,7 @@ export class IntroductionComponent implements OnInit {
     this.quizService.questionCorrectness.clear();
     this.quizService.selectedOptionsMap.clear();
     this.quizService.userAnswers = [];
-    this.quizService.answers = [];
+    this.answerEvaluation.answers = [];
     this.selectedOptionService.clearAllSelectionsForQuiz(targetQuizId);
     this.selectedOptionService.clearRefreshBackup();
     this.selectedOptionService.clickConfirmedDotStatus.clear();

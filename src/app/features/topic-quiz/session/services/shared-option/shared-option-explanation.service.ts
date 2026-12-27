@@ -1,4 +1,5 @@
 import { Service, inject } from '@angular/core';
+import { QuizAnswerEvaluationService } from '@features/topic-quiz/session/data/quiz-answer-evaluation.service';
 import { Subscription } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 
@@ -46,6 +47,7 @@ export class SharedOptionExplanationService {
   pendingExplanationIndex = -1;
 
   private explanationTextService = inject(ExplanationTextService);
+  private readonly answerEvaluation = inject(QuizAnswerEvaluationService);
   private verdicts = inject(QuestionVerdictService);
   private quizService = inject(QuizService);
   private readonly dataLoader = inject(QuizDataLoaderService);
@@ -237,7 +239,7 @@ export class SharedOptionExplanationService {
     // REMOVE THE COUNT IN /questions CONTENT CUTOVER.
     const isMultiAnswer = resolveIsMultiAnswer(
       authQuestion,
-      correctCount > 1 || this.quizService.multipleAnswer
+      correctCount > 1 || this.answerEvaluation.multipleAnswer
     );
 
     const selectedFromUi = this.collectSelectedFromUi(ctx);

@@ -45,6 +45,8 @@ function boot(seed: Record<string, string> = {}) {
   svc.questions = [clone(SINGLE), clone(MULTI)];
   return svc;
 }
+// the transient answer fields now live on the tracker (QuizAnswerEvaluationService)
+const tracker = (svc: QuizService) => (svc as any).answerEvaluation;
 const stored = () => JSON.parse(localStorage.getItem(SK_USER_ANSWERS) ?? 'null');
 
 describe('answer tracking — userAnswers persistence and restore', () => {
@@ -83,7 +85,7 @@ describe('answer tracking — userAnswers persistence and restore', () => {
     svc.updateAnswersForOption(opt(2, 'b'));
     svc.updateAnswersForOption(opt(2, 'b'));
     svc.updateAnswersForOption(opt(3, 'c'));
-    expect(svc.answers.map((a) => a.optionId)).toEqual([2, 3]);
+    expect(tracker(svc).answers.map((a: any) => a.optionId)).toEqual([2, 3]);
     expect(svc.userAnswers[0]).toEqual([2, 3]);
   });
 });
@@ -92,7 +94,7 @@ describe('answer tracking — resolved answers and correctness', () => {
   it('updateUserAnswer resolves the ids to the question\'s own option objects', () => {
     const svc = boot();
     svc.updateUserAnswer(1, [12]);
-    expect(svc.answers.map((a) => a.text)).toEqual(['y']);
+    expect(tracker(svc).answers.map((a: any) => a.text)).toEqual(['y']);
   });
 
   it('with shuffle OFF it re-checks correctness right away; with shuffle ON it does not', () => {
@@ -111,7 +113,7 @@ describe('answer tracking — resolved answers and correctness', () => {
     const svc = boot();
     svc.userAnswers = [[1]];
     expect(await svc.checkIfAnsweredCorrectly(0)).toBe(true);
-    expect(svc.multipleAnswer).toBe(false);
+    expect(tracker(svc).multipleAnswer).toBe(false);
     svc.userAnswers = [[2]];
     expect(await svc.checkIfAnsweredCorrectly(0)).toBe(false);
   });
@@ -120,10 +122,10 @@ describe('answer tracking — resolved answers and correctness', () => {
     const svc = boot();
     svc.userAnswers = [[], [11]];
     expect(await svc.checkIfAnsweredCorrectly(1)).toBe(false);
-    expect(svc.multipleAnswer).toBe(true);
+    expect(tracker(svc).multipleAnswer).toBe(true);
     svc.userAnswers = [[], [11, 12]];
     expect(await svc.checkIfAnsweredCorrectly(1)).toBe(true);
-    expect(svc.answers.map((a) => a.optionId)).toEqual([11, 12]);
+    expect(tracker(svc).answers.map((a: any) => a.optionId)).toEqual([11, 12]);
   });
 
   it('with no index it checks the CURRENT question', async () => {
@@ -135,11 +137,11 @@ describe('answer tracking — resolved answers and correctness', () => {
 
   it('an unknown question answers false and leaves multipleAnswer and answers untouched', async () => {
     const svc = boot();
-    svc.multipleAnswer = true;
-    svc.answers = [opt(1, 'a')];
+    tracker(svc).multipleAnswer = true;
+    tracker(svc).answers = [opt(1, 'a')];
     expect(await svc.checkIfAnsweredCorrectly(9)).toBe(false);
-    expect(svc.multipleAnswer).toBe(true);
-    expect(svc.answers).toHaveLength(1);
+    expect(tracker(svc).multipleAnswer).toBe(true);
+    expect(tracker(svc).answers).toHaveLength(1);
   });
 
   it('checking correctness NEVER changes the score (credit comes only from the authorized verdict)', async () => {

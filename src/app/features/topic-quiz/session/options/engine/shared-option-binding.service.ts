@@ -1,4 +1,5 @@
 import { Service, inject } from '@angular/core';
+import { QuizAnswerEvaluationService } from '@features/topic-quiz/session/data/quiz-answer-evaluation.service';
 
 import { FeedbackProps, Option, SelectedOption, SharedOptionConfig } from '@shared/models';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
@@ -31,6 +32,7 @@ import { norm } from '@shared/utils/text-norm';
 export class SharedOptionBindingService {
   // ── injects ─────────────────────────────────────────────────────
   private clickHandler = inject(OptionClickHandlerService);
+  private readonly answerEvaluation = inject(QuizAnswerEvaluationService);
   private explanationTextService = inject(ExplanationTextService);
   private feedbackService = inject(FeedbackService);
   private optionBindingFactory = inject(OptionBindingFactoryService);
@@ -1448,7 +1450,7 @@ export class SharedOptionBindingService {
     ).length;
     return (
       comp.isMultiMode ||
-      this.quizService.multipleAnswer ||
+      this.answerEvaluation.multipleAnswer ||
       resolveIsMultiAnswer(authQ, authCorrectCount > 1)
     );
   }

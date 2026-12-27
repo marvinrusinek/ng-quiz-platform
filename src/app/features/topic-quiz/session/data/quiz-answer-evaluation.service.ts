@@ -2,7 +2,26 @@ import { inject, Service } from '@angular/core';
 
 import { Option, QuizQuestion } from '@shared/models';
 
+import { SK_USER_ANSWERS } from '@shared/constants/session-keys';
+import { readLocalJson } from '@shared/utils/local-storage';
+
 import { QuizOptionsService } from './quiz-options.service';
+
+/**
+ * What answer tracking needs from the session and cannot get from its own collaborators (QuizService supplies it, so this
+ * service never imports QuizService).
+ */
+export interface AnswerTrackingContext {
+  /** The question at a display index (QuizService.questions — shuffle-aware). */
+  questionAt(index: number): QuizQuestion | null | undefined;
+  /** The canonical question for a display index (shuffle-safe), or null. */
+  canonicalAt(index: number): QuizQuestion | null;
+  /** The question currently published to subscribers. */
+  currentQuestion(): QuizQuestion | null;
+  currentIndex(): number;
+  isShuffleEnabled(): boolean;
+  quizId(): string;
+}
 
 /**
  * Resolves a question's answer options and derives the shape of an answer
@@ -16,6 +35,16 @@ import { QuizOptionsService } from './quiz-options.service';
 export class QuizAnswerEvaluationService {
   // ── injects ─────────────────────────────────────────────────────
   private readonly optionsService = inject(QuizOptionsService);
+
+  // ── answer tracking state (the ONE copy; moved out of QuizService) ──
+  /** The option ids the user selected, per question index. Seeded from localStorage and persisted by recordUserAnswer. */
+  userAnswers: any[] = readLocalJson<any[]>(SK_USER_ANSWERS, [], (err) =>
+    console.error('QuizService.userAnswers localStorage parse failed:', err)
+  );
+  /** The resolved Option objects of the question last recorded / checked. */
+  answers: Option[] = [];
+  /** Whether the question last checked has more than one correct option. */
+  multipleAnswer = false;
 
   // ── public methods ──────────────────────────────────────────────
   /**
@@ -146,4 +175,93 @@ export class QuizAnswerEvaluationService {
   // answer-key claim. Its only caller was QuizService.scoreDirectly(), which
   // is also gone now that Topic Quiz credit comes solely from
   // QuizScoringService.creditResolvedQuestion on authorized verdict arrival.
+
+  // ── answer tracking ─────────────────────────────────────────────
+  /** Record the ids selected for a question, persist the whole array, and resolve them to the question's option objects. */
+  recordUserAnswer(
+    ctx: AnswerTrackingContext,
+    questionIndex: number,
+    answerIds: number[]
+  ): void {
+    this.userAnswers[questionIndex] = answerIds;
+    try {
+      localStorage.setItem(SK_USER_ANSWERS, JSON.stringify(this.userAnswers));
+    } catch (err: unknown) {
+      console.error(
+        'QuizService.updateUserAnswer localStorage write failed:',
+        err
+      );
+    }
+
+    let question = ctx.questionAt(questionIndex);
+    if (ctx.isShuffleEnabled() && ctx.quizId()) {
+      const resolved = ctx.canonicalAt(questionIndex);
+      if (resolved) question = resolved;
+    }
+
+    this.answers = this.resolveAnswerOptions(
+      answerIds,
+      question as QuizQuestion,
+      questionIndex,
+      ctx.isShuffleEnabled()
+    );
+  }
+
+  /** Is the stored answer for this question (default: the current one) a correct one? Also refreshes `answers` and `multipleAnswer`. */
+  async checkCorrectness(
+    ctx: AnswerTrackingContext,
+    index: number = -1
+  ): Promise<boolean> {
+    const qIndex = index >= 0 ? index : ctx.currentIndex();
+
+    let currentQuestionValue: QuizQuestion | null = null;
+    if (ctx.isShuffleEnabled()) {
+      const resolved = ctx.canonicalAt(qIndex);
+      if (resolved) currentQuestionValue = resolved;
+    } else {
+      currentQuestionValue = ctx.questionAt(qIndex) ?? ctx.currentQuestion();
+    }
+
+    if (!currentQuestionValue) return false;
+
+    const storedAnswerIds = Array.isArray(this.userAnswers[qIndex])
+      ? (this.userAnswers[qIndex] as number[])
+      : [];
+
+    const result = await this.evaluateCorrectness(
+      qIndex,
+      currentQuestionValue,
+      storedAnswerIds
+    );
+
+    this.multipleAnswer = result.multipleAnswer;
+    this.answers = result.resolvedAnswers;
+
+    return result.isCorrect;
+  }
+
+  /** Add an option to the current selection and mirror the ids into userAnswers (in memory only — not persisted). */
+  addAnswerForOption(
+    ctx: AnswerTrackingContext,
+    selectedOption: Option
+  ): void {
+    if (!this.answers) this.answers = [];
+
+    const isOptionSelected = this.answers.some(
+      (answer: Option) => answer.optionId === selectedOption.optionId
+    );
+    if (!isOptionSelected) this.answers.push(selectedOption);
+
+    const answerIds = this.answers
+      .map((answer: Option) => answer.optionId)
+      .filter((id): id is number => id !== undefined);
+
+    // Update the persistent userAnswers array for the current question
+    const currentIndex = ctx.currentIndex();
+    if (currentIndex >= 0) {
+      if (!this.userAnswers) this.userAnswers = [];
+      this.userAnswers[currentIndex] = answerIds;
+    }
+  }
+
 }
