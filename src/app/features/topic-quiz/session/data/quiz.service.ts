@@ -195,13 +195,6 @@ export class QuizService {
     this.quizShuffleService.heldOrder = order;
   }
 
-  private get canonicalQuestionsByQuiz(): Map<string, QuizQuestion[]> {
-    return this.dataLoader.getCanonicalQuestionsByQuiz();
-  }
-  private get canonicalQuestionIndexByText(): Map<string, Map<string, number>> {
-    return this.dataLoader.getCanonicalQuestionIndexByText();
-  }
-
   userAnswers: any[] = (() => {
     try {
       return JSON.parse(localStorage.getItem(SK_USER_ANSWERS) ?? '[]');
@@ -954,18 +947,10 @@ export class QuizService {
     index: number,
     currentQuestion?: QuizQuestion | null
   ): QuizQuestion | null {
-    return this.questionEmitter.resolveCanonicalQuestion(
+    return this.questionResolver.resolveCanonicalQuestion(
       index,
       currentQuestion ?? null,
-      this.quizId,
-      this.activeQuiz?.quizId ?? null,
-      this.selectedQuiz?.quizId ?? null,
-      () => this.isShuffleEnabled(),
-      () => this.isShuffleEnabled(),
-      this.shuffledQuestions,
-      this.canonicalQuestionsByQuiz,
-      this.canonicalQuestionIndexByText,
-      this.questions
+      { quizId: this.resolveShuffleQuizId(), questions: this.questions }
     );
   }
 

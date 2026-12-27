@@ -1,4 +1,4 @@
-import { Service } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import {
   catchError,
@@ -11,11 +11,26 @@ import {
 import { Option, QuestionType, QuizQuestion } from '@shared/models';
 
 import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
+import { QuizDataLoaderService } from '@features/topic-quiz/session/data/quiz-data-loader.service';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 
+/**
+ * What canonical-question resolution needs from the session and cannot get from
+ * its own collaborators. `quizId` is the already-resolved id (quiz id, else the
+ * active quiz's, else the selected quiz's); `questions` is the session's current
+ * question list (QuizService.questions — shuffle-aware).
+ */
+export interface CanonicalResolveContext {
+  quizId: string | null;
+  questions: QuizQuestion[];
+}
+
 @Service()
 export class QuizQuestionResolverService {
+  private readonly quizShuffleService = inject(QuizShuffleService);
+  private readonly dataLoader = inject(QuizDataLoaderService);
+
   getQuestionByIndex(
     index: number,
     resolveShuffleQuizId: () => string | null,
@@ -91,25 +106,15 @@ export class QuizQuestionResolverService {
   resolveCanonicalQuestion(
     index: number,
     currentQuestion: QuizQuestion | null | undefined,
-    quizId: string | null,
-    isShuffleEnabled: () => boolean,
-    shouldShuffle: () => boolean,
-    shuffledQuestions: QuizQuestion[],
-    canonicalQuestionsByQuiz: Map<string, QuizQuestion[]>,
-    canonicalQuestionIndexByText: Map<string, Map<string, number>>,
-    questions: QuizQuestion[],
-    cloneQuestionForSession: (
-      q: QuizQuestion,
-      idx?: number
-    ) => QuizQuestion | null,
-    normalizeQuestionText: (text: string | null | undefined) => string,
-    quizShuffleService: QuizShuffleService
+    ctx: CanonicalResolveContext
   ): QuizQuestion | null {
+    const { quizId, questions } = ctx;
     if (!quizId) return null;
+    const shuffledQuestions = this.quizShuffleService.heldOrder;
 
     // Strict Shuffle Priority
     if (
-      isShuffleEnabled() &&
+      this.quizShuffleService.isEnabled() &&
       shuffledQuestions &&
       shuffledQuestions.length > 0
     ) {
@@ -118,10 +123,10 @@ export class QuizQuestionResolverService {
       }
     }
 
-    const canonical = canonicalQuestionsByQuiz.get(quizId) ?? [];
+    const canonical = this.dataLoader.getCanonicalQuestionsByQuiz().get(quizId) ?? [];
     const source = Array.isArray(questions) ? questions : [];
     const hasCanonical = canonical.length > 0;
-    const shuffleActive = shouldShuffle();
+    const shuffleActive = this.quizShuffleService.isEnabled();
 
     const cloneCandidate = (
       question: QuizQuestion | null | undefined,
@@ -129,7 +134,7 @@ export class QuizQuestionResolverService {
     ): QuizQuestion | null => {
       if (!question) return null;
 
-      const clone = cloneQuestionForSession(question);
+      const clone = this.cloneQuestionForSession(question);
       if (!clone) return null;
 
       if (!clone.type) clone.type = question.type ?? QuestionType.SingleAnswer;
@@ -152,7 +157,10 @@ export class QuizQuestionResolverService {
       }
 
       if (hasCanonical) {
-        const originalIndex = quizShuffleService.toOriginalIndex(quizId, index);
+        const originalIndex = this.quizShuffleService.toOriginalIndex(
+          quizId,
+          index
+        );
 
         if (
           typeof originalIndex === 'number' &&
@@ -168,7 +176,7 @@ export class QuizQuestionResolverService {
         }
       }
 
-      const fromShuffle = quizShuffleService.getQuestionAtDisplayIndex(
+      const fromShuffle = this.quizShuffleService.getQuestionAtDisplayIndex(
         quizId,
         index,
         base
@@ -188,9 +196,11 @@ export class QuizQuestionResolverService {
       }
 
       if (currentQuestion) {
-        const currentKey = normalizeQuestionText(currentQuestion.questionText);
+        const currentKey = this.dataLoader.normalizeQuestionText(
+          currentQuestion.questionText
+        );
         if (currentKey) {
-          const textIndexMap = canonicalQuestionIndexByText.get(quizId);
+          const textIndexMap = this.dataLoader.getCanonicalQuestionIndexByText().get(quizId);
           const mappedIndex = textIndexMap?.get(currentKey);
           if (
             Number.isInteger(mappedIndex) &&
@@ -205,7 +215,9 @@ export class QuizQuestionResolverService {
           }
 
           const fallbackMatch = canonical.find(
-            (q) => normalizeQuestionText(q?.questionText) === currentKey
+            (q) =>
+              this.dataLoader.normalizeQuestionText(q?.questionText) ===
+              currentKey
           );
           const fallbackClone = cloneCandidate(
             fallbackMatch,

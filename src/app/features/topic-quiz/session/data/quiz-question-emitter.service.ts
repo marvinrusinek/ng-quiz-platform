@@ -4,8 +4,6 @@ import { Option, QuizQuestion } from '@shared/models';
 
 import { QuizDataLoaderService } from './quiz-data-loader.service';
 import { QuizOptionsService } from './quiz-options.service';
-import { QuizQuestionResolverService } from './quiz-question-resolver.service';
-import { QuizShuffleService } from '@features/topic-quiz/session/flow/quiz-shuffle.service';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 
@@ -19,8 +17,6 @@ export class QuizQuestionEmitterService {
   // ── injects ─────────────────────────────────────────────────────
   private readonly dataLoader = inject(QuizDataLoaderService);
   private readonly optionsService = inject(QuizOptionsService);
-  private readonly questionResolver = inject(QuizQuestionResolverService);
-  private readonly quizShuffleService = inject(QuizShuffleService);
 
   /**
    * Convert a value to a numeric ID, falling back to the given default.
@@ -30,40 +26,6 @@ export class QuizQuestionEmitterService {
 
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : fallback;
-  }
-
-  /**
-   * Resolve the canonical question for a given index, using the quiz's
-   * canonical caches, shuffle state, and the question resolver.
-   */
-  resolveCanonicalQuestion(
-    index: number,
-    currentQuestion: QuizQuestion | null,
-    quizId: string | null,
-    activeQuizId: string | null,
-    selectedQuizId: string | null,
-    isShuffleEnabled: () => boolean,
-    shouldShuffle: () => boolean,
-    shuffledQuestions: QuizQuestion[],
-    canonicalQuestionsByQuiz: Map<string, QuizQuestion[]>,
-    canonicalQuestionIndexByText: Map<string, Map<string, number>>,
-    questions: QuizQuestion[]
-  ): QuizQuestion | null {
-    const resolvedQuizId = quizId || activeQuizId || selectedQuizId || null;
-    return this.questionResolver.resolveCanonicalQuestion(
-      index,
-      currentQuestion,
-      resolvedQuizId,
-      isShuffleEnabled,
-      shouldShuffle,
-      shuffledQuestions,
-      canonicalQuestionsByQuiz,
-      canonicalQuestionIndexByText,
-      questions,
-      (q, idx) => this.questionResolver.cloneQuestionForSession(q, idx),
-      (text) => this.dataLoader.normalizeQuestionText(text),
-      this.quizShuffleService
-    );
   }
 
   /**
