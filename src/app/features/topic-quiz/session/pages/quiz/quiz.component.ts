@@ -512,10 +512,13 @@ export class QuizComponent implements OnInit, AfterViewInit {
   }
 
   private get totalCount(): number {
-    return this.dotStatusService.computeTotalCount(
-      this.totalQuestions(),
-      this.quizService.questions?.length || 0,
-      this.quiz()?.questions?.length || 0
+    // The first positive of: total questions, loaded questions, quiz questions.
+    return (
+      [
+        this.totalQuestions(),
+        this.quizService.questions?.length || 0
+      ].find((n) => n > 0) ??
+      (this.quiz()?.questions?.length || 0)
     );
   }
 

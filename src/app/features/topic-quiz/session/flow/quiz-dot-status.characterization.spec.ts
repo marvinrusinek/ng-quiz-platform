@@ -220,7 +220,6 @@ describe('public surface the rest of the app relies on (kept stable by D1-D3)', 
     'evaluateSelectionCorrectness',
     'getQuestionStatusSimple',
     'getDotClassSimple',
-    'computeTotalCount',
     'isExpiredUnanswered'
   ])('%s is a function', (name) => {
     expect(typeof (service as any)[name]).toBe('function');

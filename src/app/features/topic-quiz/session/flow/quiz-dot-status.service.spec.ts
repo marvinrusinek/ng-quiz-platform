@@ -142,18 +142,6 @@ describe('QuizDotStatusService', () => {
     });
   });
 
-  // ── computeTotalCount ───────────────────────────────────────────
-  describe('computeTotalCount', () => {
-    it('prefers totalQuestions when positive', () => {
-      expect(service.computeTotalCount(10, 5, 3)).toBe(10);
-    });
-
-    it('falls back to service length, then quiz length', () => {
-      expect(service.computeTotalCount(0, 5, 3)).toBe(5);
-      expect(service.computeTotalCount(0, 0, 3)).toBe(3);
-    });
-  });
-
   // ── scoring key ─────────────────────────────────────────────────
   describe('getScoringKey', () => {
     it('returns the index unchanged when shuffle is off', () => {

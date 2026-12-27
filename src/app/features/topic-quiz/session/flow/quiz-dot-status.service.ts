@@ -14,7 +14,6 @@ import {
   getResolvedCorrectOptionEntries,
   hasOptimisticCorrectSelection
 } from './dot-selection-matching';
-import { resolveSelectionsForQuestion } from './dot-selection-retrieval';
 import {
   reconcileWithConfirmed,
   currentDotClass,
@@ -30,6 +29,10 @@ import {
   decideRefreshOrFresh,
   isQuizFreshAtQuestionOne
 } from './dot-early-exit';
+import {
+  fallbackOptionsFor,
+  resolveSelectionsForQuestion
+} from './dot-selection-retrieval';
 import { DotDecision, decideScoredDot } from './dot-scored-evaluation';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 
@@ -151,10 +154,6 @@ export class QuizDotStatusService {
     this.dotStatusCache.set(index, 'correct');
   }
 
-  setCachedStatus(index: number, status: DotStatus): void {
-    this.dotStatusCache.set(index, status);
-  }
-
   /** Precedence: pending override > active click > cache. */
   getSettledStatus(index: number): DotStatus | undefined {
     return (
@@ -173,9 +172,6 @@ export class QuizDotStatusService {
 
   markTimerExpired(index: number): void {
     this.timerExpiredUnanswered.add(index);
-  }
-  clearTimerExpired(index: number): void {
-    this.timerExpiredUnanswered.delete(index);
   }
   hasTimerExpired(index: number): boolean {
     return this.timerExpiredUnanswered.has(index);
@@ -228,14 +224,6 @@ export class QuizDotStatusService {
   }
 
   // ═══════════════════════════════════════════════════════════════
-  // SELECTION MATCHING
-  // ═══════════════════════════════════════════════════════════════
-
-  // ═══════════════════════════════════════════════════════════════
-  // CORRECT OPTION RESOLUTION
-  // ═══════════════════════════════════════════════════════════════
-
-  // ═══════════════════════════════════════════════════════════════
   // OPTIMISTIC CORRECT SELECTION
   // ═══════════════════════════════════════════════════════════════
 
@@ -258,7 +246,7 @@ export class QuizDotStatusService {
     return hasOptimisticCorrectSelection(
       selections,
       this.getQuestionForIndex(index, questionsArray),
-      this.getFallbackOptions(
+      fallbackOptionsFor(
         index,
         currentQuestionIndex,
         optionsToDisplay,
@@ -291,7 +279,7 @@ export class QuizDotStatusService {
     return evaluateSelectionOutcome({
       selections,
       question,
-      fallbackOptions: this.getFallbackOptions(
+      fallbackOptions: fallbackOptionsFor(
         index,
         currentQuestionIndex,
         optionsToDisplay,
@@ -702,7 +690,7 @@ export class QuizDotStatusService {
       questionHasLiveSessionState
     } = p;
     const question = this.getQuestionForIndex(index, questionsArray);
-    const fallbackOptions = this.getFallbackOptions(
+    const fallbackOptions = fallbackOptionsFor(
       index,
       currentQuestionIndex,
       optionsToDisplay,
@@ -728,13 +716,13 @@ export class QuizDotStatusService {
     index: number,
     params: Parameters<QuizDotStatusService['getQuestionStatusSimple']>[0] extends infer P ? Omit<P & object, 'index' | 'options'> : never
   ): void {
-    this.clearTimerExpired(index);
+    this.timerExpiredUnanswered.delete(index);
     const status = this.getQuestionStatusSimple({
       index,
       ...params,
       options: { forceRecompute: true }
     });
-    this.setCachedStatus(
+    this.dotStatusCache.set(
       index,
       reconcileWithConfirmed(
         status,
@@ -842,38 +830,5 @@ export class QuizDotStatusService {
 
     // 5. Fallback
     return this.getQuestionStatus({ ...params, options: undefined });
-  }
-
-  // ═══════════════════════════════════════════════════════════════
-  // PROGRESS COMPUTATION
-  // ═══════════════════════════════════════════════════════════════
-
-  computeTotalCount(
-    totalQuestions: number,
-    serviceQuestionsLength: number,
-    quizQuestionsLength: number
-  ): number {
-    if (totalQuestions > 0) return totalQuestions;
-    if (serviceQuestionsLength > 0) return serviceQuestionsLength;
-    return quizQuestionsLength;
-  }
-
-  // ═══════════════════════════════════════════════════════════════
-  // PRIVATE HELPERS
-  // ═══════════════════════════════════════════════════════════════
-
-  private getFallbackOptions(
-    index: number,
-    currentQuestionIndex: number,
-    optionsToDisplay: Option[],
-    currentQuestion: QuizQuestion | null
-  ): Option[] {
-    return index === currentQuestionIndex
-      ? Array.isArray(optionsToDisplay) && optionsToDisplay.length > 0
-        ? optionsToDisplay
-        : Array.isArray(currentQuestion?.options)
-          ? (currentQuestion!.options as Option[])
-          : []
-      : [];
   }
 }

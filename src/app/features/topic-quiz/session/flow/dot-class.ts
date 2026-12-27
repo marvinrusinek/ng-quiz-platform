@@ -5,9 +5,14 @@
 export type DotResolved = 'correct' | 'wrong';
 export type DotStatus = DotResolved | 'pending';
 
+/** True for a RESOLVED dot status ('correct' / 'wrong'), narrowing unknown storage/map values. */
+export function isResolved(value: unknown): value is DotResolved {
+  return value === 'correct' || value === 'wrong';
+}
+
 /** A confirmed click status is more authoritative than a recomputed 'pending', or a recomputed 'wrong' when the click was correct. */
 export function reconcileWithConfirmed(status: DotStatus, confirmed: unknown): DotStatus {
-  if (confirmed === 'correct' || confirmed === 'wrong') {
+  if (isResolved(confirmed)) {
     if (status === 'pending' || (status === 'wrong' && confirmed === 'correct')) {
       return confirmed;
     }
@@ -38,7 +43,7 @@ export function currentDotClass(f: CurrentDotFacts): string {
   if (!f.hasInteracted) {
     // On refresh, interaction state is lost: clickConfirmedDotStatus (from sessionStorage), then the AUTHORIZED verdict
     // (TODO #80/#81) still say how the question was judged.
-    if (f.clickConfirmed === 'correct' || f.clickConfirmed === 'wrong') {
+    if (isResolved(f.clickConfirmed)) {
       return `${f.clickConfirmed} current`;
     }
     const earned = f.earnedVerdict();
@@ -50,7 +55,7 @@ export function currentDotClass(f: CurrentDotFacts): string {
   if (f.cached && f.cached !== 'pending') return `${f.cached} current`;
 
   const persisted = f.persisted();
-  if (persisted === 'correct' || persisted === 'wrong') {
+  if (isResolved(persisted)) {
     return `${persisted} current`;
   }
 
@@ -85,7 +90,7 @@ export function nonCurrentDotClass(f: NonCurrentDotFacts): NonCurrentDotOutcome 
   if (f.persisted === 'correct') return { cls: 'correct' };
   // 3. clickConfirmedDotStatus (in-memory, then the sessionStorage fallback)
   if (f.clickConfirmed) return { cls: f.clickConfirmed as string };
-  if (f.sessionConfirmed === 'correct' || f.sessionConfirmed === 'wrong') {
+  if (isResolved(f.sessionConfirmed)) {
     return { cls: f.sessionConfirmed, adoptConfirmed: f.sessionConfirmed };
   }
   // 4. Explicit wrong from scoring

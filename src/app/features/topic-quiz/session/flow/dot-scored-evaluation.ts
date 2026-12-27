@@ -1,4 +1,4 @@
-import { DotResolved, DotStatus } from './dot-class';
+import { DotResolved, DotStatus, isResolved } from './dot-class';
 
 /**
  * Pure decision for the scored-status phase of the progress dots (moved out of QuizDotStatusService unchanged). It takes the
@@ -99,9 +99,9 @@ function decideAuthoritative(f: ScoredDotFacts): DotDecision | null {
 
 /** No-scored-state, no-eval restore: previous cache, persisted, confirmed, earned verdict, else pending. */
 export function decideUnscoredNoEval(f: ScoredDotFacts): DotDecision {
-  if (f.previousCached === 'correct' || f.previousCached === 'wrong') return cached(f.previousCached);
-  if (f.localStatus === 'correct' || f.localStatus === 'wrong') return cached(f.localStatus);
-  if (f.clickConfirmed === 'correct' || f.clickConfirmed === 'wrong') return cached(f.clickConfirmed);
+  if (isResolved(f.previousCached)) return cached(f.previousCached);
+  if (isResolved(f.localStatus)) return cached(f.localStatus);
+  if (isResolved(f.clickConfirmed)) return cached(f.clickConfirmed);
   const earned = f.earnedVerdict();
   if (earned) return cached(earned);
   return cached('pending');
@@ -114,7 +114,7 @@ function decideUnscoredFallback(f: ScoredDotFacts): DotDecision {
   if (f.evaluatedStatus === true || f.evaluatedStatus === false) {
     return persisted(f.evaluatedStatus ? 'correct' : 'wrong');
   }
-  if (f.clickConfirmed === 'correct' || f.clickConfirmed === 'wrong') return cached(f.clickConfirmed);
+  if (isResolved(f.clickConfirmed)) return cached(f.clickConfirmed);
   const sessionVal = f.sessionConfirmed();
   if (sessionVal) return cached(sessionVal);
   const earned = f.earnedVerdict();

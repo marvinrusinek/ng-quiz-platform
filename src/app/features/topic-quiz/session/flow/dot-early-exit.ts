@@ -1,5 +1,5 @@
 import { DotDecision } from './dot-scored-evaluation';
-import { DotResolved, DotStatus } from './dot-class';
+import { DotResolved, DotStatus, isResolved } from './dot-class';
 
 /**
  * Pure early-exit decisions of the dot status computation (moved out of QuizDotStatusService unchanged): refresh-restore,
@@ -39,7 +39,7 @@ export interface RefreshOrFreshFacts {
 /** Refresh-restore (a confirmed colour with no pending/active override), then fresh-at-Q1 -> pending. Both cache only. */
 export function decideRefreshOrFresh(f: RefreshOrFreshFacts): DotDecision | null {
   if (
-    (f.clickConfirmed === 'correct' || f.clickConfirmed === 'wrong') &&
+    isResolved(f.clickConfirmed) &&
     !f.hasPendingOverride &&
     !f.hasActiveClick
   ) {
@@ -97,13 +97,13 @@ export interface CurrentNoSelectionFacts {
  * (cache + persist), earned verdict, else pending. Always decides.
  */
 export function decideCurrentNoSelection(f: CurrentNoSelectionFacts): DotDecision {
-  if (f.previousCached === 'correct' || f.previousCached === 'wrong') {
+  if (isResolved(f.previousCached)) {
     return { status: f.previousCached };
   }
   const local = f.persisted();
-  if (local === 'correct' || local === 'wrong') return { status: local };
+  if (isResolved(local)) return { status: local };
 
-  if (f.clickConfirmed === 'correct' || f.clickConfirmed === 'wrong') {
+  if (isResolved(f.clickConfirmed)) {
     return { status: f.clickConfirmed, persist: true };
   }
   const sessionVal = f.sessionConfirmed();

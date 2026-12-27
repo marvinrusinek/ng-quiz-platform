@@ -7,6 +7,22 @@ import { norm } from '@shared/utils/text-norm';
  * question, from which source. The service gathers the sources; nothing here touches a service.
  */
 
+/** The options a question falls back to when it has none of its own: the displayed ones, else the current question's, only for the CURRENT question. */
+export function fallbackOptionsFor(
+  index: number,
+  currentQuestionIndex: number,
+  optionsToDisplay: Option[],
+  currentQuestion: QuizQuestion | null
+): Option[] {
+  return index === currentQuestionIndex
+    ? Array.isArray(optionsToDisplay) && optionsToDisplay.length > 0
+      ? optionsToDisplay
+      : Array.isArray(currentQuestion?.options)
+        ? (currentQuestion!.options as Option[])
+        : []
+    : [];
+}
+
 /** Everything resolveSelectionsForQuestion needs, already read by the caller. */
 export interface SelectionSources {
   index: number;
@@ -37,14 +53,12 @@ export function resolveSelectionsForQuestion(
     quizSelection,
     userAnswers
   } = src;
-  const currentQuestionOptions =
-    index === currentQuestionIndex
-      ? Array.isArray(optionsToDisplay) && optionsToDisplay.length > 0
-        ? optionsToDisplay
-        : Array.isArray(currentQuestion?.options)
-          ? (currentQuestion!.options as Option[])
-          : []
-      : [];
+  const currentQuestionOptions = fallbackOptionsFor(
+    index,
+    currentQuestionIndex,
+    optionsToDisplay,
+    currentQuestion
+  );
   const referenceOptions =
     Array.isArray(question?.options) && question!.options.length > 0
       ? question!.options

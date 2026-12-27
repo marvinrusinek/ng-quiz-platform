@@ -11,7 +11,8 @@ import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.s
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 
 import { QuizDotStatusService } from './quiz-dot-status.service';
-import { reconcileWithConfirmed } from './dot-class';
+import { isResolved, reconcileWithConfirmed } from './dot-class';
+import { fallbackOptionsFor } from './dot-selection-retrieval';
 
 let s: QuizDotStatusService;
 const st = (name: string) => (s as any)[name];
@@ -78,19 +79,13 @@ describe('dot state intents', () => {
     (s as any).markTimedOut(4);
     expect((s as any).hasTimerExpired(4)).toBe(true);
     expect((s as any).isTimedOut(4)).toBe(true);
-    (s as any).clearTimerExpired(4);
+    (s as any).timerExpiredUnanswered.delete(4);
     expect((s as any).hasTimerExpired(4)).toBe(false);
     expect((s as any).isTimedOut(4)).toBe(true);
     s.clearForIndex(4);
     expect((s as any).isTimedOut(4)).toBe(true);
     s.clearAllMaps();
     expect((s as any).isTimedOut(4)).toBe(false);
-  });
-
-  it('setCachedStatus writes only the cache', () => {
-    (s as any).setCachedStatus(5, 'pending');
-    expect(st('dotStatusCache').get(5)).toBe('pending');
-    expect(st('pendingDotStatusOverrides').has(5)).toBe(false);
   });
 });
 
@@ -126,5 +121,22 @@ describe('component-facing dot operations', () => {
     s.refreshDotStatus(1, { quizId: 'q', currentQuestionIndex: 0, optionsToDisplay: [], currentQuestion: null, questionsArray: [] } as any);
     expect(s.hasTimerExpired(1)).toBe(false);
     expect(st('dotStatusCache').has(1)).toBe(true);
+  });
+});
+
+describe('shared helpers', () => {
+  it('isResolved accepts only correct / wrong', () => {
+    expect(isResolved('correct')).toBe(true);
+    expect(isResolved('wrong')).toBe(true);
+    expect([isResolved('pending'), isResolved(undefined), isResolved(null), isResolved(1)]).toEqual([false, false, false, false]);
+  });
+
+  it('fallbackOptionsFor: only the CURRENT question falls back; displayed options win over the question own options', () => {
+    const shown = [{ optionId: 1, text: 'a' }] as any;
+    const own = { options: [{ optionId: 2, text: 'b' }] } as any;
+    expect(fallbackOptionsFor(0, 0, shown, own)).toBe(shown);
+    expect(fallbackOptionsFor(0, 0, [], own)).toBe(own.options);
+    expect(fallbackOptionsFor(0, 0, [], null)).toEqual([]);
+    expect(fallbackOptionsFor(1, 0, shown, own)).toEqual([]);
   });
 });
