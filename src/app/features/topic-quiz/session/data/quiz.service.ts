@@ -48,6 +48,7 @@ import {
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
+import { restoreAnswersFor, shouldWipeCompletionOnRevisit } from '@features/topic-quiz/session/data/question-revisit';
 import { swallow } from '@shared/utils/error-logging';
 
 @Service()
@@ -620,45 +621,17 @@ export class QuizService {
   setCurrentQuestionIndex(idx: number) {
     const safeIndex = Number.isFinite(idx) ? Math.max(0, Math.trunc(idx)) : 0;
 
-    // Conditionally wipe the answer state at [safeIndex] — ONLY clear if
-    // the user did NOT actually answer the question correctly on the
-    // prior visit. Genuinely-correct answers should preserve their
-    // green/disabled visual on revisit. We check by comparing
-    // selectedOptionsMap[idx] selections against the question's
-    // canonical correct texts.
-    // Short-circuit on RESOLVED: nothing to wipe unless the question was
-    // recorded as answered. It is written at exactly the sites the legacy union
-    // is, so this triggers on precisely the same visits as before.
-    const _before = this.resolutionState.isQuestionResolved(safeIndex) ? true : undefined;
-    if (_before === true) {
+    // Revisit of a RESOLVED question: wipe its completion state unless the user
+    // genuinely answered it correctly last time (see shouldWipeCompletionOnRevisit).
+    // Nothing to wipe unless the question was recorded as answered.
+    if (this.resolutionState.isQuestionResolved(safeIndex)) {
       try {
-        const _selections = this.selectedOptionsMap.get(safeIndex) ?? [];
-        const _question = this.questions?.[safeIndex];
-        const _correctTexts = new Set(
-          (_question?.options ?? [])
-            .filter((o: Option) => isOptionCorrect(o))
-            .map((o: Option) => norm(o?.text))
-            .filter((t: string) => !!t)
-        );
-        const _selectedTexts = new Set(
-          _selections
-            .map((s: SelectedOption) => norm(s?.text))
-            .filter((t: string) => !!t)
-        );
-        const _userAnsweredCorrectly =
-          _correctTexts.size > 0 &&
-          [...(_correctTexts as Set<string>)].every((t: string) =>
-            _selectedTexts.has(t)
-          );
-        // Trust the durable scoring map as a fallback when selections are
-        // empty (they can be transiently cleared on navigation). If the
-        // question is recorded correct AND the multi-perfect flag is set,
-        // keep the flag — don't wipe it just because selectedOptionsMap
-        // was cleared elsewhere.
-        const _scored = this.questionCorrectness?.get?.(safeIndex) === true;
-        if (!_userAnsweredCorrectly && !_scored) {
-          this.resolutionState.clearAnswerStateAt(safeIndex);
-        }
+        const wipe = shouldWipeCompletionOnRevisit({
+          selections: this.selectedOptionsMap.get(safeIndex) ?? [],
+          options: this.questions?.[safeIndex]?.options ?? [],
+          scored: this.questionCorrectness?.get?.(safeIndex) === true
+        });
+        if (wipe) this.resolutionState.clearAnswerStateAt(safeIndex);
       } catch (err: unknown) {
         console.error(
           'QuizService.setCurrentQuestionIndex answer-state check failed:',
@@ -673,29 +646,12 @@ export class QuizService {
     // Setter routes to both currentQuestionIndexSig and ...Subject.
     this.currentQuestionIndex = safeIndex;
 
-    // Restore answers from persistence if available to prevent score decrement on navigation
+    // Restore answers from persistence so a revisit does not decrement the score.
     const prevSelected = this.selectedOptionsMap.get(safeIndex);
-
-    if (prevSelected && prevSelected.length > 0) {
-      // Re-hydrate full Option objects (needing .correct flag) from the source question
-      const question = this.questions[safeIndex]; // use getter (handles shuffle)
-      if (question && question.options) {
-        const selectedIds = new Set(prevSelected.map((s) => s.optionId));
-        // text-match fallback for robustness
-        const restoredAnswers = question.options.filter(
-          (o: Option) =>
-            selectedIds.has(o.optionId) ||
-            prevSelected.some(
-              (s) => (s.text || '').trim() === (o.text || '').trim()
-            )
-        );
-        this.answers = restoredAnswers;
-      } else {
-        this.answers = [];
-      }
-    } else {
-      this.answers = [];
-    }
+    this.answers = restoreAnswersFor(
+      prevSelected && prevSelected.length > 0 ? this.questions[safeIndex] : null, // getter handles shuffle
+      prevSelected
+    );
   }
 
   getCurrentQuestionIndex(): number {
