@@ -20,7 +20,7 @@ import { answerStateStub } from '@features/topic-quiz/session/testing/answer-sta
  * restore, grey-out and several option-item decisions.
  *
  * It used to answer by rebuilding the correct set from the bank
- * (resolvePristineCorrectOpts -> getPristineQuestionByText) and comparing it
+ * (resolvePristineCorrectOpts, via the pristine-question lookup) and comparing it
  * against the user's saved selection. That made the answer key the arbiter of
  * an active UI state.
  *
@@ -82,7 +82,6 @@ beforeEach(() => {
           questions: [PRISTINE],
           isShuffleEnabled: () => false,
           shuffledQuestions: [],
-          getPristineQuestionByText: () => PRISTINE,
           ...answerStateStub(),
           questionCorrectness: new Map<number, boolean>()
         }

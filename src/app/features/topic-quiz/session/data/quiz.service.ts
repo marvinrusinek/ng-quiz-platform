@@ -43,7 +43,6 @@ import {
 } from '@shared/constants/session-keys';
 
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
-import { norm } from '@shared/utils/text-norm';
 import { restoreAnswersFor, shouldWipeCompletionOnRevisit } from '@features/topic-quiz/session/data/question-revisit';
 
 @Service()
@@ -731,37 +730,6 @@ export class QuizService {
     return this.dataLoader.getPristineQuestion(this.quizId, index, (q, idx) =>
       this.questionResolver.cloneQuestionForSession(q, idx)
     );
-  }
-
-  /**
-   * Lazy O(1) lookup of the pristine question object for a given live
-   * questionText (matched case-insensitive after trim). Returns null on
-   * cache miss. Backed by a single lazy-built Map over `quizInitialState`
-   * so callers don't re-scan the bundle on every click.
-   */
-  public getPristineQuestionByText(
-    questionText: string | null | undefined
-  ): QuizQuestion | null {
-    const key = norm(questionText);
-    if (!key) return null;
-    if (!this._pristineByQText) {
-      this._pristineByQText = this.buildPristineByTextCache();
-    }
-    return this._pristineByQText.get(key) ?? null;
-  }
-
-  private _pristineByQText: Map<string, QuizQuestion> | null = null;
-
-  private buildPristineByTextCache(): Map<string, QuizQuestion> {
-    const cache = new Map<string, QuizQuestion>();
-    for (const quiz of this.quizInitialState ?? []) {
-      for (const pq of quiz?.questions ?? []) {
-        const key = norm(pq?.questionText);
-        if (!key || cache.has(key)) continue;
-        cache.set(key, pq as QuizQuestion);
-      }
-    }
-    return cache;
   }
 
   applySessionQuestions(quizId: string, questions: QuizQuestion[]): void {

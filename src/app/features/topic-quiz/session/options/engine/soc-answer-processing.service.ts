@@ -103,25 +103,15 @@ export class SocAnswerProcessingService {
   ): void {
     this.scoreAndOpenFet(comp, qIdx, displayIdx, true);
 
-    // Resolve explanation text from pristine data and write directly
+    // Resolve the explanation text from the live question objects and write it directly.
+    // (A pristine-bank lookup used to run first; the bank is never loaded, so it always came back empty.)
     let fetText = '';
     try {
-      const fetQText = isShuffled
-        ? (this.quizService?.getQuestionsInDisplayOrder?.()?.[displayIdx]
-            ?.questionText ??
-          this.quizService?.shuffledQuestions?.[displayIdx]?.questionText)
-        : (comp.currentQuestion()?.questionText ??
-          this.quizService?.questions?.[qIdx]?.questionText);
-      const pristineFETQ = this.quizService.getPristineQuestionByText(fetQText);
-      fetText = ((pristineFETQ as any)?.explanation ?? '').trim();
-      // Also try live question objects
-      if (!fetText) {
-        const liveQ =
-          comp.currentQuestion() ??
-          comp.getQuestionAtDisplayIndex?.(displayIdx) ??
-          this.quizService?.getQuestionsInDisplayOrder?.()?.[displayIdx];
-        fetText = (liveQ?.explanation ?? '').trim();
-      }
+      const liveQ =
+        comp.currentQuestion() ??
+        comp.getQuestionAtDisplayIndex?.(displayIdx) ??
+        this.quizService?.getQuestionsInDisplayOrder?.()?.[displayIdx];
+      fetText = (liveQ?.explanation ?? '').trim();
     } catch (err: unknown) {
       console.error('processMultiAnswerClick FET-text resolution failed:', err);
     }
