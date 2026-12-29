@@ -193,7 +193,11 @@ for (const mode of ANNOUNCER_MODES) test.describe(`Topic Quiz answer-outcome ann
   });
 
   test('single-answer INCORRECT picks are feedback only: the progress is never spoken with them', async ({ page }) => {
-    const qIdx = SINGLE_ANSWER_IDX[1];
+    // Needs a single-answer question with at least TWO incorrect options (the other single-answer questions have just one).
+    const qIdx = SINGLE_ANSWER_IDX.find(
+      (i) => doohickeys.questions[i].options.filter((o: any) => !(o.correct === true || o.correct === 'true')).length >= 2
+    )!;
+    expect(qIdx).toBeDefined();
     await reachQuestion(page, qIdx + 1);
     const wrongIdxs: number[] = doohickeys.questions[qIdx].options
       .map((o: any, i: number) => (o.correct === true || o.correct === 'true' ? -1 : i))

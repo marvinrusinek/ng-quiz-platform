@@ -271,6 +271,11 @@ export async function advanceToQuestion(page: Page, quiz: any, targetIndex: numb
     await page.locator(NEXT_BTN).click();
     await expect(page).toHaveURL(new RegExp(`/${current + 1}$`), { timeout: 15_000 });
     current += 1;
+    // Wait for the NEW question text before the next loop reads the heading: right after the URL changes it can still hold the previous
+    // question's text (or its explanation), which resolved no correct option (the same stale-heading race fixed in completeCodeQuiz).
+    await expect(page.locator(HEADING).first(), 'advanceToQuestion: the new question text never replaced the previous one').not.toHaveText(heading, {
+      timeout: 15_000
+    });
     await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
   }
 }

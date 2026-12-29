@@ -15,8 +15,13 @@ const SINGLE = [0, 2, 3, 4].filter(
   (i) => doohickeys.questions[i].options.filter((o: any) => o.correct === true || o.correct === 'true').length === 1
 );
 
+// A single-answer question with at least TWO incorrect options (the others have just one).
+const QIDX = SINGLE.find(
+  (i) => doohickeys.questions[i].options.filter((o: any) => !(o.correct === true || o.correct === 'true')).length >= 2
+)!;
+
 async function reachSingleAnswer(page: Page): Promise<{ wrong: number[] }> {
-  const qIdx = SINGLE[1];
+  const qIdx = QIDX;
   await startQuizViaUi(page, 'fixture-doohickeys', /fixture doohickeys/i);
   if (qIdx > 0) await advanceToQuestion(page, doohickeys, qIdx + 1);
   await page.locator('.option-row').first().waitFor({ state: 'visible', timeout: 20_000 });
@@ -62,7 +67,7 @@ for (const mode of ANNOUNCER_MODES) {
       expect(afterPicks[second].checked).toBe(true);
       expect(await page.evaluate(() => document.activeElement?.tagName), 'focus stays on the current pick').toBe('INPUT');
       // still in the accessibility tree: every option keeps its name
-      expect(await page.locator('.option-row input[aria-label]').count()).toBe(doohickeys.questions[SINGLE[1]].options.length);
+      expect(await page.locator('.option-row input[aria-label]').count()).toBe(doohickeys.questions[QIDX].options.length);
 
       const checksBefore = checks;
       const announcedBefore = await announcerCount(page);
