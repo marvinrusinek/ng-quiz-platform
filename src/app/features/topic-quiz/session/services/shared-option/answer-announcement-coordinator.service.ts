@@ -8,7 +8,9 @@ import {
 import { HeadingInputs, shouldShowFet } from '@features/topic-quiz/session/services/verdict/heading-model';
 import {
   composeAnswerAnnouncement,
-  htmlToAnnouncementText
+  composeTimeoutAnnouncement,
+  htmlToAnnouncementText,
+  isAdvanceGuidance
 } from '@shared/utils/compose-answer-announcement';
 
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
@@ -100,6 +102,22 @@ export class AnswerAnnouncementCoordinatorService {
   private readonly topicQuizTypeRegistry = inject(TopicQuizTypeRegistry);
   private readonly selectionMessageService = inject(SelectionMessageService);
 
+  /**
+   * Where the DISPLAYED progress percentage comes from. The quiz page owns that value (QuizComponent's progress tracker, one per page),
+   * so it registers a reader here and removes it when it is destroyed; nothing is copied, so the announcement can never carry a
+   * different figure from the footer.
+   */
+  private progressPercentSource: (() => number) | null = null;
+
+  setProgressPercentSource(source: (() => number) | null): void {
+    this.progressPercentSource = source;
+  }
+
+  /** Removes `source` only if it is still the registered one (a newer page may have registered its own already). */
+  clearProgressPercentSource(source: () => number): void {
+    if (this.progressPercentSource === source) this.progressPercentSource = null;
+  }
+
   /** Shared gatherer — see heading-inputs.ts; both methods below read the
    *  SAME live state the question/FET heading itself decides from, for the
    *  CURRENT question index, at call time. */
@@ -130,19 +148,30 @@ export class AnswerAnnouncementCoordinatorService {
    * selection-message guidance say?) is read fresh, for the CURRENT
    * question index, at call time.
    */
-  private compose(feedbackText: string, isCorrect: boolean): string {
+  private compose(
+    feedbackText: string,
+    isCorrect: boolean
+  ): { text: string; completed: boolean } {
     const inputs = this.gatherHeadingInputs();
     const fetDue = !!inputs && shouldShowFet(inputs);
     const fetText = fetDue ? inputs!.fetHtml : '';
     const progressGuidance = this.selectionMessageService.getCurrentMessage();
+    // Read at compose time from the SAME signal the footer displays (see setProgressPercentSource), so it is never a stale copy.
+    const progressPercent = this.progressPercentSource?.() ?? null;
 
-    return composeAnswerAnnouncement({
+    const text = composeAnswerAnnouncement({
       feedbackText,
       isCorrect,
       fetDue,
       fetText,
-      progressGuidance
+      progressGuidance,
+      progressPercent
     });
+    return {
+      text,
+      // A correctly COMPLETED answer: the completion guidance is showing (single-answer correct, or the last correct pick of a multi-answer).
+      completed: isCorrect && isAdvanceGuidance(progressGuidance)
+    };
   }
 
   /**
@@ -165,7 +194,10 @@ export class AnswerAnnouncementCoordinatorService {
 
   /** Called from SharedOptionComponent.onFeedbackAnnounced. */
   announceOutcome(feedbackText: string, isCorrect: boolean): void {
-    this.writeAnnouncement(this.compose(feedbackText, isCorrect));
+    const { text, completed } = this.compose(feedbackText, isCorrect);
+    // Only a correctly COMPLETED answer is announced at high priority: the focus hand-off to Next follows immediately, and the longer
+    // message (feedback, explanation, completion guidance) must not be cut short by it. Incorrect and partial feedback stay normal.
+    this.writeAnnouncement(text, completed ? 'high' : 'normal');
   }
 
   /**
@@ -183,7 +215,14 @@ export class AnswerAnnouncementCoordinatorService {
       index: questionIndex ?? this.quizService.currentQuestionIndex ?? 0,
       text
     });
-    this.writeAnnouncement(text);
+    // Spoken: the explanation, the actual displayed progress, then the advancement guidance when that is what the selection message says.
+    this.writeAnnouncement(
+      composeTimeoutAnnouncement({
+        explanation: text,
+        progressPercent: this.progressPercentSource?.() ?? null,
+        progressGuidance: this.selectionMessageService.getCurrentMessage()
+      })
+    );
   }
 
   /** Plain text of the explanation a LIVE timer expiry revealed, and which question it belongs to; null until one does. */
@@ -243,15 +282,19 @@ export class AnswerAnnouncementCoordinatorService {
    * stale restore land after the fact — generation-guarded AND the timer
    * itself is cleared, not merely superseded.
    */
-  private writeAnnouncement(text: string): void {
+  private writeAnnouncement(text: string, priority: 'normal' | 'high' = 'normal'): void {
     this.cancelPending();
     // ariaNotify: a browser that has it speaks the text through it and leaves the live region EMPTY (so nothing is spoken twice and no
     // announcer text is left as a reading stop, and the "Cap" letter cues of rewriting live-region text are gone); any other browser
     // keeps the clear-then-restore live-region write below.
-    const notifier = document as unknown as { ariaNotify?: (message: string) => void };
+    const notifier = document as unknown as {
+      ariaNotify?: (message: string, options?: { priority?: 'normal' | 'high' }) => void;
+    };
     if (text && typeof notifier.ariaNotify === 'function') {
       this.announcedFeedback.set('');
-      notifier.ariaNotify(text);
+      // High only when asked (a correctly completed answer); every other announcement is exactly the plain call it always was.
+      if (priority === 'high') notifier.ariaNotify(text, { priority: 'high' });
+      else notifier.ariaNotify(text);
       this.announcementSeq.update((n) => n + 1);
       return;
     }

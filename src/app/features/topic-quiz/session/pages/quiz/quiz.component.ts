@@ -341,6 +341,13 @@ export class QuizComponent implements OnInit, AfterViewInit {
   constructor() {
     this.quizSetupService.wireConstructor(this);
 
+    // The completed-answer announcement speaks the progress shown in the footer: it reads the very same signal at compose time.
+    const progressSource = () => this.progressTracker.percent();
+    this.answerAnnouncementCoordinator.setProgressPercentSource(progressSource);
+    this.destroyRef.onDestroy(() =>
+      this.answerAnnouncementCoordinator.clearProgressPercentSource(progressSource)
+    );
+
     // Re-assert SHOW_RESULTS_MSG when the user lands back on the last question
     // from Results. Runs as the index/total signals settle after the rebuild.
     effect(() => this.resultsGate.restoreMessageOnReturn());

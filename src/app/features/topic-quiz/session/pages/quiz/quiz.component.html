@@ -178,11 +178,21 @@
                       ></div>
                     }
                   </div>
+                  <!-- ONE Narrator reading stop for the percentage (same pattern as the Results score ring, see IntroExposedTextDirective):
+                       the visible text is hidden from assistive technology and the group exposes a single text node with the same
+                       figure. The plain span was not announced when arrowing through the footer. -->
                   <span
                     class="progress-inline"
+                    role="group"
                     [class.is-complete]="progress >= 100"
                   >
-                    ({{ progress }}% complete)
+                    <span data-intro-visible data-intro-font-ref aria-hidden="true">({{ progress }}% complete)</span>
+                    <span
+                      [aqpIntroExposedText]="progress + '% complete'"
+                      exposedTextMode="cover"
+                      exposedTextBox="group"
+                      exposedSingleRow
+                    ></span>
                   </span>
                 </section>
 

@@ -52,6 +52,8 @@ describe('AnswerAnnouncementCoordinatorService', () => {
       hasInteracted?: boolean;
       correctCountOf?: number | null;
       isMultiAnswer?: boolean | null;
+      /** The selection-message text at the moment the outcome is composed. */
+      guidance?: string;
     } = {}
   ) {
     TestBed.configureTestingModule({
@@ -132,7 +134,7 @@ describe('AnswerAnnouncementCoordinatorService', () => {
         },
         {
           provide: SelectionMessageService,
-          useValue: { getCurrentMessage: () => '' }
+          useValue: { getCurrentMessage: () => overrides.guidance ?? '' }
         }
       ]
     });
@@ -341,6 +343,29 @@ describe('AnswerAnnouncementCoordinatorService', () => {
       expect(svc.announcedFeedback()).toBe(''); // no announcer text: nothing to repeat and no reading stop
     });
 
+    it('a correctly COMPLETED answer is spoken at HIGH priority and ends with the visible completion guidance', () => {
+      const svc = configure(question, { guidance: 'Please click the Next button to continue.' });
+
+      svc.announceOutcome("You're right!", true);
+
+      expect(notify).toHaveBeenCalledTimes(1);
+      expect(notify).toHaveBeenCalledWith(
+        "You're right! Please click the Next button to continue.",
+        { priority: 'high' }
+      );
+    });
+
+    it('incorrect and partial ("select N more") outcomes stay at NORMAL priority: the plain call, no options', () => {
+      const wrong = configure(question, { guidance: 'Please select the correct answer to continue.' });
+      wrong.announceOutcome('Not this one, try again!', false);
+      expect(notify).toHaveBeenLastCalledWith('Not this one, try again!');
+
+      TestBed.resetTestingModule();
+      const partial = configure(question, { guidance: 'Select 1 more correct answer to continue...' });
+      partial.announceOutcome("That's correct!", true);
+      expect(notify).toHaveBeenLastCalledWith("That's correct! Select 1 more correct answer to continue...");
+    });
+
     it('needs no restore delay: the text is spoken immediately and counts as delivered', () => {
       const svc = configure(question);
       const before = svc.announcementSeq();
@@ -391,6 +416,83 @@ describe('AnswerAnnouncementCoordinatorService', () => {
       // The cancelled restore never landed — the clear from the original
       // call is the last real write.
       expect(svc.announcedFeedback()).toBe('');
+    });
+  });
+
+  describe('progress percentage in the composed announcement', () => {
+    type Notifier = { ariaNotify?: (message: string, options?: { priority?: string }) => void };
+    let notify: jest.Mock;
+    const question = {
+      questionText: 'Which lifecycle hook runs once?',
+      type: QuestionType.SingleAnswer,
+      options: [{ correct: true }, {}]
+    };
+    const WRONG = 'Please select the correct answer to continue.';
+    const NEXT = 'Please click the Next button to continue.';
+
+    beforeEach(() => {
+      notify = jest.fn();
+      (document as unknown as Notifier).ariaNotify = notify;
+    });
+    afterEach(() => {
+      delete (document as unknown as Notifier).ariaNotify;
+    });
+
+    it('incorrect picks are feedback only: the progress is never spoken with them, even with a progress source registered', () => {
+      const svc = configure(question, { guidance: WRONG });
+      svc.setProgressPercentSource(() => 10);
+
+      svc.announceOutcome('Not this one, try again!', false);
+      expect(notify).toHaveBeenLastCalledWith('Not this one, try again!');
+      svc.announceOutcome('Not this one, try again!', false);
+      expect(notify).toHaveBeenLastCalledWith('Not this one, try again!');
+    });
+
+    it('a completed answer speaks the displayed progress before the guidance, at HIGH priority', () => {
+      const svc = configure(question, { guidance: NEXT });
+      svc.setProgressPercentSource(() => 10);
+
+      svc.announceOutcome("You're right!", true);
+      expect(notify).toHaveBeenLastCalledWith("You're right! 10% complete. Please click the Next button to continue.", { priority: 'high' });
+    });
+
+    it('a partial multi-answer pick speaks feedback and what remains only, no progress, on every partial pick', () => {
+      const svc = configure(question, { guidance: 'Select 2 more correct answers to continue...' });
+      svc.setProgressPercentSource(() => 10);
+
+      svc.announceOutcome("That's correct!", true);
+      expect(notify).toHaveBeenLastCalledWith("That's correct! Select 2 more correct answers to continue...");
+      svc.announceOutcome("That's correct!", true);
+      expect(notify).toHaveBeenLastCalledWith("That's correct! Select 2 more correct answers to continue...");
+    });
+
+    it('reads the percentage at compose time, never a stale copy', () => {
+      let value = 10;
+      const svc = configure(question, { guidance: NEXT });
+      svc.setProgressPercentSource(() => value);
+      value = 20;
+      svc.announceOutcome("You're right!", true);
+      expect(notify).toHaveBeenLastCalledWith("You're right! 20% complete. Please click the Next button to continue.", { priority: 'high' });
+    });
+
+    it('a live timer expiry speaks the explanation, the actual progress, then the advancement guidance', () => {
+      const svc = configure(question, { guidance: NEXT });
+      svc.setProgressPercentSource(() => 40);
+      svc.announceTimeoutExplanation('Option 1 is correct because <strong>ngOnInit</strong> runs once.');
+      expect(notify).toHaveBeenLastCalledWith('Option 1 is correct because ngOnInit runs once. 40% complete. Please click the Next button to continue.');
+      // the heading's exposed text keeps the plain explanation only
+      expect(svc.timeoutExplanation()?.text).toBe('Option 1 is correct because ngOnInit runs once.');
+    });
+
+    it('a page that no longer owns the source cannot remove a newer page\'s source', () => {
+      const svc = configure(question, { guidance: NEXT });
+      const oldPage = () => 10;
+      const newPage = () => 30;
+      svc.setProgressPercentSource(oldPage);
+      svc.setProgressPercentSource(newPage);
+      svc.clearProgressPercentSource(oldPage);
+      svc.announceOutcome("You're right!", true);
+      expect(notify).toHaveBeenLastCalledWith("You're right! 30% complete. Please click the Next button to continue.", { priority: 'high' });
     });
   });
 });

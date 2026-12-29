@@ -5,6 +5,7 @@ import {
   ANNOUNCER_SELECTOR,
   announcerCount,
   announcerMark,
+  announcerMessages,
   announcerMode,
   announcerSinceMark,
   announcerText,
@@ -87,6 +88,19 @@ const MULTI_ANSWER_IDX = [1, 5].filter((i) =>
   doohickeys.questions[i].options.filter((o: any) => o.correct === true || o.correct === 'true').length > 1
 );
 
+/** The announcement ENDS with the visible selection-message text, which appears in it exactly once, and that text is the completion guidance. */
+async function expectGuidanceSpokenLast(page: Page, announced: string): Promise<void> {
+  const visible = ((await page.locator(MESSAGE_AREA_SELECTOR).first().innerText()) ?? '').replace(/\s+/g, ' ').trim();
+  expect(visible).toMatch(/click the (next|show results) button/i);
+  expect(announced.trim().endsWith(visible), `announcement should end with the visible guidance: ${announced}`).toBe(true);
+  expect(announced.split(visible).length - 1, 'the guidance is spoken exactly once').toBe(1);
+  // ...and the DISPLAYED progress is spoken right before it, once, and equals what the footer shows (the actual value, e.g. 100 on the last question).
+  const shown = await page.locator('.quiz-progress').getAttribute('aria-valuenow');
+  const spoken = announced.match(/\d+% complete\./g);
+  expect(spoken, `announcement should carry the progress once: ${announced}`).toHaveLength(1);
+  expect(announced, 'progress is spoken immediately before the guidance').toContain(`${shown}% complete. ${visible}`);
+}
+
 async function reachQuestion(page: Page, oneBasedIndex: number): Promise<void> {
   await startQuizViaUi(page, 'fixture-doohickeys', /fixture doohickeys/i);
   if (oneBasedIndex > 1) await advanceToQuestion(page, doohickeys, oneBasedIndex);
@@ -137,6 +151,8 @@ for (const mode of ANNOUNCER_MODES) test.describe(`Topic Quiz answer-outcome ann
     // explanation content.
     const headingWords = headingText.replace(/<[^>]*>/g, ' ').trim().split(/\s+/).slice(0, 4).join(' ');
     expect(announced).toContain(headingWords);
+    // ...THEN the visible selection guidance, last and exactly once (feedback -> explanation -> guidance; the focus hand-off to Next follows).
+    await expectGuidanceSpokenLast(page, announced);
   });
 
   test('single-answer correct pick: the heading itself is NOT a live region (no competing auto-announcement)', async ({ page }) => {
@@ -176,6 +192,58 @@ for (const mode of ANNOUNCER_MODES) test.describe(`Topic Quiz answer-outcome ann
     expect(/select the correct answer/i.test(announced)).toBe(false);
   });
 
+  test('single-answer INCORRECT picks are feedback only: the progress is never spoken with them', async ({ page }) => {
+    const qIdx = SINGLE_ANSWER_IDX[1];
+    await reachQuestion(page, qIdx + 1);
+    const wrongIdxs: number[] = doohickeys.questions[qIdx].options
+      .map((o: any, i: number) => (o.correct === true || o.correct === 'true' ? -1 : i))
+      .filter((i: number) => i >= 0);
+    expect(wrongIdxs.length).toBeGreaterThanOrEqual(2);
+
+    await page.locator('.option-row').nth(wrongIdxs[0]).click();
+    await page.waitForTimeout(900);
+    const first = await announcerText(page);
+    expect(first.length).toBeGreaterThan(0);
+    expect(/% complete/i.test(first), 'the first incorrect pick is feedback only').toBe(false);
+
+    await page.locator('.option-row').nth(wrongIdxs[1]).click();
+    await page.waitForTimeout(900);
+    const second = await announcerText(page);
+    expect(second.length).toBeGreaterThan(0);
+    expect(/% complete/i.test(second), 'a later incorrect pick is feedback only too').toBe(false);
+  });
+
+  test('an incorrect pick followed by the correct one makes exactly ONE announcement for the correct click, complete and in order', async ({ page }) => {
+    const qIdx = SINGLE_ANSWER_IDX[1];
+    await reachQuestion(page, qIdx + 1);
+    const options = doohickeys.questions[qIdx].options;
+    const wrongIdx = options.findIndex((o: any) => !(o.correct === true || o.correct === 'true'));
+    const correctIdx = options.findIndex((o: any) => o.correct === true || o.correct === 'true');
+
+    await page.locator('.option-row').nth(wrongIdx).click();
+    await page.waitForTimeout(900);
+    const before = await announcerCount(page);
+
+    await page.locator('.option-row').nth(correctIdx).click();
+    await page.waitForTimeout(1500);
+    const announced = await announcerText(page);
+
+    // Before the fix two short "You're right!..." messages (the previous pick's box re-evaluating, and the new box speaking its
+    // click-time text while /check was still in flight) preceded the full message. Count is observable through ariaNotify only.
+    if (announcerMode() === 'ariaNotify') {
+      expect(await announcerCount(page) - before, 'one announcement for the correct click').toBe(1);
+      const all = await announcerMessages(page);
+      expect(all[all.length - 1]).toBe(announced);
+    }
+    // feedback -> explanation -> progress -> selection message, once each, in that order.
+    const visible = ((await page.locator(MESSAGE_AREA_SELECTOR).first().innerText()) ?? '').replace(/\s+/g, ' ').trim();
+    const progress = announced.search(/\d+% complete\./);
+    expect(/right|correct/i.test(announced.slice(0, 40)), 'feedback first').toBe(true);
+    expect(progress, 'progress after the feedback and explanation').toBeGreaterThan(announced.indexOf('.'));
+    expect(announced.lastIndexOf(visible), 'the selection message comes after the progress').toBeGreaterThan(progress);
+    expect((announced.match(/\d+% complete\./g) ?? []).length).toBe(1);
+  });
+
   test('multi-answer: a correct-but-partial pick composes feedback + "select N more" guidance as ONE message', async ({ page }) => {
     const qIdx = MULTI_ANSWER_IDX[0];
     await reachQuestion(page, qIdx + 1);
@@ -193,6 +261,8 @@ for (const mode of ANNOUNCER_MODES) test.describe(`Topic Quiz answer-outcome ann
     expect(announced.length).toBeGreaterThan(0);
     expect(/right|correct/i.test(announced)).toBe(true);
     expect(/select\s+\d+\s+more\s+correct\s+answers?/i.test(announced)).toBe(true);
+    // What remains to be selected is said ONCE (the feedback text and the selection message both used to carry it).
+    expect((announced.match(/select\s+\d+\s+more/gi) ?? []).length, `remaining guidance spoken once: ${announced}`).toBe(1);
   });
 
   test('multi-answer: a wrong pick (while progress exists) still announces feedback only', async ({ page }) => {
@@ -232,7 +302,23 @@ for (const mode of ANNOUNCER_MODES) test.describe(`Topic Quiz answer-outcome ann
     const announced = await announcerText(page);
     expect(announced.length).toBeGreaterThan(0);
     expect(/select\s+\d+\s+more/i.test(announced)).toBe(false);
-    expect(/next button|show results/i.test(announced)).toBe(false);
+    // Completing the question: the visible completion guidance now follows the explanation, last and exactly once.
+    await expectGuidanceSpokenLast(page, announced);
+  });
+
+  test('FINAL question: the Show Results guidance follows the explanation, last and exactly once', async ({ page }) => {
+    const qIdx = doohickeys.questions.length - 1;
+    await reachQuestion(page, qIdx + 1);
+    const corrects: number[] = doohickeys.questions[qIdx].options
+      .map((o: any, i: number) => (o.correct === true || o.correct === 'true' ? i : -1))
+      .filter((i: number) => i >= 0);
+    for (const idx of corrects) {
+      await page.locator('.option-row').nth(idx).click();
+      await page.waitForTimeout(900);
+    }
+    const announced = await announcerText(page);
+    expect(announced).toMatch(/show results/i);
+    await expectGuidanceSpokenLast(page, announced);
   });
 
   test('navigating to the next question clears the OLD verdict — the announcer carries nothing stale, and the new question text takes focus', async ({ page }) => {
