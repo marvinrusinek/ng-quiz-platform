@@ -1,4 +1,4 @@
-import { isSameFeedbackEmission } from './feedback.component';
+import { isSameFeedbackEmission, isVerdictInFlight } from './feedback.component';
 
 describe('isSameFeedbackEmission', () => {
   it("is false for an instance's first-ever emission (prev is null), regardless of content", () => {
@@ -51,5 +51,17 @@ describe('isSameFeedbackEmission', () => {
     const lastEmittedB: { text: string; isCorrect: boolean } | null = null;
     const emissionB = { text: 'Not this one, try again!', isCorrect: false };
     expect(isSameFeedbackEmission(lastEmittedB, emissionB)).toBe(false); // emits
+  });
+});
+
+describe('isVerdictInFlight (a check in flight is not a verdict: nothing is announced as an outcome yet)', () => {
+  it('is true only while the check is outstanding', () => {
+    expect(isVerdictInFlight('checking')).toBe(true);
+  });
+
+  it('is false for a resolved, expired, failed or absent verdict, so every authorized outcome IS announced', () => {
+    for (const phase of ['resolved', 'expired', 'failed', 'pending', undefined, null]) {
+      expect(isVerdictInFlight(phase as string | null | undefined)).toBe(false);
+    }
   });
 });

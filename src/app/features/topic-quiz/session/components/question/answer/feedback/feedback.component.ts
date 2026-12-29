@@ -29,6 +29,14 @@ import { norm } from '@shared/utils/text-norm';
 export interface FeedbackEmission {
   text: string;
   isCorrect: boolean;
+  /** The option this box belongs to (identity first, display index as the fallback): the parent only lets the box that owns the live anchor announce. */
+  optionId?: number | null;
+  idx?: number | null;
+}
+
+/** A check in flight is not a verdict: nothing may be announced as an outcome until the authorized verdict arrives. */
+export function isVerdictInFlight(phase: string | null | undefined): boolean {
+  return phase === 'checking';
 }
 
 /**
@@ -87,7 +95,7 @@ export class FeedbackComponent {
    * (including every historical edge case this class's other comments
    * document) — nothing downstream re-derives or second-guesses it.
    */
-  readonly messageAnnounced = output<{ text: string; isCorrect: boolean }>();
+  readonly messageAnnounced = output<FeedbackEmission>();
 
   /**
    * The last {text, isCorrect} this instance actually emitted — see the
@@ -138,14 +146,30 @@ export class FeedbackComponent {
       // `lastEmitted = null` and so always emits at least once — the
       // announcer still gets a fresh event for every new selection, even
       // one whose text happens to match an earlier, DIFFERENT click's text.
+      // A CHECK IN FLIGHT IS NOT A VERDICT (the same rule as the box styling below): while /check is outstanding the box may already show
+      // the click-time text ("You're right!...") but that must not be announced as an outcome yet. The verdict arriving re-runs this
+      // effect (it reads the verdict states above), and that is the one announcement.
+      if (isVerdictInFlight(this.verdictPhase())) return;
+      const owner = this.feedbackConfig();
       const next: FeedbackEmission = {
         text: this.displayMessage(),
-        isCorrect: this.isSelectedOptionCorrect()
+        isCorrect: this.isSelectedOptionCorrect(),
+        optionId: owner?.selectedOption?.optionId ?? null,
+        idx: owner?.idx ?? null
       };
       if (isSameFeedbackEmission(this.lastEmitted, next)) return;
       this.lastEmitted = next;
       this.messageAnnounced.emit(next);
     });
+  }
+
+  /** The verdict phase of the current question ('checking', 'resolved', ...), or undefined when there is none. */
+  private verdictPhase(): string | undefined {
+    return verdictStateForDisplayIndex(
+      this.quizService,
+      this.quizService.currentQuestionIndex ?? 0,
+      this.questionVerdictService
+    )?.phase;
   }
 
   private updateFeedback(): void {

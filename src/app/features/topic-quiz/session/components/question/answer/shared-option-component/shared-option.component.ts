@@ -61,7 +61,9 @@ import {
 } from '@features/topic-quiz/session/state/shared-option-state-adapter.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
-import { FeedbackComponent } from '../feedback/feedback.component';
+import { FeedbackComponent, FeedbackEmission } from '../feedback/feedback.component';
+import { isLiveFeedbackEmission } from '@shared/utils/feedback-anchor';
+import { isLockedIncorrectReselection } from '@features/topic-quiz/session/options/policy/locked-incorrect-pick';
 import { OptionItemComponent } from './option-item/option-item.component';
 import {
   bindingsBelongToQuestion,
@@ -258,7 +260,10 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
    * which composes and writes the ONE coordinated announcement (feedback
    * alone; feedback + "select N more"; or feedback + explanation).
    */
-  onFeedbackAnnounced(payload: { text: string; isCorrect: boolean }): void {
+  onFeedbackAnnounced(payload: FeedbackEmission): void {
+    // Only the box that owns the CURRENT feedback anchor may announce: the box under the previous pick re-evaluates while the anchor
+    // moves and would speak the new answer's text a second time.
+    if (!isLiveFeedbackEmission(this._feedbackDisplay, payload)) return;
     this.answerAnnouncementCoordinator.announceOutcome(
       payload.text,
       payload.isCorrect
@@ -704,6 +709,16 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
 
   public shouldShowFeedbackAfter(b: OptionBindings, i: number): boolean {
     return this.optionFeedbackDisplay.shouldShowFeedbackAfter(this, b, i);
+  }
+
+  /** An earlier incorrect pick that is no longer the selection (see incorrectPickToLock): locked for the rest of the attempt. */
+  public isLockedIncorrect(b: OptionBindings): boolean {
+    const id = b?.option?.optionId;
+    return isLockedIncorrectReselection(
+      this.lockedIncorrectOptionIds,
+      id,
+      this._feedbackDisplay?.optionId === id
+    );
   }
 
   public getInlineFeedbackConfig(

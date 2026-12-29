@@ -107,6 +107,12 @@ export class OptionItemComponent implements OnInit {
   readonly displayIndex = input.required<number>();
   readonly type = input<'single' | 'multiple'>('single');
   readonly form = input.required<FormGroup>();
+  /**
+   * This option was an earlier INCORRECT pick of the current attempt (single-answer) and is no longer the selection: it is natively disabled
+   * so the keyboard (native radio arrows), Narrator's Space and the mouse cannot select it again. It is never the focused option when it
+   * becomes disabled (only the previous pick is locked), so focus is not lost; it stays in the accessibility tree for review.
+   */
+  readonly lockedIncorrect = input(false);
   readonly shouldResetBackground = input(false);
   readonly feedbackConfig = input<FeedbackProps>();
   readonly sharedOptionConfig = input.required<SharedOptionConfig>();
@@ -877,6 +883,7 @@ export class OptionItemComponent implements OnInit {
   }
 
   isDisabled(): boolean {
+    if (this.lockedIncorrect()) return true;
     const auto = this.autoRevealDisabled();
     if (auto !== undefined) return auto;
 

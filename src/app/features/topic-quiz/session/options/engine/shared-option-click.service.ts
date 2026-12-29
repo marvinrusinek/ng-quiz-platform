@@ -17,6 +17,10 @@ import { TimerService } from '@features/topic-quiz/session/services/timer/timer.
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { allCorrectSelectedFromVerdict, verdictStateForDisplayIndex, authorizedCorrectTextsFor } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
+import {
+  incorrectPickToLock,
+  isLockedIncorrectReselection
+} from '@features/topic-quiz/session/options/policy/locked-incorrect-pick';
 import { norm } from '@shared/utils/text-norm';
 
 /**
@@ -92,6 +96,20 @@ export class SharedOptionClickService {
     isRapidDuplicate: any
   ): void {
     const native = ev.nativeEvent;
+
+    // BACKSTOP. A previously attempted INCORRECT option is natively disabled (see the option item's lockedIncorrect input), so no input can
+    // select it; if a change event for it ever arrives anyway (a programmatic click, a stale control), nothing is submitted: no feedback,
+    // no /check, no score / progress / timer / dot change.
+    if (
+      isLockedIncorrectReselection(
+        comp.lockedIncorrectOptionIds,
+        binding?.option?.optionId,
+        // the CURRENT selection is the live feedback anchor: an earlier wrong pick keeps a stale isSelected flag, so that is not usable here
+        comp._feedbackDisplay?.optionId === binding?.option?.optionId
+      )
+    ) {
+      return;
+    }
 
     if (isRapidDuplicate) return;
 
@@ -620,6 +638,7 @@ export class SharedOptionClickService {
    * schedule change detection in this zoneless app).
    */
   private applyPostClickFeedbackDisplay(comp: any, index: number): void {
+    const previousAnchor = comp._feedbackDisplay;
     comp._feedbackDisplay = null;
     if (comp.showFeedback()) {
       const clickedBinding = comp.optionBindings()[index];
@@ -649,6 +668,15 @@ export class SharedOptionClickService {
             optionId: clickedBinding.option?.optionId,
             config: cfg
           };
+          // The earlier pick was incorrect (single-answer: a pick followed by a different pick): lock its option for the rest of the
+          // attempt. It is not the focused option any more, so locking it never drops focus. Cleared with the question / on Restart.
+          const toLock = incorrectPickToLock({
+            previousOptionId: previousAnchor?.optionId,
+            newOptionId: comp._feedbackDisplay.optionId,
+            singleAnswer: comp.type === 'single' && !comp.isMultiMode,
+            timerExpired: !!comp.timerExpiredForQuestion?.()
+          });
+          if (toLock !== null) comp.lockedIncorrectOptionIds.add(toLock);
         }
       }
     }

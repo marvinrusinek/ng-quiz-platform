@@ -4,7 +4,10 @@
 <ng-template #feedbackBlock let-b="b" let-i="i">
   @if (shouldShowFeedbackAfter(b, i)) {
     @if (getInlineFeedbackConfig(b, i); as inlineFeedback) {
-      <div class="feedback-below-option" @correctAnswer>
+      <!-- Visual only: the same text (and its icon) is spoken once through the persistent announcer (ariaNotify, or the live region
+           below), so this copy must not be a second reading stop in the middle of the options (Down Arrow went option -> feedback ->
+           next option). The selection message and the question heading stay in the tree. -->
+      <div class="feedback-below-option" aria-hidden="true" @correctAnswer>
         <aqp-quiz-feedback
           [feedbackConfig]="inlineFeedback"
           (messageAnnounced)="onFeedbackAnnounced($event)"
@@ -21,6 +24,7 @@
       [displayIndex]="i"
       [type]="type"
       [form]="form"
+      [lockedIncorrect]="isLockedIncorrect(b)"
       [shouldResetBackground]="shouldResetBackground()"
       [currentQuestionIndex]="getActiveQuestionIndex()"
       [feedbackConfig]="feedbackConfigFor(b, i)"
