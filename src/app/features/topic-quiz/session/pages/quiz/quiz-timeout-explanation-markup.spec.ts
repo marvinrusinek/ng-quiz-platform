@@ -33,7 +33,10 @@ describe('quiz.component.html: the timer-expiry explanation is one exposed text 
   });
 
   it('exactly one exposed text node carries the explanation, right after the heading, only while it is live', () => {
-    expect(html.match(/aqpIntroExposedText/g)).toHaveLength(1);
+    // Exactly one exposed node is bound to the explanation. The only other exposed node on the page is the footer progress percentage.
+    expect(html.match(/\[aqpIntroExposedText\]="spoken"/g)).toHaveLength(1);
+    expect(html.match(/aqpIntroExposedText/g)).toHaveLength(2);
+    expect(html).toContain(`[aqpIntroExposedText]="progress + '% complete'"`);
     expect(html).toMatch(
       /<\/h3>[\s\S]*?@if \(timeoutExplanationSpoken\(\); as spoken\) \{\s*<span \[aqpIntroExposedText\]="spoken" exposedTextMode="cover"><\/span>/
     );
