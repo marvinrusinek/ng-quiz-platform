@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Observable, Subject, of } from 'rxjs';
 
 import { SocAnswerProcessingService } from './soc-answer-processing.service';
+import { TerminalRespreadService } from './answer-processing/terminal-respread.service';
 import { FeedbackService } from '@features/topic-quiz/session/services/feedback/feedback.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { TOPIC_QUIZ_VERDICT_ADAPTER } from '@features/topic-quiz/session/services/verdict/verdict-adapter';
@@ -181,7 +182,7 @@ beforeEach(() => {
 
 /** The click-time registration. */
 const scheduleRespread = (c: any) =>
-  (service as any).scheduleTerminalRespread(c);
+  (TestBed.inject(TerminalRespreadService) as any).scheduleTerminalRespread(c);
 
 const disabledTexts = (c: any) =>
   c.bindings
