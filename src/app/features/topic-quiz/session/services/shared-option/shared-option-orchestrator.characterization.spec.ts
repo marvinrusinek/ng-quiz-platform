@@ -4,6 +4,8 @@ import { QuestionType } from '@shared/models';
 
 import { SharedOptionOrchestratorService } from './shared-option-orchestrator.service';
 import * as idx from './shared-option-indexing';
+import { explanationEmitParams } from './shared-option-explanation-params';
+import { OptionLockService } from '@features/topic-quiz/session/options/policy/option-lock.service';
 
 /**
  * CHARACTERIZATION of SharedOptionOrchestratorService (Phase 0 of the SharedOptionComponent refactor). Every `run*` method is exercised with a host stub exactly as the
@@ -11,6 +13,7 @@ import * as idx from './shared-option-indexing';
  * stubs and expectations are then pointed at their new homes.
  */
 const svc = new SharedOptionOrchestratorService();
+const lock: OptionLockService = Object.create(OptionLockService.prototype); // the two decisions read no injected service
 const sig = <T>(v: T) => signal<T>(v);
 
 describe('runGetActiveQuestionIndex: which question am I on (precedence)', () => {
@@ -125,34 +128,25 @@ describe('runIsMultiMode: single versus multiple presentation', () => {
 });
 
 describe('disabled state, option classes and icons', () => {
-  it('runComputeDisabledState hands the click handler the option, the index and the exact context', () => {
+  it('OptionLockService.computeDisabledState hands the click handler the option, the index and the exact context', () => {
     const computeDisabledState = jest.fn(() => 'verdict');
     const host: any = {
       clickHandler: { computeDisabledState }, currentQuestionIndex: 2, isMultiMode: true, forceDisableAll: () => false,
       disabledOptionsPerQuestion: new Map([[2, new Set([1])]]), lockedIncorrectOptionIds: new Set([7]), flashDisabledSet: new Set([3])
     };
     const option: any = { optionId: 1 };
-    expect(svc.runComputeDisabledState(host, option, 4)).toBe('verdict');
+    expect(lock.computeDisabledState(host, option, 4)).toBe('verdict');
     expect(computeDisabledState).toHaveBeenCalledWith(option, 4, {
       currentQuestionIndex: 2, isMultiMode: true, forceDisableAll: false,
       disabledOptionsPerQuestion: host.disabledOptionsPerQuestion, lockedIncorrectOptionIds: host.lockedIncorrectOptionIds, flashDisabledSet: host.flashDisabledSet
     });
   });
 
-  it('runShouldDisableOption: nothing without a binding option; multi follows forceDisableAll; single is always true', () => {
-    const f = (host: any, b: any) => svc.runShouldDisableOption(host, b);
-    expect(f({ isMultiMode: false }, null)).toBe(false);
-    expect(f({ isMultiMode: false }, {})).toBe(false);
-    expect(f({ isMultiMode: true, forceDisableAll: () => true }, { option: {} })).toBe(true);
-    expect(f({ isMultiMode: true, forceDisableAll: () => false }, { option: {} })).toBe(false);
-    expect(f({ isMultiMode: false }, { option: {} })).toBe(true);
-  });
-
-  it('runGetOptionClasses asks the option service with the binding, its index, the highlight set, the flash set, the lock verdict and the timer flag', () => {
+  it('OptionLockService.getOptionClasses asks the option service with the binding, its index, the highlight set, the flash set, the lock verdict and the timer flag', () => {
     const getOptionClasses = jest.fn(() => ({ a: true }));
     const host: any = { optionService: { getOptionClasses }, highlightedOptionIds: new Set([1]), flashDisabledSet: new Set([2]), isLocked: jest.fn(() => true), timerExpiredForQuestion: () => true };
     const binding: any = { index: 5 };
-    expect(svc.runGetOptionClasses(host, binding)).toEqual({ a: true });
+    expect(lock.getOptionClasses(host, binding)).toEqual({ a: true });
     expect(host.isLocked).toHaveBeenCalledWith(binding, 5);
     expect(getOptionClasses).toHaveBeenCalledWith(binding, 5, host.highlightedOptionIds, host.flashDisabledSet, true, true);
   });
@@ -183,15 +177,13 @@ describe('disabled state, option classes and icons', () => {
 });
 
 describe('explanation emission and feedback context', () => {
-  it('runEmitExplanation passes the question context to the explanation handler (quiz id defaults to "") and the guard flag', () => {
+  it('explanationEmitParams reads the question context the explanation handler needs (quiz id defaults to "")', () => {
     const resolveAndEmitExplanation = jest.fn();
     const host: any = {
       explanationHandler: { resolveAndEmitExplanation }, getActiveQuestionIndex: () => 4, currentQuestion: () => ({ q: 1 }), quizId: () => undefined,
       optionBindings: () => ['b'], optionsToDisplay: ['o'], isMultiMode: true, getQuestionAtDisplayIndex: jest.fn(() => 'q-at')
     };
-    svc.runEmitExplanation(host, 2, true);
-    const [ctx, skip] = resolveAndEmitExplanation.mock.calls[0];
-    expect(skip).toBe(true);
+    const ctx: any = explanationEmitParams(host, 2);
     expect({ ...ctx, getQuestionAtDisplayIndex: undefined }).toEqual({
       questionIndex: 2, activeQuestionIndex: 4, currentQuestion: { q: 1 }, quizId: '', optionBindings: ['b'], optionsToDisplay: ['o'], isMultiMode: true, getQuestionAtDisplayIndex: undefined
     });

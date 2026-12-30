@@ -1,6 +1,6 @@
 import { Service } from '@angular/core';
 
-import { Option, QuizQuestion, SelectedOption } from '@shared/models';
+import { Option, SelectedOption } from '@shared/models';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { FeedbackContext } from './shared-option-feedback.service';
@@ -151,38 +151,6 @@ export class SharedOptionOrchestratorService {
     }
   }
 
-  // ===== Disabled / classes =====
-  runComputeDisabledState(host: Host, option: Option, index: number): boolean {
-    return host.clickHandler.computeDisabledState(option, index, {
-      currentQuestionIndex: host.currentQuestionIndex,
-      isMultiMode: host.isMultiMode,
-      forceDisableAll: host.forceDisableAll(),
-      disabledOptionsPerQuestion: host.disabledOptionsPerQuestion,
-      lockedIncorrectOptionIds: host.lockedIncorrectOptionIds,
-      flashDisabledSet: host.flashDisabledSet
-    });
-  }
-
-  runShouldDisableOption(host: Host, binding: OptionBindings): boolean {
-    if (!binding || !binding.option) return false;
-    if (host.isMultiMode) return host.forceDisableAll();
-    return true;
-  }
-
-  runGetOptionClasses(
-    host: Host,
-    binding: OptionBindings
-  ): { [key: string]: boolean } {
-    return host.optionService.getOptionClasses(
-      binding,
-      binding.index,
-      host.highlightedOptionIds,
-      host.flashDisabledSet,
-      host.isLocked(binding, binding.index),
-      host.timerExpiredForQuestion()
-    );
-  }
-
   runOnOptionInteraction(
     host: Host,
     binding: OptionBindings,
@@ -210,27 +178,6 @@ export class SharedOptionOrchestratorService {
       host.renderReady.set(true);
       host.renderReadyChange.emit(true);
     }
-  }
-
-  runEmitExplanation(
-    host: Host,
-    questionIndex: number,
-    skipGuard: boolean
-  ): void {
-    host.explanationHandler.resolveAndEmitExplanation(
-      {
-        questionIndex,
-        activeQuestionIndex: host.getActiveQuestionIndex(),
-        currentQuestion: host.currentQuestion(),
-        quizId: host.quizId() ?? '',
-        optionBindings: host.optionBindings(),
-        optionsToDisplay: host.optionsToDisplay,
-        isMultiMode: host.isMultiMode,
-        getQuestionAtDisplayIndex: (idx: number) =>
-          host.getQuestionAtDisplayIndex(idx)
-      },
-      skipGuard
-    );
   }
 
   runDeferHighlightUpdate(host: Host, callback: () => void): void {

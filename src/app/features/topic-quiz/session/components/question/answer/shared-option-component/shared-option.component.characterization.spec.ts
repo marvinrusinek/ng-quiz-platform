@@ -75,7 +75,7 @@ function mocks(): any {
     optionFeedbackDisplay: { shouldShowFeedbackAfter: jest.fn((..._a: any[]) => false), getInlineFeedbackConfig: jest.fn((..._a: any[]) => null) } as any,
     optionFeedbackEffects: { registerFeedbackEffects: jest.fn(() => registrations.push('feedbackEffects')) },
     optionInteractionEffects: { registerQuestionTransitionCleanup: jest.fn(() => registrations.push('transitionCleanup')) },
-    optionLockService: { isLocked: jest.fn(() => false) },
+    optionLockService: { isLocked: jest.fn(() => false), computeDisabledState: jest.fn(() => false), getOptionClasses: jest.fn(() => ({})) },
     optionSelectionUiService: fn('applySingleSelectClick'),
     optionService: { keyOf: jest.fn((_o: any, i: number) => 'key' + i), getOptionClasses: jest.fn(() => ({})) },
     optionUiContextBuilder: { fromSharedOptionComponent: jest.fn(() => ({ ctx: true })) },
@@ -212,6 +212,8 @@ describe('SharedOptionComponent characterization: delegations that Phase 4 remov
     ['subscribeToSelectionChanges', [], 'initService', 'subscribeToSelectionChanges'],
     ['setupRehydrateTriggers', [], 'initService', 'setupRehydrateTriggers'],
     ['rehydrateUiFromState', ['why'], 'bindingService', 'rehydrateUiFromState'],
+    ['computeDisabledState', [{}, 0], 'optionLockService', 'computeDisabledState'],
+    ['getOptionClasses', [{ index: 0 }], 'optionLockService', 'getOptionClasses'],
     ['synchronizeOptionBindings', [], 'bindingService', 'synchronizeOptionBindings'],
     ['setOptionBindingsIfChanged', [[]], 'bindingService', 'setOptionBindingsIfChanged'],
     ['generateOptionBindings', [], 'bindingService', 'generateOptionBindings'],
@@ -235,15 +237,12 @@ describe('SharedOptionComponent characterization: delegations that Phase 4 remov
     ['updateSelections', [3], 'runUpdateSelections'],
     ['rebuildShowFeedbackMapFromBindings', [], 'runRebuildShowFeedbackMapFromBindings'],
     ['regenerateFeedback', [1], 'runRegenerateFeedback'],
-    ['emitExplanation', [2, true], 'runEmitExplanation'],
     ['deferHighlightUpdate', [() => undefined], 'runDeferHighlightUpdate'],
     ['finalizeOptionPopulation', [], 'runFinalizeOptionPopulation'],
     ['ensureOptionIds', [], 'runEnsureOptionIds'],
     ['canDisplayOptions', [], 'runCanDisplayOptions'],
     ['canShowOptions', [], 'runCanShowOptions'],
     ['findBindingByOptionId', [1], 'runFindBindingByOptionId'],
-    ['computeDisabledState', [{}, 0], 'runComputeDisabledState'],
-    ['getOptionClasses', [{ index: 0 }], 'runGetOptionClasses'],
     ['shouldShowIcon', [{}, 0], 'runShouldShowIcon'],
     ['buildFeedbackContext', [], 'runBuildFeedbackContext']
   ];
@@ -259,6 +258,17 @@ describe('SharedOptionComponent characterization: delegations that Phase 4 remov
     }
     expect(spy).toHaveBeenCalled();
     expect(spy.mock.calls[0][0]).toBe(comp);
+  });
+
+  it('emitExplanation hands the explanation service the question state read from the component, and the guard flag', () => {
+    const { comp, m } = setup();
+    comp.emitExplanation(2, true);
+    const [params, skip] = m.explanationHandler.resolveAndEmitExplanation.mock.calls[0];
+    expect(skip).toBe(true);
+    expect(params.questionIndex).toBe(2);
+    expect(params.activeQuestionIndex).toBe(comp.getActiveQuestionIndex());
+    expect(params.isMultiMode).toBe(comp.isMultiMode);
+    expect(params.optionsToDisplay).toBe(comp.optionsToDisplay);
   });
 
   it('the question-index members are one-line calls to the pure functions in shared-option-indexing (same results for the same component state)', () => {

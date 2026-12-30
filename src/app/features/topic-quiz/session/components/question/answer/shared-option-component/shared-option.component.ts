@@ -54,6 +54,7 @@ import {
   FeedbackContext
 } from '@features/topic-quiz/session/services/shared-option/shared-option-feedback.service';
 import { SharedOptionInitService } from '@features/topic-quiz/session/options/engine/shared-option-init.service';
+import { explanationEmitParams } from '@features/topic-quiz/session/services/shared-option/shared-option-explanation-params';
 import * as indexing from '@features/topic-quiz/session/services/shared-option/shared-option-indexing';
 import { SharedOptionOrchestratorService } from '@features/topic-quiz/session/services/shared-option/shared-option-orchestrator.service';
 import {
@@ -502,11 +503,11 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   }
 
   public getOptionClasses(binding: OptionBindings): { [key: string]: boolean } {
-    return this.orchestrator.runGetOptionClasses(this, binding);
+    return this.optionLockService.getOptionClasses(this, binding);
   }
 
   public computeDisabledState(option: Option, index: number): boolean {
-    return this.orchestrator.runComputeDisabledState(this, option, index);
+    return this.optionLockService.computeDisabledState(this, option, index);
   }
 
   // Wrapper for template compatibility or legacy calls
@@ -529,7 +530,7 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   }
 
   public emitExplanation(questionIndex: number, skipGuard = false): void {
-    this.orchestrator.runEmitExplanation(this, questionIndex, skipGuard);
+    this.explanationHandler.resolveAndEmitExplanation(explanationEmitParams(this, questionIndex), skipGuard);
   }
 
   public resolveDisplayIndex(questionIndex: number): number {
