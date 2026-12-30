@@ -1,0 +1,5082 @@
+{
+ "rehydrate: single, correct pick restored from the service (perfect)": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "comp.showFeedback.set(true)",
+   "feedback.buildFeedbackMessage({\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"}, [{\"displayIndex\":1,\"highlight\":true,\"optionId\":2,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"declares a route\"}], false, false, 0, [{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}], \"~undef\")",
+   "feedback.setCorrectMessage([{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}], {\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":0,\"o\":{\"act\":false,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":2,\"o\":{\"act\":false,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":3,\"o\":{\"act\":false,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false}])",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": false,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": false,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": false,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "cm",
+     "feedback": "fb",
+     "idx": 1,
+     "options": [
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 1,
+       "selected": false,
+       "showIcon": false,
+       "text": "subscribes and unwraps"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": true,
+       "optionId": 2,
+       "selected": true,
+       "showIcon": true,
+       "text": "declares a route"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 3,
+       "selected": false,
+       "showIcon": false,
+       "text": "creates a module"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 4,
+       "selected": false,
+       "showIcon": false,
+       "text": "compiles a template"
+      }
+     ],
+     "question": {
+      "options": [
+       "~deep",
+       "~deep",
+       "~deep",
+       "~deep"
+      ],
+      "questionText": "What does the async pipe do?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 2,
+      "selected": true,
+      "showIcon": true,
+      "text": "declares a route"
+     },
+     "showFeedback": true
+    },
+    "idx": 1,
+    "optionId": 2
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 1,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": true,
+     "ic": true,
+     "id": 2,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: single, wrong pick restored from the service": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "lock.unlockAllOptionsForQuestion(0)",
+   "lock.unlockQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "feedback.buildFeedbackMessage({\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"}, [{\"displayIndex\":0,\"highlight\":true,\"optionId\":1,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"subscribes and unwraps\"}], false, false, 0, [{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}], \"~undef\")",
+   "feedback.setCorrectMessage([{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}], {\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":0,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":2,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":3,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false}])",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "cm",
+     "feedback": "fb",
+     "idx": 0,
+     "options": [
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 1,
+       "selected": false,
+       "showIcon": false,
+       "text": "subscribes and unwraps"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": false,
+       "optionId": 2,
+       "selected": false,
+       "showIcon": false,
+       "text": "declares a route"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 3,
+       "selected": false,
+       "showIcon": false,
+       "text": "creates a module"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 4,
+       "selected": false,
+       "showIcon": false,
+       "text": "compiles a template"
+      }
+     ],
+     "question": {
+      "options": [
+       "~deep",
+       "~deep",
+       "~deep",
+       "~deep"
+      ],
+      "questionText": "What does the async pipe do?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": false,
+      "highlight": false,
+      "optionId": 1,
+      "selected": false,
+      "showIcon": false,
+      "text": "subscribes and unwraps"
+     },
+     "showFeedback": true
+    },
+    "idx": 0,
+    "optionId": 1
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 1,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 2,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: single, restored from storage": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "lock.unlockAllOptionsForQuestion(0)",
+   "lock.unlockQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "feedback.buildFeedbackMessage({\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"}, [{\"displayIndex\":2,\"highlight\":true,\"optionId\":3,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"creates a module\"}], false, false, 0, [{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}], \"~undef\")",
+   "feedback.setCorrectMessage([{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}], {\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":0,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":2,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":3,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false}])",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "cm",
+     "feedback": "fb",
+     "idx": 2,
+     "options": [
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 1,
+       "selected": false,
+       "showIcon": false,
+       "text": "subscribes and unwraps"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": false,
+       "optionId": 2,
+       "selected": false,
+       "showIcon": false,
+       "text": "declares a route"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 3,
+       "selected": false,
+       "showIcon": false,
+       "text": "creates a module"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 4,
+       "selected": false,
+       "showIcon": false,
+       "text": "compiles a template"
+      }
+     ],
+     "question": {
+      "options": [
+       "~deep",
+       "~deep",
+       "~deep",
+       "~deep"
+      ],
+      "questionText": "What does the async pipe do?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": false,
+      "highlight": false,
+      "optionId": 3,
+      "selected": false,
+      "showIcon": false,
+      "text": "creates a module"
+     },
+     "showFeedback": true
+    },
+    "idx": 2,
+    "optionId": 3
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 1,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 2,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [
+    [
+     "sel_Q0",
+     "[{\"optionId\":3,\"text\":\"creates a module\",\"selected\":true,\"highlight\":true,\"showIcon\":true,\"questionIndex\":0,\"displayIndex\":2}]"
+    ]
+   ],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: multi, partial correct picks from the service": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "lock.unlockAllOptionsForQuestion(0)",
+   "lock.unlockQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "feedback.buildFeedbackMessage({\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"}, [{\"displayIndex\":1,\"highlight\":true,\"optionId\":2,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"}], false, false, 0, [{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}], \"~undef\")",
+   "feedback.setCorrectMessage([{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}], {\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":0,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":2,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":3,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false}])",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "cm",
+     "feedback": "fb",
+     "idx": 1,
+     "options": [
+      {
+       "active": true,
+       "correct": true,
+       "highlight": false,
+       "optionId": 1,
+       "selected": false,
+       "showIcon": false,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": false,
+       "optionId": 2,
+       "selected": false,
+       "showIcon": false,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": false,
+       "optionId": 3,
+       "selected": false,
+       "showIcon": false,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 4,
+       "selected": false,
+       "showIcon": false,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "options": [
+       "~deep",
+       "~deep",
+       "~deep",
+       "~deep"
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": false,
+      "optionId": 2,
+      "selected": false,
+      "showIcon": false,
+      "text": "encapsulate cross-cutting behavior"
+     },
+     "showFeedback": true
+    },
+    "idx": 1,
+    "optionId": 2
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 1,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 2,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: multi, fully answered (perfect) from the service": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "comp.showFeedback.set(true)",
+   "feedback.buildFeedbackMessage({\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"}, [{\"displayIndex\":2,\"highlight\":true,\"optionId\":3,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"keep repeated logic in one place\"}], false, false, 0, [{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":3,\"selected\":true,\"showIcon\":true,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}], \"~undef\")",
+   "feedback.setCorrectMessage([{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":3,\"selected\":true,\"showIcon\":true,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}], {\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":0,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":2,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":3,\"o\":{\"act\":false,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false}])",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": false,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "cm",
+     "feedback": "fb",
+     "idx": 2,
+     "options": [
+      {
+       "active": true,
+       "correct": true,
+       "highlight": true,
+       "optionId": 1,
+       "selected": true,
+       "showIcon": true,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": true,
+       "optionId": 2,
+       "selected": true,
+       "showIcon": true,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": true,
+       "optionId": 3,
+       "selected": true,
+       "showIcon": true,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 4,
+       "selected": false,
+       "showIcon": false,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "options": [
+       "~deep",
+       "~deep",
+       "~deep",
+       "~deep"
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 3,
+      "selected": true,
+      "showIcon": true,
+      "text": "keep repeated logic in one place"
+     },
+     "showFeedback": true
+    },
+    "idx": 2,
+    "optionId": 3
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": true,
+     "hl": true,
+     "ic": true,
+     "id": 1,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": true,
+     "ic": true,
+     "id": 2,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": true,
+     "ic": true,
+     "id": 3,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: multi, a wrong pick among the picks": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "lock.unlockAllOptionsForQuestion(0)",
+   "lock.unlockQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "feedback.buildFeedbackMessage({\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"}, [{\"displayIndex\":0,\"highlight\":true,\"optionId\":1,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"}], false, false, 0, [{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}], \"~undef\")",
+   "feedback.setCorrectMessage([{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}], {\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":0,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":2,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":3,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false}])",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "cm",
+     "feedback": "fb",
+     "idx": 0,
+     "options": [
+      {
+       "active": true,
+       "correct": true,
+       "highlight": false,
+       "optionId": 1,
+       "selected": false,
+       "showIcon": false,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": false,
+       "optionId": 2,
+       "selected": false,
+       "showIcon": false,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": false,
+       "optionId": 3,
+       "selected": false,
+       "showIcon": false,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 4,
+       "selected": false,
+       "showIcon": false,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "options": [
+       "~deep",
+       "~deep",
+       "~deep",
+       "~deep"
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": false,
+      "optionId": 1,
+      "selected": false,
+      "showIcon": false,
+      "text": "reuse DOM behavior"
+     },
+     "showFeedback": true
+    },
+    "idx": 0,
+    "optionId": 1
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 1,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 2,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: earned verdict, multi resolved perfect": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "comp.showFeedback.set(true)",
+   "feedback.buildFeedbackMessage({\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"}, [{\"_fromEarnedVerdict\":true,\"_hasWrongPick\":false,\"_restoreExpired\":false,\"_restorePartial\":false,\"active\":true,\"correct\":true,\"displayIndex\":2,\"highlight\":true,\"optionId\":3,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"keep repeated logic in one place\"}], false, false, 0, [{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":3,\"selected\":true,\"showIcon\":true,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}], \"~undef\")",
+   "feedback.setCorrectMessage([{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":3,\"selected\":true,\"showIcon\":true,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}], {\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":0,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":2,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":3,\"o\":{\"act\":false,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false}])",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": false,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "cm",
+     "feedback": "fb",
+     "idx": 2,
+     "options": [
+      {
+       "active": true,
+       "correct": true,
+       "highlight": true,
+       "optionId": 1,
+       "selected": true,
+       "showIcon": true,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": true,
+       "optionId": 2,
+       "selected": true,
+       "showIcon": true,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": true,
+       "optionId": 3,
+       "selected": true,
+       "showIcon": true,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 4,
+       "selected": false,
+       "showIcon": false,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "options": [
+       "~deep",
+       "~deep",
+       "~deep",
+       "~deep"
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 3,
+      "selected": true,
+      "showIcon": true,
+      "text": "keep repeated logic in one place"
+     },
+     "showFeedback": true
+    },
+    "idx": 2,
+    "optionId": 3
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": true,
+     "hl": true,
+     "ic": true,
+     "id": 1,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": true,
+     "ic": true,
+     "id": 2,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": true,
+     "ic": true,
+     "id": 3,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: earned verdict, multi resolved with a wrong pick": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "comp.showFeedback.set(true)",
+   "feedback.buildFeedbackMessage({\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"}, [{\"_fromEarnedVerdict\":true,\"_hasWrongPick\":true,\"_restoreExpired\":false,\"_restorePartial\":false,\"active\":true,\"correct\":true,\"displayIndex\":2,\"highlight\":true,\"optionId\":3,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"keep repeated logic in one place\"}], false, false, 0, [{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":3,\"selected\":true,\"showIcon\":true,\"text\":\"keep repeated logic in one place\"},{\"_restoredFromVerdict\":\"incorrect\",\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":4,\"selected\":true,\"showIcon\":true,\"text\":\"display a new section of UI\"}], \"~undef\")",
+   "feedback.setCorrectMessage([{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":3,\"selected\":true,\"showIcon\":true,\"text\":\"keep repeated logic in one place\"},{\"_restoredFromVerdict\":\"incorrect\",\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":4,\"selected\":true,\"showIcon\":true,\"text\":\"display a new section of UI\"}], {\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":true,\"dis\":true,\"hl\":false,\"i\":0,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":true,\"dis\":true,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":true,\"dis\":true,\"hl\":false,\"i\":2,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":3,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true}])",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": true,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": true,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": true,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "cm",
+     "feedback": "fb",
+     "idx": 2,
+     "options": [
+      {
+       "_restoredFromVerdict": "correct",
+       "active": true,
+       "correct": true,
+       "highlight": true,
+       "optionId": 1,
+       "selected": true,
+       "showIcon": true,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "_restoredFromVerdict": "correct",
+       "active": true,
+       "correct": true,
+       "highlight": true,
+       "optionId": 2,
+       "selected": true,
+       "showIcon": true,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "_restoredFromVerdict": "correct",
+       "active": true,
+       "correct": true,
+       "highlight": true,
+       "optionId": 3,
+       "selected": true,
+       "showIcon": true,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "_restoredFromVerdict": "incorrect",
+       "active": true,
+       "correct": false,
+       "highlight": true,
+       "optionId": 4,
+       "selected": true,
+       "showIcon": true,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "options": [
+       "~deep",
+       "~deep",
+       "~deep",
+       "~deep"
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "_restoredFromVerdict": "correct",
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 3,
+      "selected": true,
+      "showIcon": true,
+      "text": "keep repeated logic in one place"
+     },
+     "showFeedback": true
+    },
+    "idx": 2,
+    "optionId": 3
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": true,
+     "hl": true,
+     "ic": true,
+     "id": 1,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": true,
+     "ic": true,
+     "id": 2,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": true,
+     "ic": true,
+     "id": 3,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": true,
+     "ic": true,
+     "id": 4,
+     "sel": true
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: earned verdict, multi partial": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "selected.hasRevisitDisplay(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "lock.unlockAllOptionsForQuestion(0)",
+   "lock.unlockQuestion(0)",
+   "selected.captureRevisitDisplay(0, [\"reuse dom behavior\",\"encapsulate cross-cutting behavior\"])",
+   "selected.setSelectedOptionsForQuestion(0, [{\"_fromEarnedVerdict\":true,\"_hasWrongPick\":false,\"_restoreExpired\":false,\"_restorePartial\":true,\"active\":true,\"correct\":true,\"displayIndex\":0,\"highlight\":true,\"optionId\":1,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"reuse dom behavior\"},{\"_fromEarnedVerdict\":true,\"_hasWrongPick\":false,\"_restoreExpired\":false,\"_restorePartial\":true,\"active\":true,\"correct\":true,\"displayIndex\":1,\"highlight\":true,\"optionId\":2,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"}])",
+   "selMsg.setOptionsSnapshot[unstubbed]([{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}])",
+   "selMsg.emitFromClick[unstubbed]({\"canonicalOptions\":[{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"index\":0,\"options\":[{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"questionType\":\"~undef\",\"totalQuestions\":1})",
+   "comp.showFeedback.set(true)",
+   "feedback.buildFeedbackMessage({\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"}, [{\"_fromEarnedVerdict\":true,\"_hasWrongPick\":false,\"_restoreExpired\":false,\"_restorePartial\":true,\"active\":true,\"correct\":true,\"displayIndex\":1,\"highlight\":true,\"optionId\":2,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"}], false, false, 0, [{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}], {\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"})",
+   "feedback.setCorrectMessage([{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"_restoredFromVerdict\":\"correct\",\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}], {\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":true,\"dis\":true,\"hl\":false,\"i\":0,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":true,\"dis\":true,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":2,\"o\":{\"act\":false,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":3,\"o\":{\"act\":false,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false}])",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": true,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": true,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": false,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": false,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "cm",
+     "feedback": "fb",
+     "idx": 1,
+     "options": [
+      {
+       "_restoredFromVerdict": "correct",
+       "active": true,
+       "correct": true,
+       "highlight": true,
+       "optionId": 1,
+       "selected": true,
+       "showIcon": true,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "_restoredFromVerdict": "correct",
+       "active": true,
+       "correct": true,
+       "highlight": true,
+       "optionId": 2,
+       "selected": true,
+       "showIcon": true,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "_restoredFromVerdict": "open",
+       "active": true,
+       "correct": true,
+       "highlight": false,
+       "optionId": 3,
+       "selected": false,
+       "showIcon": false,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "_restoredFromVerdict": "open",
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 4,
+       "selected": false,
+       "showIcon": false,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "options": [
+       "~deep",
+       "~deep",
+       "~deep",
+       "~deep"
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "_restoredFromVerdict": "correct",
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 2,
+      "selected": true,
+      "showIcon": true,
+      "text": "encapsulate cross-cutting behavior"
+     },
+     "showFeedback": true
+    },
+    "idx": 1,
+    "optionId": 2
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        1
+       ]
+      }
+     ]
+    ]
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": true,
+     "hl": true,
+     "ic": true,
+     "id": 1,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": true,
+     "ic": true,
+     "id": 2,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: earned verdict, multi partial with a revisit snapshot of other picks": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "selected.hasRevisitDisplay(0)",
+   "selected.getRevisitDisplayTexts[unstubbed](0)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 1,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 2,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: earned verdict, multi expired": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "comp.showFeedback.set(true)",
+   "feedback.buildFeedbackMessage({\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"}, [{\"_fromEarnedVerdict\":true,\"_hasWrongPick\":true,\"_restoreExpired\":true,\"_restorePartial\":false,\"active\":true,\"correct\":true,\"displayIndex\":0,\"highlight\":true,\"optionId\":1,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"reuse dom behavior\"}], false, false, 0, [{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":4,\"selected\":true,\"showIcon\":true,\"text\":\"display a new section of UI\"}], \"~undef\")",
+   "feedback.setCorrectMessage([{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":4,\"selected\":true,\"showIcon\":true,\"text\":\"display a new section of UI\"}], {\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":0,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":2,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":3,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true}])",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "cm",
+     "feedback": "fb",
+     "idx": 0,
+     "options": [
+      {
+       "active": true,
+       "correct": true,
+       "highlight": true,
+       "optionId": 1,
+       "selected": true,
+       "showIcon": true,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": false,
+       "optionId": 2,
+       "selected": false,
+       "showIcon": false,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": false,
+       "optionId": 3,
+       "selected": false,
+       "showIcon": false,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": true,
+       "optionId": 4,
+       "selected": true,
+       "showIcon": true,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "options": [
+       "~deep",
+       "~deep",
+       "~deep",
+       "~deep"
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 1,
+      "selected": true,
+      "showIcon": true,
+      "text": "reuse DOM behavior"
+     },
+     "showFeedback": true
+    },
+    "idx": 0,
+    "optionId": 1
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": true,
+     "hl": true,
+     "ic": true,
+     "id": 1,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 2,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": true,
+     "ic": true,
+     "id": 4,
+     "sel": true
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: earned verdict, single wrong pick": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "lock.unlockAllOptionsForQuestion(0)",
+   "lock.unlockQuestion(0)",
+   "selMsg.setOptionsSnapshot[unstubbed]([{\"_restoredFromVerdict\":\"incorrect\",\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"subscribes and unwraps\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"declares a route\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}])",
+   "selMsg.emitFromClick[unstubbed]({\"canonicalOptions\":[{\"_restoredFromVerdict\":\"incorrect\",\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"subscribes and unwraps\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"declares a route\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}],\"index\":0,\"options\":[{\"_restoredFromVerdict\":\"incorrect\",\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"subscribes and unwraps\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"declares a route\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}],\"questionType\":\"~undef\",\"totalQuestions\":1})",
+   "comp.showFeedback.set(true)",
+   "feedback.buildFeedbackMessage({\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"}, [{\"_fromEarnedVerdict\":true,\"_hasWrongPick\":true,\"_restoreExpired\":false,\"_restoreSingleWrong\":true,\"active\":true,\"correct\":false,\"displayIndex\":0,\"highlight\":true,\"optionId\":1,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"subscribes and unwraps\"}], false, false, 0, [{\"_restoredFromVerdict\":\"incorrect\",\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"subscribes and unwraps\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"declares a route\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}], {\"_restoredFromVerdict\":\"incorrect\",\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"subscribes and unwraps\"})",
+   "feedback.setCorrectMessage([{\"_restoredFromVerdict\":\"incorrect\",\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"subscribes and unwraps\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"declares a route\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"_restoredFromVerdict\":\"open\",\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}], {\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":0,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":1,\"o\":{\"act\":false,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":2,\"o\":{\"act\":false,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":3,\"o\":{\"act\":false,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false}])",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": false,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": false,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": false,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "cm",
+     "feedback": "fb",
+     "idx": 0,
+     "options": [
+      {
+       "_restoredFromVerdict": "incorrect",
+       "active": true,
+       "correct": false,
+       "highlight": true,
+       "optionId": 1,
+       "selected": true,
+       "showIcon": true,
+       "text": "subscribes and unwraps"
+      },
+      {
+       "_restoredFromVerdict": "open",
+       "active": true,
+       "correct": true,
+       "highlight": false,
+       "optionId": 2,
+       "selected": false,
+       "showIcon": false,
+       "text": "declares a route"
+      },
+      {
+       "_restoredFromVerdict": "open",
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 3,
+       "selected": false,
+       "showIcon": false,
+       "text": "creates a module"
+      },
+      {
+       "_restoredFromVerdict": "open",
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 4,
+       "selected": false,
+       "showIcon": false,
+       "text": "compiles a template"
+      }
+     ],
+     "question": {
+      "options": [
+       "~deep",
+       "~deep",
+       "~deep",
+       "~deep"
+      ],
+      "questionText": "What does the async pipe do?"
+     },
+     "selectedOption": {
+      "_restoredFromVerdict": "incorrect",
+      "active": true,
+      "correct": false,
+      "highlight": true,
+      "optionId": 1,
+      "selected": true,
+      "showIcon": true,
+      "text": "subscribes and unwraps"
+     },
+     "showFeedback": true
+    },
+    "idx": 0,
+    "optionId": 1
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": true,
+     "ic": true,
+     "id": 1,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 2,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: earned verdict, single resolved correct": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "comp.showFeedback.set(true)",
+   "feedback.buildFeedbackMessage({\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"}, [{\"_fromEarnedVerdict\":true,\"_hasWrongPick\":false,\"_restoreExpired\":false,\"_restoreSingleWrong\":false,\"active\":true,\"correct\":true,\"displayIndex\":1,\"highlight\":true,\"optionId\":2,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"declares a route\"}], false, false, 0, [{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}], \"~undef\")",
+   "feedback.setCorrectMessage([{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}], {\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":0,\"o\":{\"act\":false,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":2,\"o\":{\"act\":false,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":true,\"hl\":false,\"i\":3,\"o\":{\"act\":false,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false}])",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": false,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": false,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": false,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "cm",
+     "feedback": "fb",
+     "idx": 1,
+     "options": [
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 1,
+       "selected": false,
+       "showIcon": false,
+       "text": "subscribes and unwraps"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": true,
+       "optionId": 2,
+       "selected": true,
+       "showIcon": true,
+       "text": "declares a route"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 3,
+       "selected": false,
+       "showIcon": false,
+       "text": "creates a module"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 4,
+       "selected": false,
+       "showIcon": false,
+       "text": "compiles a template"
+      }
+     ],
+     "question": {
+      "options": [
+       "~deep",
+       "~deep",
+       "~deep",
+       "~deep"
+      ],
+      "questionText": "What does the async pipe do?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 2,
+      "selected": true,
+      "showIcon": true,
+      "text": "declares a route"
+     },
+     "showFeedback": true
+    },
+    "idx": 1,
+    "optionId": 2
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 1,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": true,
+     "ic": true,
+     "id": 2,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: earned verdict, single expired": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "comp.showFeedback.set(true)",
+   "feedback.buildFeedbackMessage({\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"}, [{\"_fromEarnedVerdict\":true,\"_hasWrongPick\":true,\"_restoreExpired\":true,\"_restoreSingleWrong\":false,\"active\":true,\"correct\":false,\"displayIndex\":0,\"highlight\":true,\"optionId\":1,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"subscribes and unwraps\"}], false, false, 0, [{\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}], \"~undef\")",
+   "feedback.setCorrectMessage([{\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}], {\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":0,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":true,\"ic\":true,\"sel\":true},\"sel\":true},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":2,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":3,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false}])",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": true,
+      "ic": true,
+      "sel": true
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "cm",
+     "feedback": "fb",
+     "idx": 0,
+     "options": [
+      {
+       "active": true,
+       "correct": false,
+       "highlight": true,
+       "optionId": 1,
+       "selected": true,
+       "showIcon": true,
+       "text": "subscribes and unwraps"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": false,
+       "optionId": 2,
+       "selected": false,
+       "showIcon": false,
+       "text": "declares a route"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 3,
+       "selected": false,
+       "showIcon": false,
+       "text": "creates a module"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 4,
+       "selected": false,
+       "showIcon": false,
+       "text": "compiles a template"
+      }
+     ],
+     "question": {
+      "options": [
+       "~deep",
+       "~deep",
+       "~deep",
+       "~deep"
+      ],
+      "questionText": "What does the async pipe do?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": false,
+      "highlight": true,
+      "optionId": 1,
+      "selected": true,
+      "showIcon": true,
+      "text": "subscribes and unwraps"
+     },
+     "showFeedback": true
+    },
+    "idx": 0,
+    "optionId": 1
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": true,
+     "ic": true,
+     "id": 1,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 2,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: no selections at all": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 1,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 2,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: the user already clicked (no rehydrate)": {
+  "log": [],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: bindings frozen (no rehydrate)": {
+  "log": [],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: saved selection for another question is ignored": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 1,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 2,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "rehydrate: saved selection matched by option id only": {
+  "log": [
+   "comp.cdRef.markForCheck()",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "lock.unlockAllOptionsForQuestion(0)",
+   "lock.unlockQuestion(0)",
+   "feedback.buildFeedbackMessage({\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"}, [{\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"\"}], false, false, 0, [{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}], \"~undef\")",
+   "feedback.setCorrectMessage([{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"compiles a template\"}], {\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":0,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":2,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":3,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":false},\"sel\":false}])",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "cm",
+     "feedback": "fb",
+     "idx": 1,
+     "options": [
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 1,
+       "selected": false,
+       "showIcon": false,
+       "text": "subscribes and unwraps"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "highlight": false,
+       "optionId": 2,
+       "selected": false,
+       "showIcon": false,
+       "text": "declares a route"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 3,
+       "selected": false,
+       "showIcon": false,
+       "text": "creates a module"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "highlight": false,
+       "optionId": 4,
+       "selected": false,
+       "showIcon": false,
+       "text": "compiles a template"
+      }
+     ],
+     "question": {
+      "options": [
+       "~deep",
+       "~deep",
+       "~deep",
+       "~deep"
+      ],
+      "questionText": "What does the async pipe do?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": false,
+      "optionId": 2,
+      "selected": false,
+      "showIcon": false,
+      "text": "declares a route"
+     },
+     "showFeedback": true
+    },
+    "idx": 1,
+    "optionId": 2
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 1,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 2,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": false
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "generate: fresh question": {
+  "log": [
+   "factory.createBindings({\"ariaLabelPrefix\":\"Option\",\"highlightCorrectAfterIncorrect\":false,\"isDisabled\":\"~fn\",\"isSelected\":\"~fn\",\"onChange\":\"~fn\",\"optionsToDisplay\":[{\"active\":true,\"correct\":false,\"disabled\":false,\"highlight\":false,\"optionId\":1,\"showIcon\":false,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"disabled\":false,\"highlight\":false,\"optionId\":2,\"showIcon\":false,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"disabled\":false,\"highlight\":false,\"optionId\":3,\"showIcon\":false,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"disabled\":false,\"highlight\":false,\"optionId\":4,\"showIcon\":false,\"text\":\"compiles a template\"}],\"shouldResetBackground\":false,\"showFeedback\":false,\"showFeedbackForOption\":{},\"type\":\"single\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":0,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":\"~undef\"},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":\"~undef\"},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":2,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":\"~undef\"},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":3,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":\"~undef\"},\"sel\":false}])",
+   "comp.optionBindingsQuestionIndex.set(0)",
+   "comp.rehydrateUiFromState(\"generateOptionBindings\")",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.showOptions.set(true)",
+   "comp.renderReady.set(true)",
+   "comp.markRenderReady(\"Bindings refreshed\")",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "generate: user already clicked with bindings present (no-op)": {
+  "log": [],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "generate: revisit of a resolved question": {
+  "log": [
+   "factory.createBindings({\"ariaLabelPrefix\":\"Option\",\"highlightCorrectAfterIncorrect\":false,\"isDisabled\":\"~fn\",\"isSelected\":\"~fn\",\"onChange\":\"~fn\",\"optionsToDisplay\":[{\"active\":true,\"correct\":true,\"disabled\":false,\"highlight\":false,\"optionId\":1,\"showIcon\":false,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"disabled\":false,\"highlight\":false,\"optionId\":2,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"disabled\":false,\"highlight\":false,\"optionId\":3,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"disabled\":false,\"highlight\":false,\"optionId\":4,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"shouldResetBackground\":false,\"showFeedback\":false,\"showFeedbackForOption\":{},\"type\":\"multiple\"})",
+   "comp.optionBindings.set([{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":0,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":\"~undef\"},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":\"~undef\"},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":2,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":\"~undef\"},\"sel\":false},{\"chk\":false,\"cor\":false,\"dis\":false,\"hl\":false,\"i\":3,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":\"~undef\"},\"sel\":false}])",
+   "comp.optionBindingsQuestionIndex.set(0)",
+   "comp.rehydrateUiFromState(\"generateOptionBindings\")",
+   "resolution.resolveQuestionState(0, {\"includeSelections\":false})",
+   "comp.rebuildShowFeedbackMapFromBindings()",
+   "comp.showOptions.set(true)",
+   "comp.renderReady.set(true)",
+   "comp.markRenderReady(\"Bindings refreshed\")",
+   "comp.cdRef.markForCheck()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": false,
+     "ic": false,
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": false,
+     "ic": false,
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "synchronize: no options, nothing selected": {
+  "log": [
+   "comp.optionBindings.set([])"
+  ],
+  "state": {
+   "bindings": [],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "synchronize: options present": {
+  "log": [],
+  "state": {
+   "bindings": [],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "setOptionBindingsIfChanged: new ids": {
+  "log": [
+   "comp.optionBindings.set([{\"chk\":\"~undef\",\"cor\":null,\"dis\":false,\"hl\":\"~undef\",\"i\":0,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":\"~undef\"},\"sel\":false},{\"chk\":\"~undef\",\"cor\":null,\"dis\":false,\"hl\":\"~undef\",\"i\":1,\"o\":{\"act\":true,\"cor\":true,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":\"~undef\"},\"sel\":false},{\"chk\":\"~undef\",\"cor\":null,\"dis\":false,\"hl\":\"~undef\",\"i\":2,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":\"~undef\"},\"sel\":false},{\"chk\":\"~undef\",\"cor\":null,\"dis\":false,\"hl\":\"~undef\",\"i\":3,\"o\":{\"act\":true,\"cor\":false,\"fb\":\"~undef\",\"hl\":false,\"ic\":false,\"sel\":\"~undef\"},\"sel\":false}])",
+   "comp.showOptions.set(true)",
+   "comp.rehydrateUiFromState(\"setOptionBindingsIfChanged\")"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": "~undef",
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "hl": "~undef",
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": "~undef",
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "hl": "~undef",
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": "~undef",
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "hl": "~undef",
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": "~undef",
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "hl": "~undef",
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "setOptionBindingsIfChanged: same ids (no change)": {
+  "log": [
+   "comp.showOptions.set(true)",
+   "comp.rehydrateUiFromState(\"setOptionBindingsIfChanged\")"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": false,
+      "ic": false,
+      "sel": "~undef"
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "buildSharedOptionConfig: single": {
+  "log": [
+   "optionService.keyOf({\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"}, 1)",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "result({\"correctMessage\":\"correct\",\"currentQuestion\":{\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"explanationText\":\"\",\"feedback\":\"\",\"highlight\":false,\"highlightCorrectAfterIncorrect\":false,\"idx\":1,\"isAnswerCorrect\":false,\"isOptionSelected\":true,\"option\":{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":true,\"showIcon\":false,\"text\":\"declares a route\"},\"optionsToDisplay\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"selectedOption\":null,\"selectedOptionIndex\":-1,\"shouldResetBackground\":true,\"showCorrectMessage\":true,\"showExplanation\":false,\"showFeedback\":false,\"showFeedbackForOption\":{},\"type\":\"single\"})"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "buildSharedOptionConfig: multi with a selection": {
+  "log": [
+   "optionService.keyOf({\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"}, 0)",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "selected.getSelectedOptionsForQuestion(0)",
+   "result({\"correctMessage\":\"correct\",\"currentQuestion\":{\"options\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"},\"explanationText\":\"\",\"feedback\":\"\",\"highlight\":false,\"highlightCorrectAfterIncorrect\":false,\"idx\":0,\"isAnswerCorrect\":false,\"isOptionSelected\":true,\"option\":{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":1,\"selected\":true,\"showIcon\":false,\"text\":\"reuse DOM behavior\"},\"optionsToDisplay\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"selectedOption\":null,\"selectedOptionIndex\":-1,\"shouldResetBackground\":true,\"showCorrectMessage\":true,\"showExplanation\":false,\"showFeedback\":false,\"showFeedbackForOption\":{},\"type\":\"multiple\"})"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "getInlineFeedbackConfig: anchored feedback display": {
+  "log": [
+   "clickHandler.resolveCorrectIndices({\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"}, 0, \"~fn\", \"~fn\")",
+   "result({\"correctMessage\":\"\",\"feedback\":\"No\",\"idx\":0,\"isCorrect\":false,\"options\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"question\":null,\"selectedOption\":{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},\"showFeedback\":true})"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": true
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "No",
+     "idx": 0,
+     "isCorrect": false,
+     "options": [
+      {
+       "active": true,
+       "correct": false,
+       "optionId": 1,
+       "text": "subscribes and unwraps"
+      },
+      {
+       "active": true,
+       "correct": true,
+       "optionId": 2,
+       "text": "declares a route"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "optionId": 3,
+       "text": "creates a module"
+      },
+      {
+       "active": true,
+       "correct": false,
+       "optionId": 4,
+       "text": "compiles a template"
+      }
+     ],
+     "question": null,
+     "selectedOption": {
+      "active": true,
+      "correct": false,
+      "optionId": 1,
+      "text": "subscribes and unwraps"
+     },
+     "showFeedback": true
+    },
+    "idx": 0,
+    "optionId": 1
+   },
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "getInlineFeedbackConfig: no anchor": {
+  "log": [
+   "result(null)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "getInlineFeedbackConfig: timer expired": {
+  "log": [
+   "result(null)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "getOptionBindings: radio and checkbox": {
+  "log": [
+   "single({\"active\":true,\"allOptions\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"appHighlightInputType\":\"radio\",\"appHighlightReset\":false,\"appResetBackground\":false,\"aqpHighlightOption\":false,\"ariaLabel\":\"Option 2\",\"change\":\"~fn\",\"checked\":false,\"disabled\":false,\"feedback\":\"No feedback available\",\"highlightCorrect\":false,\"highlightCorrectAfterIncorrect\":false,\"highlightIncorrect\":false,\"index\":1,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":true,\"feedback\":\"No feedback available\",\"optionId\":2,\"text\":\"declares a route\"},\"optionsToDisplay\":[{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"showFeedback\":false,\"showFeedbackForOption\":{},\"type\":\"single\"})",
+   "multi({\"active\":true,\"allOptions\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"appHighlightInputType\":\"checkbox\",\"appHighlightReset\":false,\"appResetBackground\":false,\"aqpHighlightOption\":false,\"ariaLabel\":\"Option 1\",\"change\":\"~fn\",\"checked\":false,\"disabled\":false,\"feedback\":\"No feedback available\",\"highlightCorrect\":false,\"highlightCorrectAfterIncorrect\":false,\"highlightIncorrect\":false,\"index\":0,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":true,\"feedback\":\"No feedback available\",\"optionId\":1,\"text\":\"reuse DOM behavior\"},\"optionsToDisplay\":[{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"showFeedback\":false,\"showFeedbackForOption\":{},\"type\":\"multiple\"})"
+  ],
+  "state": {
+   "bindings": [],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "syncSelectedFlags: picked options flagged": {
+  "log": [],
+  "state": {
+   "bindings": [
+    {
+     "chk": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": false
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": false
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "forceDisableAllOptions then clear": {
+  "log": [
+   "comp.clickService.updateBindingSnapshots()",
+   "comp.cdRef.markForCheck()",
+   "after force(true)",
+   "lock.unlockQuestion(0)",
+   "comp.clickService.updateBindingSnapshots()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ },
+ "markRenderReady: ready and not ready": {
+  "log": [
+   "comp.renderReady.set(true)",
+   "comp.renderReadyChange.emit(true)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 0,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 1,
+     "o": {
+      "act": true,
+      "cor": true,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 2,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    },
+    {
+     "chk": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "hl": false,
+     "i": 3,
+     "o": {
+      "act": true,
+      "cor": false,
+      "fb": "~undef",
+      "hl": "~undef",
+      "ic": "~undef",
+      "sel": "~undef"
+     },
+     "sel": false
+    }
+   ],
+   "feedbackConfigs": {},
+   "feedbackDisplay": null,
+   "forceDisableAll": false,
+   "multiSelect": {
+    "map": []
+   },
+   "options": [
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 1,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": true,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 2,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 3,
+     "sel": "~undef"
+    },
+    {
+     "act": true,
+     "cor": false,
+     "hl": "~undef",
+     "ic": "~undef",
+     "id": 4,
+     "sel": "~undef"
+    }
+   ],
+   "session": [],
+   "showFeedbackForOption": {}
+  }
+ }
+}
