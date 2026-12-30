@@ -148,9 +148,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   readonly typeInput = input<'single' | 'multiple'>('single');
   readonly config = input<SharedOptionConfig | undefined>(undefined);
   readonly highlightCorrectAfterIncorrect = input<boolean>(false);
-  readonly quizQuestionComponentOnOptionClicked = input<
-    ((option: SelectedOption, index: number) => void) | undefined
-  >(undefined);
   readonly optionBindingsInput = input<OptionBindings[]>([]);
   /** The question the pushed bindings were built for; null/undefined if unknown. */
   readonly optionBindingsOwnerInput = input<number | null | undefined>(
@@ -499,10 +496,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     this.clickService.preserveOptionHighlighting(this);
   }
 
-  initializeFromConfig(): void {
-    this.initService.initializeFromConfig(this);
-  }
-
   public setOptionBindingsIfChanged(newOptions: Option[]): void {
     this.bindingService.setOptionBindingsIfChanged(this, newOptions);
   }
@@ -520,21 +513,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     // Return the pre-computed state from the binding snapshot if available/trusted,
     // otherwise re-compute for robust click guarding.
     return this.computeDisabledState(binding.option, index);
-  }
-
-  public updateOptionAndUI(
-    optionBinding: OptionBindings,
-    index: number,
-    event: MatCheckboxChange | MatRadioChange,
-    existingCtx?: OptionUiSyncContext
-  ): void {
-    this.clickService.updateOptionAndUI(
-      this,
-      optionBinding,
-      index,
-      event,
-      existingCtx
-    );
   }
 
   public resolveInteractionType(): 'single' | 'multiple' {
@@ -582,30 +560,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     });
   }
 
-  displayFeedbackForOption(
-    option: SelectedOption,
-    index: number,
-    optionId: number
-  ): void {
-    this.orchestrator.runDisplayFeedbackForOption(
-      this,
-      option,
-      index,
-      optionId
-    );
-  }
-
-  generateFeedbackConfig(
-    option: SelectedOption,
-    selectedIndex: number
-  ): FeedbackProps {
-    return this.feedbackManager.generateFeedbackConfig(
-      option,
-      selectedIndex,
-      this.buildFeedbackContext()
-    );
-  }
-
   public resetUIForNewQuestion(): void {
     this.orchestrator.runResetUIForNewQuestion(this);
   }
@@ -620,14 +574,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
 
   public generateOptionBindings(): void {
     this.bindingService.generateOptionBindings(this);
-  }
-
-  getFeedbackBindings(option: Option, idx: number): FeedbackProps {
-    return this.feedbackManager.getFeedbackBindings(
-      option,
-      idx,
-      this.buildFeedbackContext()
-    );
   }
 
   initializeOptionBindings(): void {
