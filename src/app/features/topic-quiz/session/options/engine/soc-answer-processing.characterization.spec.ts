@@ -7,6 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
 import { SocAnswerProcessingService } from './soc-answer-processing.service';
+import { AutoRevealService } from './answer-processing/auto-reveal.service';
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { FeedbackService } from '@features/topic-quiz/session/services/feedback/feedback.service';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
@@ -150,7 +151,7 @@ function reveal(name: string, texts: string[], correctCount: number, q: string, 
     verdictState = state(v);
     correctTexts = texts.slice(0, correctCount);
     const comp = makeComp(texts, correctCount, q, picked);
-    (svc as any).triggerAllIncorrectsExhaustedAutoReveal(comp, clicked, 0, 0);
+    (TestBed.inject(AutoRevealService) as any).triggerAllIncorrectsExhaustedAutoReveal(comp, clicked, 0, 0);
     return comp;
   });
 }

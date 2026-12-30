@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
 import { SocAnswerProcessingService } from './soc-answer-processing.service';
+import { AutoRevealService } from './answer-processing/auto-reveal.service';
 import { AnswerFetService } from './answer-processing/answer-fet.service';
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { FeedbackService } from '@features/topic-quiz/session/services/feedback/feedback.service';
@@ -257,7 +258,7 @@ describe('auto-reveal does not manufacture completion', () => {
     // deliberately records no answer state, so a question the user got WRONG is
     // never marked finished. Pinning that here because a comment claiming the
     // opposite previously misdirected a whole migration.
-    (service as any).applyAutoRevealBindings(
+    (TestBed.inject(AutoRevealService) as any).applyAutoRevealBindings(
       c,
       c.optionBindings(),
       new Set([0, 2]),

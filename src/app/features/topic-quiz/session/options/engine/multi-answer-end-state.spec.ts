@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
 import { SocAnswerProcessingService } from './soc-answer-processing.service';
+import { AutoRevealService } from './answer-processing/auto-reveal.service';
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { FeedbackService } from '@features/topic-quiz/session/services/feedback/feedback.service';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
@@ -147,7 +148,7 @@ beforeEach(() => {
 
 /** Picked options 0 and 1 earlier, just clicked 3. Correct set is {0,1,2}. */
 const runMultiEndState = (comp: any) =>
-  (service as any).applyAutoRevealBindings(
+  (TestBed.inject(AutoRevealService) as any).applyAutoRevealBindings(
     comp,
     comp.optionBindings(),
     new Set([0, 1, 2]),
@@ -212,7 +213,7 @@ describe('the single-answer reveal is untouched', () => {
     // No multi flag: the single-answer shape, where the reveal is the point —
     // the user eliminated every other option, so there is nothing left to give
     // away.
-    (service as any).applyAutoRevealBindings(
+    (TestBed.inject(AutoRevealService) as any).applyAutoRevealBindings(
       c,
       c.optionBindings(),
       new Set([0]),
