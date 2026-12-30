@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
 import { SocAnswerProcessingService } from './soc-answer-processing.service';
+import { AnswerFetService } from './answer-processing/answer-fet.service';
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { FeedbackService } from '@features/topic-quiz/session/services/feedback/feedback.service';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
@@ -195,7 +196,7 @@ describe('the click records the answer but never completes the question', () => 
 
 describe('single-answer resolution does not pollute multi-answer state', () => {
   it('the SINGLE path is RESOLVED but neither complete nor perfect', () => {
-    (service as any).scoreAndOpenFet(makeComp(), IDX, IDX, false);
+    TestBed.inject(AnswerFetService).scoreAndOpenFet(makeComp() as any, IDX, IDX, false);
 
     // The distinction the old union could not express: a single-answer question
     // is answered without any multi-answer question being finished.
@@ -205,7 +206,7 @@ describe('single-answer resolution does not pollute multi-answer state', () => {
   });
 
   it('the MULTI path records RESOLVED, and defers completion to the verdict', () => {
-    (service as any).scoreAndOpenFet(makeComp(), IDX, IDX, true);
+    TestBed.inject(AnswerFetService).scoreAndOpenFet(makeComp() as any, IDX, IDX, true);
 
     expect(resolved()).toBe(true);
     expect(completion()).toBeUndefined();
