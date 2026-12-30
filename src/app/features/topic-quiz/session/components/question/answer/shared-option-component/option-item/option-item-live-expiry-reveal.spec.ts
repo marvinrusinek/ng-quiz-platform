@@ -1,4 +1,5 @@
 import { OptionItemComponent } from './option-item.component';
+import { wireItem } from './helpers/option-item-test-kit';
 
 /**
  * BUG (found in the #87 manual test, pre-existing): TypeScript Q1 (single answer). Pick a WRONG option, let the timer expire. The wrong pick stays red, the correct option gets
@@ -16,11 +17,8 @@ function make(opts: { stamped: boolean; clicked?: boolean; cssClasses: Record<st
     _timerExpiredStamped: opts.stamped,
     _timerExpiredStampedForIndex: 0
   });
-  c._userHasClicked = opts.clicked ?? false;
   c.currentQuestionIndex = () => 0;
-  c.feedbackPolicy = { isDeferred: () => false };
-  c.resolveQuestionIndex = () => 0;
-  c.questionResolution = {
+  const questionResolution = {
     resolveQuestionState: () => ({
       fullyResolvedCorrect: false,
       fullyResolvedWrong: true, // a wrong single-answer pick sets the dot to "wrong"
@@ -31,9 +29,16 @@ function make(opts: { stamped: boolean; clicked?: boolean; cssClasses: Record<st
     }),
     isEarlierWrongSinglePick: () => false
   };
-  c.selectedOptionService = { hasRevisitDisplay: () => false };
-  c.timerState = { isStamped: () => opts.stamped, isStampedCorrect: () => false };
-  return c;
+  return wireItem(
+    c,
+    {
+      quizService: { resolveActiveQuestionIndex: () => 0, currentQuestionIndex: 0 },
+      questionResolution,
+      selectedOptionService: { hasRevisitDisplay: () => false },
+      timerState: { isStamped: () => opts.stamped, isStampedCorrect: () => false, isExpiredForQuestion: () => false }
+    },
+    { userHasClicked: opts.clicked ?? false }
+  );
 }
 const on = (o: Record<string, boolean>) => Object.entries(o).filter(([, v]) => v).map(([k]) => k).sort();
 

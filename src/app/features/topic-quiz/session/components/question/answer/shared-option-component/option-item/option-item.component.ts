@@ -21,24 +21,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Option, SelectedOption, SharedOptionConfig } from '@shared/models';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
-import { OptionService } from '@features/topic-quiz/session/options/view/option.service';
-import { QuestionResolutionService } from '@features/topic-quiz/session/options/engine/question-resolution.service';
-import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
-import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
+import { OptionItemFactsService } from '@features/topic-quiz/session/options/view/option-item-facts.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
-import { FeedbackPolicyService } from '@core/feedback/feedback-policy.service';
 
-import { OptionItemTimerStateService } from '@features/topic-quiz/session/options/view/option-item-timer-state.service';
-
-import {
-  hasAuthorizedCorrectSelection as hasAuthCorrectSelection,
-  currentOptionCorrectness as optCorrectness,
-  isCurrentOptionCorrect as isOptCorrect,
-  isTimeoutRevealAuthorized
-} from './helpers/option-item-correctness';
-import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
-import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
+import { isTimeoutRevealAuthorized } from './helpers/option-item-correctness';
+import { OptionItemFacts, type OptionItemState } from './helpers/option-item-facts';
 import { isSelectedForCurrentQuestion as isSelForCurrentQ } from './helpers/option-item-selection-matcher';
 
 import { norm } from '@shared/utils/text-norm';
@@ -84,18 +72,12 @@ export interface OptionUIEvent {
 })
 export class OptionItemComponent implements OnInit {
   // ── injects ─────────────────────────────────────────────────────
-  private readonly optionService = inject(OptionService);
-  private readonly questionResolution = inject(QuestionResolutionService);
-  private readonly quizService = inject(QuizService);
-  private readonly resolutionState = inject(QuestionResolutionStateService);
   /** Declared question type (single vs multi) — NOT derived from the answer key. */
-  private readonly typeRegistry = inject(TopicQuizTypeRegistry);
   /** Correctness authority for per-option highlighting. */
-  private readonly verdicts = inject(QuestionVerdictService);
+  private readonly factsService = inject(OptionItemFactsService);
+  private readonly ports = this.factsService.ports;
   private readonly selectedOptionService = inject(SelectedOptionService);
   private readonly timerService = inject(TimerService);
-  private readonly timerState = inject(OptionItemTimerStateService);
-  private readonly feedbackPolicy = inject(FeedbackPolicyService);
   private readonly cdRef = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -133,22 +115,26 @@ export class OptionItemComponent implements OnInit {
   // fail to appear/clear on click. Methods re-evaluate every CD pass.
 
   // ── remaining variables ─────────────────────────────────────────
-  private _wasSelected = false;
-  private _lastQuestionIndex = -1;
   // Tracks whether this component instance has seen a real user click.
   // Used to gate destructive visual-state clears in the question-change
   // effect below: on refresh the parent may briefly emit
   // currentQuestionIndex=0 before the real index resolves, and the second
   // run would wipe the refresh-restored state if we cleared unconditionally.
-  private _userHasClicked = false;
   // Tracks whether the timer expired for the current question. Used to
   // clear timer-expiry highlighting on question change even when the
   // user never clicked an option (_userHasClicked is false).
-  private _wasTimerExpired = false;
   // Direct timer expiry flag — set by subscribing to timerService.expired$
   // directly, bypassing the parent OnPush binding chain.
-  private _directTimerExpired = false;
-  private _directTimerExpiredForIndex = -1;
+
+  /** The per-instance state of this option item. One holder, shared BY REFERENCE with every facts snapshot (a decision may change it mid-cascade). */
+  readonly state: OptionItemState = {
+    wasSelected: false,
+    userHasClicked: false,
+    wasTimerExpired: false,
+    directTimerExpired: false,
+    directTimerExpiredForIndex: -1,
+    lastQuestionIndex: -1
+  };
 
   constructor() {
     // Question-change cleanup. Replaces the prior ngOnChanges
@@ -159,23 +145,23 @@ export class OptionItemComponent implements OnInit {
       const nextQuestionIndex = Number(this.currentQuestionIndex() ?? -1);
       if (
         !Number.isFinite(nextQuestionIndex) ||
-        nextQuestionIndex === this._lastQuestionIndex
+        nextQuestionIndex === this.state.lastQuestionIndex
       )
         return;
       // Always clear the _wasSelected latch on question change.
       // _wasSelected is per-visit click evidence; carrying it across
       // questions (including restart) wrongly persists highlights.
-      this._wasSelected = false;
+      this.state.wasSelected = false;
       // Clear additional stale state when navigating AWAY from a question
       // the user actually interacted with. Gated separately so we don't
       // wipe binding flags on a fresh first-visit.
       if (
-        this._lastQuestionIndex !== -1 &&
-        (this._userHasClicked || this._wasTimerExpired)
+        this.state.lastQuestionIndex !== -1 &&
+        (this.state.userHasClicked || this.state.wasTimerExpired)
       ) {
-        this._wasTimerExpired = false;
-        this._directTimerExpired = false;
-        this._directTimerExpiredForIndex = -1;
+        this.state.wasTimerExpired = false;
+        this.state.directTimerExpired = false;
+        this.state.directTimerExpiredForIndex = -1;
         const b = this.binding();
         if (b) {
           b.isSelected = false;
@@ -187,14 +173,14 @@ export class OptionItemComponent implements OnInit {
             b.option.showIcon = false;
           }
         }
-        this._userHasClicked = false;
+        this.state.userHasClicked = false;
       }
-      this._lastQuestionIndex = nextQuestionIndex;
+      this.state.lastQuestionIndex = nextQuestionIndex;
     });
 
     // shouldResetBackground reset. Truthy → clear sticky highlight latch.
     effect(() => {
-      if (this.shouldResetBackground()) this._wasSelected = false;
+      if (this.shouldResetBackground()) this.state.wasSelected = false;
     });
 
     // Latch timer expiry so the question-change effect's cleanup branch
@@ -203,8 +189,8 @@ export class OptionItemComponent implements OnInit {
     effect(() => {
       // Touch the timerExpired input so this effect re-runs on changes.
       this.timerExpired();
-      if (this.isTimerExpiredForThisQuestion() && !this._wasTimerExpired) {
-        this._wasTimerExpired = true;
+      if (this.isTimerExpiredForThisQuestion() && !this.state.wasTimerExpired) {
+        this.state.wasTimerExpired = true;
       }
     });
 
@@ -214,8 +200,8 @@ export class OptionItemComponent implements OnInit {
     // transient init paths (processOptionBindings, generateOptionBindings)
     // from latching highlights on options the user never clicked.
     effect(() => {
-      if (this.binding()?.isSelected && this._userHasClicked) {
-        this._wasSelected = true;
+      if (this.binding()?.isSelected && this.state.userHasClicked) {
+        this.state.wasSelected = true;
       }
     });
 
@@ -234,15 +220,15 @@ export class OptionItemComponent implements OnInit {
     this.timerService.expired$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        this._directTimerExpired = true;
-        this._directTimerExpiredForIndex =
+        this.state.directTimerExpired = true;
+        this.state.directTimerExpiredForIndex =
           this.timerService.expiredForQuestionIndexSig();
         this.cdRef.markForCheck();
       });
   }
 
   getOptionDisplayText(): string {
-    return this.optionService.getOptionDisplayText(
+    return this.ports.optionService.getOptionDisplayText(
       this.binding().option,
       this.displayIndex()
     );
@@ -250,7 +236,7 @@ export class OptionItemComponent implements OnInit {
 
   /** The accessible name of the control: the display text, with a symbol-only option spelled out (":" -> "1. colon"). */
   getOptionAccessibleName(): string {
-    return this.optionService.getOptionAccessibleName(
+    return this.ports.optionService.getOptionAccessibleName(
       this.binding().option,
       this.displayIndex()
     );
@@ -258,7 +244,7 @@ export class OptionItemComponent implements OnInit {
 
   getOptionIcon(): string {
     // Interview Mode: never reveal correct/incorrect icons during the interview.
-    if (this.feedbackPolicy.isDeferred()) {
+    if (this.ports.feedbackPolicy.isDeferred()) {
       return '';
     }
     // AUTO-REVEAL backup: persistent custom flag wins over any state that
@@ -300,7 +286,7 @@ export class OptionItemComponent implements OnInit {
   isRestoredFromVerdict(): boolean {
     return (
       !!(this.binding()?.option as { _restoredFromVerdict?: string } | undefined)
-        ?._restoredFromVerdict && !this._userHasClicked
+        ?._restoredFromVerdict && !this.state.userHasClicked
     );
   }
 
@@ -312,7 +298,7 @@ export class OptionItemComponent implements OnInit {
     // NEUTRAL "selected" marker for THIS question's saved selection (authoritative
     // per current index — never the possibly-stale binding flag). No right/wrong
     // signal (colors, icons, correct/incorrect classes all off).
-    if (this.feedbackPolicy.isDeferred()) {
+    if (this.ports.feedbackPolicy.isDeferred()) {
       return {
         ...classes,
         'correct-option': false,
@@ -445,7 +431,7 @@ export class OptionItemComponent implements OnInit {
         classes['incorrect-option']
       ) ||
       !!this.binding().isSelected ||
-      this._wasSelected
+      this.state.wasSelected
     );
   }
 
@@ -455,7 +441,7 @@ export class OptionItemComponent implements OnInit {
     const wasSelected =
       this.binding()?.isSelected ||
       !!this.binding()?.option?.highlight ||
-      this._wasSelected ||
+      this.state.wasSelected ||
       this.isSelectedForCurrentQuestion();
 
     const showCorrect = this.shouldShowCorrectOnTimeout();
@@ -496,7 +482,7 @@ export class OptionItemComponent implements OnInit {
     // Green may still appear on an unselected option: that is the reveal.
     const wasSelected =
       this.binding()?.isSelected === true ||
-      this._wasSelected === true ||
+      this.state.wasSelected === true ||
       this.isSelectedForCurrentQuestion();
 
     // NEITHER CLASS WHILE UNKNOWN.
@@ -538,12 +524,12 @@ export class OptionItemComponent implements OnInit {
       const option = this.binding()?.option;
       if (!option?.text) return null;
       const qIdx = this.resolveQuestionIndex();
-      if (!isTimeoutRevealAuthorized(this.quizService, qIdx, this.verdicts))
+      if (!isTimeoutRevealAuthorized(this.ports.quizService, qIdx, this.ports.verdicts))
         return null;
-      const quizId = (this.quizService as any)?.quizId as string | undefined;
-      const questionText = questionTextForDisplayIndex(this.quizService, qIdx);
+      const quizId = (this.ports.quizService as any)?.quizId as string | undefined;
+      const questionText = questionTextForDisplayIndex(this.ports.quizService, qIdx);
       if (!quizId || !questionText) return null;
-      const own = this.verdicts.verdictForOption(quizId, questionText, option.text);
+      const own = this.ports.verdicts.verdictForOption(quizId, questionText, option.text);
       const picked = own !== null;
       const correct = this.currentOptionCorrectness() === true;
       return {
@@ -569,12 +555,12 @@ export class OptionItemComponent implements OnInit {
       const option = this.binding()?.option;
       if (!option?.text) return null;
       const { earlierPickVerdicts, isMultiAnswer } =
-        this.questionResolution.resolveQuestionState(
+        this.ports.questionResolution.resolveQuestionState(
           this.resolveQuestionIndex(),
           { includeWrongDetection: true }
         );
       if (
-        !this.questionResolution.isEarlierWrongSinglePick(
+        !this.ports.questionResolution.isEarlierWrongSinglePick(
           option,
           isMultiAnswer,
           earlierPickVerdicts
@@ -652,7 +638,7 @@ export class OptionItemComponent implements OnInit {
         | 'unselected'
         | 'open'
         | undefined;
-      if (restoredFromVerdict && !this._userHasClicked) {
+      if (restoredFromVerdict && !this.state.userHasClicked) {
         return this.getRestoredFromVerdictClasses(
           classes,
           restoredFromVerdict,
@@ -667,7 +653,7 @@ export class OptionItemComponent implements OnInit {
         fullyResolvedWrong,
         revealedCorrectOptionTexts,
         selectedVerdicts
-      } = this.questionResolution.resolveQuestionState(questionIndex, {
+      } = this.ports.questionResolution.resolveQuestionState(questionIndex, {
         includeWrongDetection: true
       });
 
@@ -688,7 +674,7 @@ export class OptionItemComponent implements OnInit {
       // re-engages live interaction. This snapshot never feeds the auto-reveal,
       // so restoring it can't trigger the "all incorrects selected" reveal.
       if (
-        !this._userHasClicked &&
+        !this.state.userHasClicked &&
         this.selectedOptionService.hasRevisitDisplay(questionIndex)
       ) {
         return this.getPartialRevisitClasses(
@@ -703,7 +689,7 @@ export class OptionItemComponent implements OnInit {
       // stamp), and the stamp has already given the correct option its correct-option class. Clearing it here removed that green from the option the player never clicked.
       if (
         fullyResolvedWrong &&
-        !this._userHasClicked &&
+        !this.state.userHasClicked &&
         !this.isTimerStamped()
       ) {
         return this.clearRevisitClasses(classes);
@@ -734,7 +720,7 @@ export class OptionItemComponent implements OnInit {
     questionIndex: number
   ): { [key: string]: boolean } {
     const isCanonCorrectHere =
-      this.questionResolution.isOptionInRevealedCorrectSet(
+      this.ports.questionResolution.isOptionInRevealedCorrectSet(
         option,
         revealedCorrectOptionTexts
       );
@@ -823,7 +809,7 @@ export class OptionItemComponent implements OnInit {
       return this.clearRevisitClasses(classes);
     }
 
-    const verdict = this.questionResolution.selectedVerdictForOption(
+    const verdict = this.ports.questionResolution.selectedVerdictForOption(
       option,
       selectedVerdicts
     );
@@ -850,8 +836,8 @@ export class OptionItemComponent implements OnInit {
     questionIndex: number
   ): boolean {
     if (
-      this._wasSelected ||
-      this._userHasClicked ||
+      this.state.wasSelected ||
+      this.state.userHasClicked ||
       !!this.binding()?.option?.showIcon ||
       !!this.binding()?.option?.highlight
     ) {
@@ -895,7 +881,7 @@ export class OptionItemComponent implements OnInit {
     }
 
     const _qIdx =
-      this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
+      this.activeQuestionIndex();
 
     // A genuinely expired question stays LOCKED for the rest of the session,
     // live or revisited — the reveal (colors) is momentary, but "the clock
@@ -903,7 +889,7 @@ export class OptionItemComponent implements OnInit {
     // Previous round trip back to an expired-but-unanswered question left it
     // fully interactive again: clicking submitted a fresh, late pick against
     // a question that had already timed out.
-    if (this.timerState.hasQuestionEverExpired(_qIdx)) {
+    if (this.ports.timerState.hasQuestionEverExpired(_qIdx)) {
       return true;
     }
 
@@ -940,10 +926,10 @@ export class OptionItemComponent implements OnInit {
     try {
       const _qIdxRev = this.resolveQuestionIndex();
 
-      const res = this.questionResolution.resolveQuestionState(_qIdxRev);
+      const res = this.ports.questionResolution.resolveQuestionState(_qIdxRev);
       if (res.fullyResolvedCorrect) {
         const isCanonCorrectHere =
-          this.questionResolution.isOptionInRevealedCorrectSet(
+          this.ports.questionResolution.isOptionInRevealedCorrectSet(
             this.binding()?.option,
             res.revealedCorrectOptionTexts
           );
@@ -971,24 +957,10 @@ export class OptionItemComponent implements OnInit {
     const _type = this.type();
     if (_type === 'multiple' || !this.binding()?.option?.text) return _type;
 
-    const declared = this.typeRegistry.isMultiAnswer(
+    const declared = this.ports.typeRegistry.isMultiAnswer(
       this.questionTextAt(_qIdx)
     );
     return declared === true ? 'multiple' : _type;
-  }
-
-  /** The question text at a display index, shuffle-safe. */
-  private questionTextAt(qIdx: number): string | undefined {
-    return (
-      (this.quizService as any)?.getQuestionsInDisplayOrder?.()?.[qIdx]
-        ?.questionText ??
-      (this.quizService as any)?.questions?.[qIdx]?.questionText
-    );
-  }
-
-  /** @see hasAuthorizedCorrectSelection — the single-answer lock authority. */
-  private hasAuthorizedCorrectSelection(qIdx: number): boolean {
-    return hasAuthCorrectSelection(this.quizService, qIdx, this.verdicts);
   }
 
   // For MULTIPLE mode, disable purely by data: when the user has
@@ -1002,7 +974,7 @@ export class OptionItemComponent implements OnInit {
       return true;
     }
 
-    if (this.resolutionState.isMultiAnswerComplete(_qIdx)) {
+    if (this.ports.resolutionState.isMultiAnswerComplete(_qIdx)) {
       // Read both signals directly — registers template dependencies so this
       // OnPush component re-renders when selections change.
       const selectionsMap = this.selectedOptionService.selectedOptionsMapSig();
@@ -1028,7 +1000,7 @@ export class OptionItemComponent implements OnInit {
     // Fallback to the legacy flag path if pristine resolution failed
     // (no quizInitialState match, etc.).
     if (
-      this.resolutionState.isQuestionResolved(_qIdx) &&
+      this.ports.resolutionState.isQuestionResolved(_qIdx) &&
       this.binding()?.disabled === true
     ) {
       return true;
@@ -1045,7 +1017,7 @@ export class OptionItemComponent implements OnInit {
     if (this.binding()?.isSelected) return false;
 
     const qIdx =
-      this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
+      this.activeQuestionIndex();
     // Read signal directly — OnPush auto-tracks selection mutations.
     const selectionsMapSig = this.selectedOptionService.selectedOptionsMapSig();
     const selections = selectionsMapSig.get(qIdx) ?? [];
@@ -1063,7 +1035,7 @@ export class OptionItemComponent implements OnInit {
 
   shouldShowIcon(): boolean {
     // Interview Mode: no correctness icons during the interview.
-    if (this.feedbackPolicy.isDeferred()) {
+    if (this.ports.feedbackPolicy.isDeferred()) {
       return false;
     }
     // AUTO-REVEAL backup: persistent custom flag wins over downstream
@@ -1081,7 +1053,7 @@ export class OptionItemComponent implements OnInit {
       return true;
     if (this.isTimerStamped()) {
       if (this.isStampedCorrect()) return true;
-      return !!this.binding()?.isSelected || this._wasSelected;
+      return !!this.binding()?.isSelected || this.state.wasSelected;
     }
     if (this.isTimerExpiredForThisQuestion()) {
       // Show icon for correct options AND for any option the user
@@ -1090,7 +1062,7 @@ export class OptionItemComponent implements OnInit {
       return (
         this.binding()?.isSelected ||
         !!this.binding()?.option?.highlight ||
-        this._wasSelected ||
+        this.state.wasSelected ||
         this.isSelectedForCurrentQuestion()
       );
     }
@@ -1101,7 +1073,7 @@ export class OptionItemComponent implements OnInit {
     // processOptionBindings / synchronizeOptionBindings before
     // rehydrate clears them, causing a flash. _wasSelected is only
     // true after a live user click, so it's safe.
-    if (!this._userHasClicked && !this._wasSelected) {
+    if (!this.state.userHasClicked && !this.state.wasSelected) {
       // During LIVE interaction (user clicked a sibling, not this option),
       // the click pipeline (OIS/OUS/SOC backstop) authoritatively sets
       // b.option.showIcon=false on non-clicked, non-history options.
@@ -1120,7 +1092,7 @@ export class OptionItemComponent implements OnInit {
       this.binding()?.option?.showIcon === true ||
       this.binding()?.isSelected === true ||
       !!this.binding()?.option?.highlight ||
-      this._wasSelected;
+      this.state.wasSelected;
     if (!hasAnyPerBindingSignal) {
       if (this.binding()?.disabled === true) return false;
       if (!this.isSelectedForCurrentQuestion()) return false;
@@ -1129,31 +1101,10 @@ export class OptionItemComponent implements OnInit {
     return this.shouldHighlightOption();
   }
 
-  shouldShowCorrectOnTimeout(): boolean {
-    if (!this.isTimerExpiredForThisQuestion()) return false;
-
-    // TIME RUNNING OUT DOES NOT AUTHORIZE A REVEAL. The expiry flag is set
-    // locally and instantly; the answers come from the server. Between those
-    // two moments this must paint nothing, or it would be inventing
-    // correctness — which is exactly what the old `.correct` fallback did.
-    if (!this.isTimeoutRevealAuthorized()) return false;
-
-    // Authorized: reveal ALL correct answers, including options the user never
-    // selected and never flagged.
-    return this.isCurrentOptionCorrect();
-  }
-
-  /** Has the expired verdict for THIS question arrived? */
-  private isTimeoutRevealAuthorized(): boolean {
-    const qIdx =
-      this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-    return isTimeoutRevealAuthorized(this.quizService, qIdx, this.verdicts);
-  }
-
   getOptionBackgroundColor(): string | null {
     // Interview Mode: no correctness background color during the interview
     // (neutral selection is conveyed by the 'interview-selected' class instead).
-    if (this.feedbackPolicy.isDeferred()) {
+    if (this.ports.feedbackPolicy.isDeferred()) {
       return null;
     }
     const auto = this.autoRevealColor();
@@ -1200,7 +1151,7 @@ export class OptionItemComponent implements OnInit {
     // never chose.
     const wasSelected =
       this.binding()?.isSelected === true ||
-      this._wasSelected === true ||
+      this.state.wasSelected === true ||
       this.isSelectedForCurrentQuestion();
 
     // An explicit false, never a pending one. `wasSelected` is true the instant
@@ -1228,12 +1179,12 @@ export class OptionItemComponent implements OnInit {
   private fullyResolvedRevisitColor(): string | undefined {
     try {
       const _qIdxFR = this.resolveQuestionIndex();
-      const resFR = this.questionResolution.resolveQuestionState(_qIdxFR, {
+      const resFR = this.ports.questionResolution.resolveQuestionState(_qIdxFR, {
         includeDot: false
       });
       if (resFR.fullyResolvedCorrect) {
         const isCanonCorrect =
-          this.questionResolution.isOptionInRevealedCorrectSet(
+          this.ports.questionResolution.isOptionInRevealedCorrectSet(
             this.binding()?.option,
             resFR.revealedCorrectOptionTexts
           );
@@ -1252,7 +1203,7 @@ export class OptionItemComponent implements OnInit {
   // correct options on partial multi-answer states.
   private partialMultiSuppressColor(): null | undefined {
     try {
-      if (!this._userHasClicked && !this.binding()?.isSelected) {
+      if (!this.state.userHasClicked && !this.binding()?.isSelected) {
         // If this option is already LOCKED (disabled because every correct answer
         // is now selected — including the "completed a partial M-A on revisit"
         // case), the question is effectively complete: let it gray via the
@@ -1261,7 +1212,7 @@ export class OptionItemComponent implements OnInit {
 
         const _qIdxRev = this.resolveQuestionIndex();
 
-        const res = this.questionResolution.resolveQuestionState(_qIdxRev, {
+        const res = this.ports.questionResolution.resolveQuestionState(_qIdxRev, {
           includeDot: false
         });
         if (!res.fullyResolvedCorrect && res.isMultiAnswer) {
@@ -1278,7 +1229,7 @@ export class OptionItemComponent implements OnInit {
   private timerColor(): string | null | undefined {
     if (this.isTimerStamped()) {
       if (this.isStampedCorrect()) return CORRECT_COLOR;
-      const wasSelected = this.binding()?.isSelected || this._wasSelected;
+      const wasSelected = this.binding()?.isSelected || this.state.wasSelected;
       return wasSelected && !this.isStampedCorrect() ? INCORRECT_COLOR : null;
     }
     if (this.isTimerExpiredForThisQuestion()) {
@@ -1291,7 +1242,7 @@ export class OptionItemComponent implements OnInit {
       const wasSelected =
         this.binding()?.isSelected ||
         !!this.binding()?.option?.highlight ||
-        this._wasSelected ||
+        this.state.wasSelected ||
         this.isSelectedForCurrentQuestion();
       return wasSelected && this.currentOptionCorrectness() === false
         ? INCORRECT_COLOR
@@ -1303,9 +1254,9 @@ export class OptionItemComponent implements OnInit {
   private correctPerfectColor(): string | undefined {
     if (this.isCurrentOptionCorrect()) {
       const _qIdxARBg =
-        this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
+        this.activeQuestionIndex();
       if (
-        this.resolutionState.isQuestionResolved(_qIdxARBg) ||
+        this.ports.resolutionState.isQuestionResolved(_qIdxARBg) ||
         this.binding()?.cssClasses?.['correct-option'] === true
       ) {
         return CORRECT_COLOR;
@@ -1344,7 +1295,7 @@ export class OptionItemComponent implements OnInit {
   // user must remain free to keep trying with a clear visual state.
   private singleAnswerNoCorrectSuppress(): null | undefined {
     const _qIdxSA =
-      this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
+      this.activeQuestionIndex();
     if (this.type() === 'single' && !this.binding()?.isSelected) {
       // Suppress the grey while no pick has been AUTHORIZED correct.
       //
@@ -1377,7 +1328,7 @@ export class OptionItemComponent implements OnInit {
       }
       // Fallback: check accumulative selection history
       const _qIdxHist =
-        this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
+        this.activeQuestionIndex();
       const selHistory =
         this.selectedOptionService._selectionHistory.get(_qIdxHist) ?? [];
       const optText = norm(b?.option?.text);
@@ -1399,8 +1350,8 @@ export class OptionItemComponent implements OnInit {
   private multiAnswerGray(): string | undefined {
     if (this.type() === 'multiple' && !this.binding()?.isSelected) {
       const _qIdx =
-        this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-      if (this.resolutionState.isMultiAnswerComplete(_qIdx)) {
+        this.activeQuestionIndex();
+      if (this.ports.resolutionState.isMultiAnswerComplete(_qIdx)) {
         // Read the signal directly so OnPush auto-tracks selection changes.
         const selectionsMapBg =
           this.selectedOptionService.selectedOptionsMapSig();
@@ -1422,7 +1373,7 @@ export class OptionItemComponent implements OnInit {
       }
       // Legacy flag fallback
       if (
-        this.resolutionState.isQuestionResolved(_qIdx) &&
+        this.ports.resolutionState.isQuestionResolved(_qIdx) &&
         !this.isCurrentOptionCorrect()
       ) {
         return DISABLED_COLOR;
@@ -1433,17 +1384,17 @@ export class OptionItemComponent implements OnInit {
 
   shouldShowFeedback(): boolean {
     // Interview Mode: correctness feedback is deferred until submission.
-    if (this.feedbackPolicy.isDeferred()) return false;
+    if (this.ports.feedbackPolicy.isDeferred()) return false;
     if (this.isTimerStamped()) return true;
     return this.shouldHighlightOption() || this.shouldShowCorrectOnTimeout();
   }
 
   onChanged(event: any): void {
-    this._userHasClicked = true;
+    this.state.userHasClicked = true;
     // Latch _wasSelected immediately so shouldHighlightOption() returns
     // true on this CD pass — without this, the parent's async binding
     // update can race the render and the highlight misses intermittently.
-    this._wasSelected = true;
+    this.state.wasSelected = true;
     this.cdRef.markForCheck();
     this.optionUI.emit({
       optionId: this.optionId(),
@@ -1456,8 +1407,8 @@ export class OptionItemComponent implements OnInit {
 
   onContentClick(event: MouseEvent): void {
     event.stopPropagation();
-    this._userHasClicked = true;
-    this._wasSelected = true;
+    this.state.userHasClicked = true;
+    this.state.wasSelected = true;
     this.cdRef.markForCheck();
     this.optionUI.emit({
       optionId: this.optionId(),
@@ -1476,9 +1427,9 @@ export class OptionItemComponent implements OnInit {
     // binding's selection is confirmed by authoritative saved state.
     // Without the guard, transient b.isSelected from stale option.selected
     // data latches _wasSelected and bypasses the refresh guard below.
-    if (this.binding()?.isSelected && !this._wasSelected) {
-      if (this._userHasClicked || this.isSelectedForCurrentQuestion()) {
-        this._wasSelected = true;
+    if (this.binding()?.isSelected && !this.state.wasSelected) {
+      if (this.state.userHasClicked || this.isSelectedForCurrentQuestion()) {
+        this.state.wasSelected = true;
       }
     }
 
@@ -1505,15 +1456,15 @@ export class OptionItemComponent implements OnInit {
     // by the {...b} spread but wiped by updateBindingSnapshots.
     if (this.isCurrentOptionCorrect()) {
       const _qIdxAR =
-        this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-      if (this.resolutionState.isQuestionResolved(_qIdxAR)) return true;
+        this.activeQuestionIndex();
+      if (this.ports.resolutionState.isQuestionResolved(_qIdxAR)) return true;
       if (this.binding()?.cssClasses?.['correct-option'] === true) return true;
     }
 
     // On refresh (no live click), ONLY trust authoritative saved
     // selection state — not binding flags which can be transiently
     // stale from processOptionBindings / hydrateOptions / setOptionBindingsIfChanged.
-    if (!this._userHasClicked && !this._wasSelected) {
+    if (!this.state.userHasClicked && !this.state.wasSelected) {
       // During live interaction, trust the binding's highlight flag
       // when explicitly false — prevents service-level false positives.
       if (this.binding()?.option?.highlight === false) return false;
@@ -1534,13 +1485,13 @@ export class OptionItemComponent implements OnInit {
       return (
         this.isOptionIndividuallySelected() ||
         !!this.binding().option?.highlight ||
-        this._wasSelected
+        this.state.wasSelected
       );
     }
     return (
       this.binding().isSelected ||
       !!this.binding().option?.highlight ||
-      this._wasSelected ||
+      this.state.wasSelected ||
       this.isSelectedForCurrentQuestion()
     );
   }
@@ -1554,12 +1505,12 @@ export class OptionItemComponent implements OnInit {
     try {
       if (!this.binding()?.option) return;
       const _qIdx =
-        this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
+        this.activeQuestionIndex();
 
       const liveQT =
-        (this.quizService as any)?.getQuestionsInDisplayOrder?.()?.[_qIdx]
+        (this.ports.quizService as any)?.getQuestionsInDisplayOrder?.()?.[_qIdx]
           ?.questionText ??
-        (this.quizService as any)?.questions?.[_qIdx]?.questionText;
+        (this.ports.quizService as any)?.questions?.[_qIdx]?.questionText;
 
       // AUTHORIZED COMPLETION, NOT A LOCAL ANSWER-KEY COMPARISON (S5-pre).
       //
@@ -1572,8 +1523,8 @@ export class OptionItemComponent implements OnInit {
       // completion is the verdict's own SUPERSET decision. Both `false` and
       // `null` (unknown) leave the options alone, so nothing greys out on a
       // guess.
-      if (this.typeRegistry.isMultiAnswer(liveQT) !== true) return;
-      if (!this.resolutionState.isMultiAnswerComplete(_qIdx)) return;
+      if (this.ports.typeRegistry.isMultiAnswer(liveQT) !== true) return;
+      if (!this.ports.resolutionState.isMultiAnswerComplete(_qIdx)) return;
 
       const selectionsMap = this.selectedOptionService.selectedOptionsMapSig();
       const selections = selectionsMap.get(_qIdx) ?? [];
@@ -1594,56 +1545,8 @@ export class OptionItemComponent implements OnInit {
     }
   }
 
-  private isTimerExpiredForThisQuestion(): boolean {
-    return this.timerState.isExpiredForQuestion(
-      this.currentQuestionIndex(),
-      this._directTimerExpired,
-      this._directTimerExpiredForIndex
-    );
-  }
-
   private get inputType(): 'radio' | 'checkbox' {
     return this.type() === 'multiple' ? 'checkbox' : 'radio';
-  }
-
-  /**
-   * Tri-state correctness for the PAINTING decisions.
-   *
-   * `undefined` while nothing is authorized. Only an explicit `false` may paint
-   * red; `isCurrentOptionCorrect()` below stays the two-state view for the
-   * callers that only ever ask "green or not".
-   */
-  private currentOptionCorrectness(): boolean | undefined {
-    const qIdx =
-      this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-    return optCorrectness(
-      this.binding(),
-      this.quizService,
-      qIdx,
-      this.verdicts
-    );
-  }
-
-  private isCurrentOptionCorrect(): boolean {
-    const qIdx =
-      this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-    // The verdict service is the correctness authority; the helper falls back
-    // to the local bank only for paths not yet migrated (see STAGE 9D).
-    return isOptCorrect(this.binding(), this.quizService, qIdx, this.verdicts);
-  }
-
-  private isTimerStamped(): boolean {
-    return this.timerState.isStamped(
-      this.binding(),
-      this.currentQuestionIndex()
-    );
-  }
-
-  private isStampedCorrect(): boolean {
-    return this.timerState.isStampedCorrect(
-      this.binding(),
-      this.currentQuestionIndex()
-    );
   }
 
   private isOptionIndividuallySelected(): boolean {
@@ -1657,7 +1560,7 @@ export class OptionItemComponent implements OnInit {
 
   private isSelectedForCurrentQuestion(): boolean {
     const qIdx =
-      this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
+      this.activeQuestionIndex();
     return isSelForCurrentQ(
       this.selectedOptionService,
       this.binding(),
@@ -1666,12 +1569,59 @@ export class OptionItemComponent implements OnInit {
     );
   }
 
-  /** Resolve the active question index. Delegates to the canonical
-   *  helper on QuizService so all callers share identical semantics
-   *  (input-first; service fallback; 0 when neither resolves). */
-  private resolveQuestionIndex(): number {
-    return this.quizService.resolveActiveQuestionIndex(
-      this.currentQuestionIndex()
+  // ── the shared facts (see OptionItemFacts): thin delegates until the decision cascades move out of this class ──────────────────────────────────────────────
+
+  /** A fresh, short-lived snapshot for ONE decision pass: nothing is cached between calls. */
+  private facts(): OptionItemFacts {
+    return this.factsService.create(
+      { binding: this.binding(), type: this.type(), currentQuestionIndex: this.currentQuestionIndex() },
+      this.state,
+      {
+        shouldHighlightOption: () => this.shouldHighlightOption(),
+        isDisabled: () => this.isDisabled(),
+        isSelectedForCurrentQuestion: () => this.isSelectedForCurrentQuestion()
+      }
     );
   }
+
+  private activeQuestionIndex(): number {
+    return this.facts().activeQuestionIndex();
+  }
+
+  private resolveQuestionIndex(): number {
+    return this.facts().resolveQuestionIndex();
+  }
+
+  private questionTextAt(qIdx: number): string | undefined {
+    return this.facts().questionTextAt(qIdx);
+  }
+
+  private isTimerExpiredForThisQuestion(): boolean {
+    return this.facts().isTimerExpiredForThisQuestion();
+  }
+
+  private isTimerStamped(): boolean {
+    return this.facts().isTimerStamped();
+  }
+
+  private isStampedCorrect(): boolean {
+    return this.facts().isStampedCorrect();
+  }
+
+  shouldShowCorrectOnTimeout(): boolean {
+    return this.facts().shouldShowCorrectOnTimeout();
+  }
+
+  private currentOptionCorrectness(): boolean | undefined {
+    return this.facts().currentOptionCorrectness();
+  }
+
+  private isCurrentOptionCorrect(): boolean {
+    return this.facts().isCurrentOptionCorrect();
+  }
+
+  private hasAuthorizedCorrectSelection(qIdx: number): boolean {
+    return this.facts().hasAuthorizedCorrectSelection(qIdx);
+  }
+
 }

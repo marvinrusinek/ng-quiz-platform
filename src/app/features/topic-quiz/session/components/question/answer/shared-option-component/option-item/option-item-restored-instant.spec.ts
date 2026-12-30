@@ -1,4 +1,5 @@
 import { OptionItemComponent } from './option-item.component';
+import { wireItem } from './helpers/option-item-test-kit';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -7,8 +8,7 @@ describe('OptionItemComponent restored-instant (TODO #76 follow-up)', () => {
   const make = (restored: string | undefined, clicked: boolean) => {
     const c = Object.create(OptionItemComponent.prototype) as any;
     c.binding = () => ({ option: { _restoredFromVerdict: restored } });
-    c._userHasClicked = clicked;
-    return c;
+    return wireItem(c, {}, { userHasClicked: clicked });
   };
 
   it.each([

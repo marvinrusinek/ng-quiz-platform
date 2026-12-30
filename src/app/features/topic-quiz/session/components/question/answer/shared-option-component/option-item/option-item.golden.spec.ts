@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { OptionItemComponent } from './option-item.component';
+import { OptionItemFacts } from './helpers/option-item-facts';
 
 /**
  * GOLDEN MATRIX of OptionItemComponent's presentation decisions (Phase 0 of the OptionItemComponent refactor).
@@ -61,6 +62,7 @@ function baseWorld(): World {
 /** Wires a world into the real component exactly as the existing option-item specs do (prototype + the fields the component reads). */
 function makeItem(w: World): OptionItemComponent {
   const c = Object.create(OptionItemComponent.prototype) as any;
+  const ports: any = {};
   const option: any = { text: w.optionText, optionId: 7 };
   if (w.highlightFlag !== undefined) option.highlight = w.highlightFlag;
   if (w.showIconFlag !== undefined) option.showIcon = w.showIconFlag;
@@ -82,18 +84,20 @@ function makeItem(w: World): OptionItemComponent {
   c.lockedIncorrect = () => w.lockedIncorrect;
   c.shouldResetBackground = () => false;
   c.sharedOptionConfig = () => ({ option: w.highlightFlag === undefined ? undefined : option, isOptionSelected: w.isSelected });
-  c._wasSelected = w.wasSelected;
-  c._userHasClicked = w.userHasClicked;
-  c._wasTimerExpired = false;
-  c._directTimerExpired = w.timer === 'directExpired';
-  c._directTimerExpiredForIndex = w.timer === 'directExpired' ? 0 : -1;
-  c._lastQuestionIndex = 0;
+  c.state = {
+    wasSelected: w.wasSelected,
+    userHasClicked: w.userHasClicked,
+    wasTimerExpired: false,
+    directTimerExpired: w.timer === 'directExpired',
+    directTimerExpiredForIndex: w.timer === 'directExpired' ? 0 : -1,
+    lastQuestionIndex: 0
+  };
   c.cdRef = { markForCheck: () => undefined };
   c.optionUI = { emit: () => undefined };
 
-  c.feedbackPolicy = { isDeferred: () => w.deferred };
-  c.optionService = { getOptionDisplayText: () => w.optionText, getOptionAccessibleName: () => 'Option: ' + w.optionText };
-  c.quizService = {
+  ports.feedbackPolicy = { isDeferred: () => w.deferred };
+  ports.optionService = { getOptionDisplayText: () => w.optionText, getOptionAccessibleName: () => 'Option: ' + w.optionText };
+  ports.quizService = {
     quizId: 'quiz-a',
     currentQuestionIndex: 0,
     getCurrentQuestionIndex: () => 0,
@@ -105,12 +109,12 @@ function makeItem(w: World): OptionItemComponent {
   const selectedVerdicts = new Map<string, boolean>();
   if (w.own !== null) selectedVerdicts.set(w.optionText, w.own);
   if (w.authCorrectElsewhere) selectedVerdicts.set('Another correct answer', true);
-  c.verdicts = {
+  ports.verdicts = {
     verdictFor: () => ({ phase: w.phase, correctOptionTexts: w.phase === 'resolved' || w.phase === 'expired' ? correctTexts : [], selectedVerdicts }),
     verdictForOption: (_q: string, _t: string, text: string) => (text === w.optionText ? w.own : null)
   };
   const revealed = new Set<string>(w.optionIsCorrect ? [RIGHT] : ['Some other right answer']);
-  c.questionResolution = {
+  ports.questionResolution = {
     resolveQuestionState: () => ({
       fullyResolvedCorrect: w.resolution === 'fullyCorrect',
       fullyResolvedWrong: w.resolution === 'fullyWrong',
@@ -123,9 +127,9 @@ function makeItem(w: World): OptionItemComponent {
     isOptionInRevealedCorrectSet: (o: any, set: ReadonlySet<string>) => !!o?.text && set.has(o.text),
     selectedVerdictForOption: (o: any, m: ReadonlyMap<string, boolean>) => (o?.text && m.has(o.text) ? m.get(o.text) : undefined)
   };
-  c.resolutionState = { isMultiAnswerComplete: () => w.flags === 'multiComplete', isQuestionResolved: () => w.flags === 'questionResolved' };
+  ports.resolutionState = { isMultiAnswerComplete: () => w.flags === 'multiComplete', isQuestionResolved: () => w.flags === 'questionResolved' };
   const selections = w.selectedForQuestion ? [{ text: w.optionText, selected: true, highlight: true, showIcon: true, displayIndex: 0, optionId: 7, questionIndex: 0 }] : [];
-  c.selectedOptionService = {
+  ports.selectedOptionService = {
     hasRevisitDisplay: () => w.resolution === 'partialRevisit',
     wasTextSelectedOnLastVisit: () => w.resolution === 'partialRevisit' && w.own !== null,
     wasOptionSelectedForQuestion: () => w.inHistory,
@@ -135,13 +139,16 @@ function makeItem(w: World): OptionItemComponent {
     getSelectedOptionsForQuestion: () => selections,
     getRefreshBackup: () => []
   };
-  c.timerState = {
+  ports.timerState = {
     isStamped: () => w.timer === 'stampedCorrect' || w.timer === 'stampedWrong',
     isStampedCorrect: () => w.timer === 'stampedCorrect',
     isExpiredForQuestion: () => w.timer === 'input' || w.timer === 'everExpired' || w.timer === 'directExpired',
     hasQuestionEverExpired: () => w.timer === 'everExpired' || w.timer === 'input'
   };
-  c.typeRegistry = { isMultiAnswer: () => w.declaredMulti };
+  ports.typeRegistry = { isMultiAnswer: () => w.declaredMulti };
+  c.ports = ports;
+  c.selectedOptionService = ports.selectedOptionService;
+  c.factsService = { ports, create: (i: any, st: any, r: any) => new OptionItemFacts(ports, i, st, r) };
   return c as OptionItemComponent;
 }
 
@@ -319,7 +326,7 @@ describe('OptionItemComponent: user events and the multi-answer disable side eff
     c.cdRef = { markForCheck: () => marks.push(1) };
     const nativeEvent = { id: 'native' };
     c.onChanged(nativeEvent);
-    expect([c._userHasClicked, c._wasSelected, marks.length]).toEqual([true, true, 1]);
+    expect([c.state.userHasClicked, c.state.wasSelected, marks.length]).toEqual([true, true, 1]);
     expect(emitted).toEqual([{ optionId: 7, displayIndex: 0, kind: 'change', inputType: 'checkbox', nativeEvent }]);
   });
 
@@ -331,7 +338,7 @@ describe('OptionItemComponent: user events and the multi-answer disable side eff
     const event = { stopPropagation: jest.fn() };
     c.onContentClick(event);
     expect(event.stopPropagation).toHaveBeenCalled();
-    expect([c._userHasClicked, c._wasSelected]).toEqual([true, true]);
+    expect([c.state.userHasClicked, c.state.wasSelected]).toEqual([true, true]);
     expect(emitted).toEqual([{ optionId: 7, displayIndex: 0, kind: 'contentClick', inputType: 'radio', nativeEvent: event }]);
   });
 
