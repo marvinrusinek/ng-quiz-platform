@@ -376,7 +376,6 @@ describe('SharedOptionComponent characterization: public API surface', () => {
     'emitExplanation',
     'ensureOptionIds',
     'ensureOptionsToDisplay',
-    'feedbackConfigFor',
     'finalizeOptionPopulation',
     'findBindingByOptionId',
     'forceDisableAllOptions',
