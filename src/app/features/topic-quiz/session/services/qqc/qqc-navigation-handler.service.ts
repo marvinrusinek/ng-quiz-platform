@@ -8,6 +8,8 @@ import { ExplanationTextService } from '@features/topic-quiz/session/services/ex
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
 import { QqcStatePersistenceService } from '@features/topic-quiz/session/state/qqc-state-persistence.service';
 import { QuizDotStatusService } from '@features/topic-quiz/session/flow/quiz-dot-status.service';
+import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
+import { verdictStateForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizOptionsService } from '@features/topic-quiz/session/data/quiz-options.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
@@ -37,6 +39,7 @@ export class QqcNavigationHandlerService {
   private readonly selectedOptionService = inject(SelectedOptionService);
   private readonly statePersistence = inject(QqcStatePersistenceService);
   private readonly timerService = inject(TimerService);
+  private readonly verdicts = inject(QuestionVerdictService);
 
   // ── remaining variables ─────────────────────────────────────────
   /** Tracks whether the page was hidden (for FET purge logic) */
@@ -139,6 +142,15 @@ export class QqcNavigationHandlerService {
 
       if (candidate >= duration) {
         const i0 = normalizeIndex(currentQuestionIndex ?? 0);
+
+        // A SETTLED QUESTION CANNOT EXPIRE. Its timer stopped when it was answered, so the elapsed time stored at hide is not a running clock, and adding the
+        // hidden time to it would "expire" a correctly answered question: it was marked timed out and an empty selection went to /check, where a failure
+        // replaced a verified answer with "We couldn't verify your answer".
+        if (verdictStateForDisplayIndex(this.quizService, i0, this.verdicts)?.phase === 'resolved') {
+          this._hiddenAt = null;
+          this._elapsedAtHide = null;
+          return { shouldExpire: false, expiredIndex: -1 };
+        }
 
         const alreadyShowing =
           displayExplanation ||
