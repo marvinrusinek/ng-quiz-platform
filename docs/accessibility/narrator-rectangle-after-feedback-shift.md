@@ -79,3 +79,17 @@ Each was run against the real TypeScript Quiz, Q1, with Narrator Scan Mode, Down
 - **Renderer timing**: the page settles within one task (focus, click, change, Angular render, layout shift in about 17 ms, first painted frame already correct). The stale position is in what Chromium's accessibility layer exposes at the focus event.
 
 The only approaches that corrected the rectangle (spacers, a shared feedback area, retained feedback under earlier picks) change layout and were rejected; the blur/focus refresh was tried and did not help in Narrator.
+
+## Diagnostic 2026-12-29: collapse the previous feedback box on `focusin` (FAILED, no code change)
+
+**Hypothesis.** Narrator draws its rectangle only from the FIRST UIA focus event for the element and ignores later bounds changes and repeated focus on the same element (consistent with the blur/focus refresh failing). If Narrator's Space is two separate UIA calls (SetFocus, then Select, about 50 ms apart), hiding the old box synchronously when the radio receives focus would put the picked option at its final position BEFORE Chrome publishes that first focus event.
+
+**Layout part: confirmed headless.** With a page-side capturing `focusin` listener (never committed; `a11y-patches/narrator-focusin-diagnostic-snippet.js`) that hid every `.feedback-below-option` outside the focused row, the rows read `[346, 434, 522, 610]` from inside the focus event itself (versus `[346, 434, 577, 665]` before). After the click the picked option stayed at 522, the new box appeared under it, option 2 was locked and exactly one box remained (`a11y-patches/probe-focusin-collapse.js`).
+
+**Narrator result: failed.** The owner pasted the snippet into the DevTools console of the TypeScript Quiz and repeated Down Arrow + Space on the first, second and third incorrect options. The second and third rectangles were still misplaced. The snippet was removed afterwards (a tab reload; nothing was ever in the repository).
+
+**Recorder note.** The passive recorder (`uia-bounds/run-focusin-diag-2026-12-29.log`) was attached to a Chrome window whose active content was other pages: it reported 0 radio/checkbox elements throughout and holds no quiz data. The first-FOCUS bounds for this experiment were therefore NOT measured; the negative result rests on the owner's Narrator observation. A repeat with the recorder attached to the window that shows the quiz would show whether Chrome published the corrected bounds in the first FOCUS event (which would mean Narrator itself does not use it) or whether the first event still carried stale bounds (which would mean the focus event is built from cached, pre-update bounds).
+
+**What this rules out.** Making the layout final at the moment of focus, from the page, does not correct the rectangle. Together with every earlier result, the only things that ever corrected it are changes that keep the picked option from moving at all (reserved space, a shared area, retained feedback), all rejected on visual grounds.
+
+**Status: the Narrator rectangle TODO stays OPEN.** No workaround is shipped. Do not repeat the focusin collapse, spacer, retained-feedback or blur/focus experiments.
