@@ -17,6 +17,7 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 
 import { SharedOptionBindingService } from './shared-option-binding.service';
+import { findSavedSelectionMatch } from './binding/shared-option-config';
 
 /**
  * Unit coverage for SharedOptionBindingService (added 2026-06-27 per the
@@ -350,7 +351,7 @@ describe('SharedOptionBindingService', () => {
 
     describe('findSavedSelectionMatch', () => {
       const find = (qIndex: number, b: OptionBindings, i: number) =>
-        (service as any).findSavedSelectionMatch(qIndex, b, i);
+        findSavedSelectionMatch({ selectedOptionService } as any, qIndex, b, i);
 
       it('matches a saved entry by text (shuffle-immune)', () => {
         store[SK_SEL_Q + 0] = JSON.stringify([{ text: 'Beta' }]);

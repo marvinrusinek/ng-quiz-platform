@@ -1,5 +1,8 @@
 import { Service, inject } from '@angular/core';
 import type { BindingHost } from './binding/binding-host';
+import type { BindingServices } from './binding/binding-services';
+import { buildSharedOptionConfig } from './binding/shared-option-config';
+import { applyFeedbackDisplay, getInlineFeedbackConfig } from './binding/inline-feedback-config';
 import { QuizAnswerEvaluationService } from '@features/topic-quiz/session/data/quiz-answer-evaluation.service';
 
 import { FeedbackProps, Option, SelectedOption, SharedOptionConfig } from '@shared/models';
@@ -24,7 +27,6 @@ import {
   verdictStateForDisplayIndex
 } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 
-import { feedbackAnchorMatches } from '@shared/utils/feedback-anchor';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
@@ -697,7 +699,7 @@ export class SharedOptionBindingService {
           authorizedCorrect
         );
       }
-      this.applyFeedbackDisplay(comp, saved, savedByIndex, qIndex);
+      applyFeedbackDisplay(this.ctx, comp, saved, savedByIndex, qIndex);
 
       if (comp.optionBindings()?.length) {
         comp.optionBindings.set(
@@ -1232,320 +1234,12 @@ export class SharedOptionBindingService {
     b.disabled = true;
   }
 
-  /**
-   * Set the feedback anchor for the restored selection (the LAST clicked option)
-   * and build the feedback-display config when absent. Extracted verbatim.
-   */
-  private applyFeedbackDisplay(
-    comp: BindingHost,
-    saved: any[],
-    savedByIndex: Map<number, any>,
-    qIndex: number
-  ): void {
-    if (saved.length === 0) return;
-    // reverse() finds the LAST selected option - where feedback should appear
-    // (find() would return the lowest-index match, not the last clicked).
-    const activeSelection =
-      [...saved].reverse().find((s: any) => s?.selected === true) ??
-      [...saved].reverse().find((s: any) => s?.showIcon === true) ??
-      saved[saved.length - 1];
-
-    const activeIdxRaw =
-      (activeSelection as any).displayIndex ??
-      (activeSelection as any).index ??
-      (activeSelection as any).idx;
-    const activeIdx =
-      activeIdxRaw != null && Number.isFinite(Number(activeIdxRaw))
-        ? Number(activeIdxRaw)
-        : -1;
-
-    if (activeIdx >= 0) {
-      comp.lastFeedbackOptionId = activeIdx;
-      comp.showFeedback.set(true);
-    }
-
-    if (
-      !comp._feedbackDisplay ||
-      (activeSelection as any)?._restorePartial === true
-    ) {
-      this.buildFeedbackDisplay(
-        comp,
-        activeSelection,
-        activeIdx,
-        savedByIndex,
-        qIndex
-      );
-    }
-  }
-
-  /**
-   * Build comp._feedbackDisplay for the restored selection: resolve the target
-   * binding, compute the feedback + correct messages, and assemble the config.
-   * Extracted verbatim.
-   */
-  private buildFeedbackDisplay(
-    comp: BindingHost,
-    activeSelection: any,
-    activeIdx: number,
-    savedByIndex: Map<number, any>,
-    qIndex: number
-  ): void {
-    let targetIdx = activeIdx;
-    if (targetIdx < 0) {
-      for (const k of savedByIndex.keys()) {
-        if (k > targetIdx) targetIdx = k;
-      }
-    }
-    const targetBinding =
-      targetIdx >= 0 ? comp.optionBindings()?.[targetIdx] : null;
-    const cqForTarget = comp.currentQuestion();
-    if (targetBinding && cqForTarget) {
-      try {
-        const lastSelectionOnly = [activeSelection] as any[];
-        const feedbackText =
-          this.feedbackService.buildFeedbackMessage(
-            cqForTarget,
-            lastSelectionOnly,
-            false,
-            false,
-            qIndex,
-            comp.optionsToDisplay,
-            // A partial question restored from its verdict: the LAST pick decides "Not this one" / "That's correct", exactly as on the click.
-            activeSelection?._restorePartial === true ||
-              activeSelection?._restoreSingleWrong === true
-              ? targetBinding.option
-              : undefined
-          ) || '';
-        let correctMessage = '';
-        try {
-          correctMessage = this.feedbackService.setCorrectMessage(
-            (comp.optionsToDisplay ?? []).filter(
-              (o: any) => o && typeof o === 'object'
-            ),
-            cqForTarget
-          );
-        } catch (err: unknown) {
-          console.error(
-            'SharedOptionBindingService.rehydrateUiFromState correctMessage resolution failed:',
-            err
-          );
-        }
-        comp._feedbackDisplay = {
-          idx: targetIdx,
-          optionId: targetBinding.option?.optionId,
-          config: {
-            feedback: feedbackText,
-            showFeedback: true,
-            correctMessage,
-            selectedOption: targetBinding.option,
-            options: comp.optionsToDisplay ?? [],
-            question: cqForTarget,
-            idx: targetIdx
-          } as FeedbackProps
-        };
-      } catch (err: unknown) {
-        console.error('rehydrateUiFromState feedback-display failed:', err);
-      }
-    }
-  }
-
   buildSharedOptionConfig(
     comp: BindingHost,
     b: OptionBindings,
     i: number
   ): SharedOptionConfig {
-    const qIndex = comp.resolveCurrentQuestionIndex();
-    const isMulti = this.resolveBuildIsMulti(comp, qIndex);
-
-    const isActuallySelected = b.isSelected;
-
-    const optionKey = this.optionService.keyOf(b.option, i);
-    // AUTHORIZED KEYS ONLY. The `|| isOptionCorrect(b.option)` that used to sit
-    // here made the local answer key a fallback for timeout painting, which
-    // meant the reveal appeared to work while actually being computed in the
-    // browser. The keys are populated from the expired verdict's
-    // correctOptionTexts, so an empty set means "the reveal has not arrived" —
-    // and painting nothing is the correct render for that moment.
-    const showCorrectOnTimeout =
-      comp.timerExpiredForQuestion() &&
-      comp.timeoutCorrectOptionKeys?.has(optionKey) === true;
-
-    const shouldHighlight = this.resolveShouldHighlight(
-      comp,
-      b,
-      i,
-      qIndex,
-      isMulti,
-      isActuallySelected,
-      showCorrectOnTimeout
-    );
-
-    return this.buildConfigObject(
-      comp,
-      b,
-      i,
-      qIndex,
-      isActuallySelected,
-      shouldHighlight
-    );
-  }
-
-  // Determine multi-answer from AUTHORITATIVE question data, not just
-  // comp.isMultiMode which can be wrong on refresh if question data
-  // hasn't fully loaded into the component yet.
-  //
-  // S5b: DECLARED TYPE FIRST. `qIndex` is a DISPLAY index and `questions` is a
-  // getter that returns shuffledQuestions while shuffle is active, so this
-  // reads the question the user is actually looking at. `authQ?.options` never
-  // carries `.correct` from the API, so the counted fallback is dead in
-  // production; it stays as the conservative, locally-derived default for the
-  // undeclared case, same as `determineQuestionType`/`resolveCorrectIndices`.
-  // MODE INPUTS still promote — `comp.isMultiMode`/`multipleAnswer` are
-  // checked first, same as before.
-  private resolveBuildIsMulti(comp: BindingHost, qIndex: number): boolean {
-    const authQ = this.quizService.questions?.[qIndex];
-    const authCorrectCount = (authQ?.options ?? []).filter((o: any) =>
-      isOptionCorrect(o)
-    ).length;
-    return (
-      comp.isMultiMode ||
-      this.answerEvaluation.multipleAnswer ||
-      resolveIsMultiAnswer(authQ, authCorrectCount > 1)
-    );
-  }
-
-  private resolveShouldHighlight(
-    comp: BindingHost,
-    b: OptionBindings,
-    i: number,
-    qIndex: number,
-    isMulti: boolean,
-    isActuallySelected: boolean,
-    showCorrectOnTimeout: boolean
-  ): boolean {
-    if (isMulti && comp.hasUserClicked()) {
-      // Hard Guard: For multi-answer live interaction, the durable click set
-      // is the only authority for which options should highlight.
-      const qIdx = comp.getActiveQuestionIndex?.() ?? qIndex;
-      const durableSet: Set<number> | undefined =
-        comp._multiSelectByQuestion?.get(qIdx);
-      const isInDurableSet = durableSet ? durableSet.has(i) : false;
-      return isInDurableSet || showCorrectOnTimeout;
-    }
-    if (!comp.hasUserClicked()) {
-      // REFRESH PATH (both single & multi): Binding state is unreliable
-      // because multiple init paths (generateOptionBindings, initializeFromConfig,
-      // setOptionBindingsIfChanged) overwrite each other. Query the persisted
-      // sel_Q* data directly from the service as the single source of truth.
-      const matchEntry = this.findSavedSelectionMatch(qIndex, b, i);
-      if (matchEntry) {
-        // For multi-answer: only highlight options that were actually selected
-        // (selected: true). For single-answer: also highlight previously-clicked
-        // wrong options (selected: false but showIcon/highlight set).
-        if (isMulti) {
-          return !!(matchEntry as any).selected || showCorrectOnTimeout;
-        }
-        return (
-          !!(matchEntry as any).selected ||
-          !!(matchEntry as any).showIcon ||
-          !!(matchEntry as any).highlight ||
-          showCorrectOnTimeout
-        );
-      }
-      return showCorrectOnTimeout;
-    }
-    // Single-answer live interaction
-    return !!b.option.highlight || isActuallySelected || showCorrectOnTimeout;
-  }
-
-  // Read persisted sel_Q* sessionStorage FIRST (the cleanest source), falling
-  // back to getSelectedOptionsForQuestion only if empty, then text-match the
-  // binding (ID/index fallbacks only when the saved entry has no text).
-  private findSavedSelectionMatch(
-    qIndex: number,
-    b: OptionBindings,
-    i: number
-  ): any {
-    let saved: any[] = [];
-    try {
-      const raw = sessionStorage.getItem(SK_SEL_Q + qIndex);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          saved = parsed;
-        }
-      }
-    } catch {
-      /* ignore */
-    }
-    if (saved.length === 0) {
-      saved =
-        this.selectedOptionService.getSelectedOptionsForQuestion(qIndex) ?? [];
-    }
-    const bText = norm(b.option?.text);
-    return saved.find((s: any) => {
-      const sText = norm((s as any).text);
-      // If saved entry has text, ONLY match by text
-      if (sText) return bText && sText === bText;
-      // Legacy fallback (no text on saved entry): displayIndex then optionId
-      const sIdx =
-        (s as any).displayIndex ?? (s as any).index ?? (s as any).idx;
-      if (sIdx != null && Number(sIdx) === i) return true;
-      const sId = (s as any).optionId;
-      const bId = b.option?.optionId;
-      const sIdReal = sId != null && sId !== -1 && String(sId) !== '-1';
-      const bIdReal = bId != null && bId !== -1 && String(bId) !== '-1';
-      return sIdReal && bIdReal && String(sId) === String(bId);
-    });
-  }
-
-  private buildConfigObject(
-    comp: BindingHost,
-    b: OptionBindings,
-    i: number,
-    qIndex: number,
-    isActuallySelected: boolean,
-    shouldHighlight: boolean
-  ): SharedOptionConfig {
-    const isOnCorrectQuestion = comp.lastProcessedQuestionIndex === qIndex;
-    const currentSelections =
-      this.selectedOptionService.getSelectedOptionsForQuestion(qIndex) ?? [];
-
-    const verifiedOption = {
-      ...b.option,
-      selected: isActuallySelected,
-      highlight: shouldHighlight,
-      showIcon: shouldHighlight
-    };
-
-    return {
-      option: verifiedOption,
-      idx: i,
-      type: comp.resolveInteractionType(),
-      isOptionSelected: isActuallySelected,
-      // KNOWN correct only. This drives highlight treatment, where "not yet
-      // authorized" and "wrong" both mean don't paint it as correct — so
-      // narrowing tri-state to a boolean is safe HERE specifically, and is
-      // written explicitly rather than left to truthiness.
-      isAnswerCorrect: b.isCorrect === true,
-      highlightCorrectAfterIncorrect: comp.highlightCorrectAfterIncorrect(),
-      shouldResetBackground:
-        (comp.shouldResetBackground() ||
-          (!isOnCorrectQuestion && currentSelections.length === 0)) &&
-        !shouldHighlight,
-      feedback: b.feedback ?? '',
-      showFeedbackForOption: comp.showFeedbackForOption,
-      optionsToDisplay: comp.optionsToDisplay,
-      selectedOption: comp.selectedOption(),
-      currentQuestion: comp.currentQuestion(),
-      showFeedback: comp.showFeedback(),
-      correctMessage: comp.correctMessage(),
-      showCorrectMessage: !!comp.correctMessage(),
-      explanationText: '',
-      showExplanation: false,
-      selectedOptionIndex: comp.selectedOptionIndex(),
-      highlight: shouldHighlight
-    };
+    return buildSharedOptionConfig(this.ctx, comp, b, i);
   }
 
   getOptionBindings(
@@ -1602,69 +1296,7 @@ export class SharedOptionBindingService {
     b: OptionBindings,
     i: number
   ): FeedbackProps | null {
-    let config: FeedbackProps | null = null;
-
-    if (
-      feedbackAnchorMatches(comp._feedbackDisplay, b.option?.optionId, i) &&
-      comp._feedbackDisplay!.config?.showFeedback
-    ) {
-      config = comp._feedbackDisplay!.config;
-    } else if (comp.timerExpiredForQuestion()) {
-      const cfg =
-        comp.feedbackConfigs?.[b.option?.optionId ?? -1] ??
-        comp.feedbackConfigs?.[comp.keyOf(b.option, i)];
-      if (cfg?.showFeedback) config = cfg;
-    }
-
-    if (!config) return null;
-
-    const qIdx = comp.getActiveQuestionIndex();
-
-    const feedbackQ =
-      comp.currentQuestion() ?? comp.getQuestionAtDisplayIndex(qIdx);
-
-    let correctIndicesArr: number[] =
-      comp._correctIndicesByQuestion?.get(qIdx) ?? [];
-    if (correctIndicesArr.length === 0) {
-      const result = this.clickHandler.resolveCorrectIndices(
-        feedbackQ,
-        qIdx,
-        comp.isMultiMode,
-        comp.type
-      );
-      correctIndicesArr = result.correctIndices;
-    }
-
-    // Type from the declared type; correctIndicesArr stays as correctness.
-    // REMOVE THE COUNT IN /questions CONTENT CUTOVER.
-    const effectiveMultiMode = resolveIsMultiAnswer(
-      feedbackQ,
-      comp.isMultiMode ||
-        comp.type === 'multiple' ||
-        correctIndicesArr.length > 1
-    );
-    const durableSelected = comp._multiSelectByQuestion?.get(qIdx);
-
-    if (
-      effectiveMultiMode &&
-      durableSelected &&
-      durableSelected.size > 0 &&
-      correctIndicesArr.length > 0
-    ) {
-      const clickState = this.clickHandler.computeMultiAnswerClickState(
-        i,
-        durableSelected,
-        correctIndicesArr
-      );
-      const newFeedback =
-        this.clickHandler.generateMultiAnswerFeedbackText(clickState);
-
-      if (newFeedback !== config.feedback) {
-        config = { ...config, feedback: newFeedback };
-      }
-    }
-
-    return config;
+    return getInlineFeedbackConfig(this.ctx, comp, b, i);
   }
 
   syncSelectedFlags(comp: BindingHost): void {
@@ -1770,4 +1402,10 @@ export class SharedOptionBindingService {
     }
     return set;
   }
+
+  /** The services the extracted functions take (see binding/). */
+  private get ctx(): BindingServices {
+    return { clickHandler: this.clickHandler, answerEvaluation: this.answerEvaluation, explanationTextService: this.explanationTextService, feedbackService: this.feedbackService, optionBindingFactory: this.optionBindingFactory, optionService: this.optionService, questionResolution: this.questionResolution, quizService: this.quizService, selectedOptionService: this.selectedOptionService, lockState: this.lockState, selectionMessageService: this.selectionMessageService, verdicts: this.verdicts };
+  }
+
 }
