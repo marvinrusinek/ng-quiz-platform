@@ -3,6 +3,7 @@ import { signal } from '@angular/core';
 import { QuestionType } from '@shared/models';
 
 import { SharedOptionOrchestratorService } from './shared-option-orchestrator.service';
+import * as idx from './shared-option-indexing';
 
 /**
  * CHARACTERIZATION of SharedOptionOrchestratorService (Phase 0 of the SharedOptionComponent refactor). Every `run*` method is exercised with a host stub exactly as the
@@ -22,41 +23,41 @@ describe('runGetActiveQuestionIndex: which question am I on (precedence)', () =>
   });
 
   it('the questionIndex input wins when it is a finite number (0 counts)', () => {
-    expect(svc.runGetActiveQuestionIndex(host({ questionIndex: () => 0, currentQuestionIndex: 5 }) as any)).toBe(0);
-    expect(svc.runGetActiveQuestionIndex(host({ questionIndex: () => 3 }) as any)).toBe(3);
+    expect(idx.getActiveQuestionIndex(host({ questionIndex: () => 0, currentQuestionIndex: 5 }) as any)).toBe(0);
+    expect(idx.getActiveQuestionIndex(host({ questionIndex: () => 3 }) as any)).toBe(3);
   });
 
   it('then the currentQuestionIndex field, then the resolved index, then the quiz service, then 0', () => {
-    expect(svc.runGetActiveQuestionIndex(host({ currentQuestionIndex: 4, resolvedQuestionIndex: 9 }) as any)).toBe(4);
-    expect(svc.runGetActiveQuestionIndex(host({ resolvedQuestionIndex: 2, quizService: { currentQuestionIndex: 7 } }) as any)).toBe(2);
-    expect(svc.runGetActiveQuestionIndex(host({ quizService: { getCurrentQuestionIndex: () => 6, currentQuestionIndex: 7 } }) as any)).toBe(6);
-    expect(svc.runGetActiveQuestionIndex(host({ quizService: { currentQuestionIndex: 7 } }) as any)).toBe(7);
-    expect(svc.runGetActiveQuestionIndex(host() as any)).toBe(0);
+    expect(idx.getActiveQuestionIndex(host({ currentQuestionIndex: 4, resolvedQuestionIndex: 9 }) as any)).toBe(4);
+    expect(idx.getActiveQuestionIndex(host({ resolvedQuestionIndex: 2, quizService: { currentQuestionIndex: 7 } }) as any)).toBe(2);
+    expect(idx.getActiveQuestionIndex(host({ quizService: { getCurrentQuestionIndex: () => 6, currentQuestionIndex: 7 } }) as any)).toBe(6);
+    expect(idx.getActiveQuestionIndex(host({ quizService: { currentQuestionIndex: 7 } }) as any)).toBe(7);
+    expect(idx.getActiveQuestionIndex(host() as any)).toBe(0);
   });
 
   it('non-finite values are skipped at every step', () => {
-    expect(svc.runGetActiveQuestionIndex(host({ questionIndex: () => NaN, currentQuestionIndex: Infinity, resolvedQuestionIndex: NaN, quizService: { currentQuestionIndex: NaN } }) as any)).toBe(0);
+    expect(idx.getActiveQuestionIndex(host({ questionIndex: () => NaN, currentQuestionIndex: Infinity, resolvedQuestionIndex: NaN, quizService: { currentQuestionIndex: NaN } }) as any)).toBe(0);
   });
 });
 
 describe('question-index helpers', () => {
   it('runResolveCurrentQuestionIndex floors and clamps the active index, and a non-finite one is 0', () => {
-    const r = (a: number) => svc.runResolveCurrentQuestionIndex({ getActiveQuestionIndex: () => a } as any);
+    const r = (a: number) => idx.resolveCurrentQuestionIndex({ getActiveQuestionIndex: () => a } as any);
     expect([r(2.9), r(-3), r(NaN), r(0)]).toEqual([2, 0, 0, 0]);
   });
 
   it('runNormalizeQuestionIndex: null for a non-number or non-finite, negatives become 0, fractions floor', () => {
-    const n = (c: unknown) => svc.runNormalizeQuestionIndex({} as any, c);
+    const n = (c: unknown) => idx.normalizeQuestionIndex(c);
     expect([n('1'), n(NaN), n(null), n(undefined), n(-5), n(2.7), n(0)]).toEqual([null, null, null, null, 0, 2, 0]);
   });
 
   it('runUpdateResolvedQuestionIndex stores the normalized index; a non-number (other than null) or a null result changes nothing', () => {
-    const host: any = { resolvedQuestionIndex: 1, normalizeQuestionIndex: (c: unknown) => svc.runNormalizeQuestionIndex(host, c) };
-    svc.runUpdateResolvedQuestionIndex(host, 4.2);
+    const host: any = { resolvedQuestionIndex: 1, normalizeQuestionIndex: (c: unknown) => idx.normalizeQuestionIndex(c) };
+    idx.updateResolvedQuestionIndex(host, 4.2);
     expect(host.resolvedQuestionIndex).toBe(4);
-    svc.runUpdateResolvedQuestionIndex(host, 'x');
-    svc.runUpdateResolvedQuestionIndex(host, null);
-    svc.runUpdateResolvedQuestionIndex(host, NaN);
+    idx.updateResolvedQuestionIndex(host, 'x');
+    idx.updateResolvedQuestionIndex(host, null);
+    idx.updateResolvedQuestionIndex(host, NaN);
     expect(host.resolvedQuestionIndex).toBe(4);
   });
 
@@ -77,7 +78,7 @@ describe('question-index helpers', () => {
 
   it('runGetQuestionAtDisplayIndex reads the shuffled list only when shuffle is on AND it has questions; otherwise the canonical list; null when absent', () => {
     const q = (t: string) => ({ questionText: t }) as any;
-    const get = (qs: any, i = 1) => svc.runGetQuestionAtDisplayIndex({ quizService: qs } as any, i);
+    const get = (qs: any, i = 1) => idx.getQuestionAtDisplayIndex({ quizService: qs } as any, i);
     expect(get({ isShuffleEnabled: () => true, shuffledQuestions: [q('s0'), q('s1')], questions: [q('c0'), q('c1')] })?.questionText).toBe('s1');
     expect(get({ isShuffleEnabled: () => false, shuffledQuestions: [q('s0'), q('s1')], questions: [q('c0'), q('c1')] })?.questionText).toBe('c1');
     expect(get({ isShuffleEnabled: () => true, shuffledQuestions: [], questions: [q('c0'), q('c1')] })?.questionText).toBe('c1');
@@ -103,23 +104,23 @@ describe('runIsMultiMode: single versus multiple presentation', () => {
 
   it('a DECLARED multi-answer question is multi, a declared single or true/false is not; the click handler is not asked', () => {
     const multi = host({ type: QuestionType.MultipleAnswer });
-    expect(svc.runIsMultiMode(multi)).toBe(true);
+    expect(idx.isMultiMode(multi)).toBe(true);
     expect(multi._isMultiModeCache).toBe(true);
     expect(multi.clickHandler.detectMultiMode).not.toHaveBeenCalled();
-    expect(svc.runIsMultiMode(host({ type: QuestionType.SingleAnswer }))).toBe(false);
-    expect(svc.runIsMultiMode(host({ type: QuestionType.TrueFalse }))).toBe(false);
+    expect(idx.isMultiMode(host({ type: QuestionType.SingleAnswer }))).toBe(false);
+    expect(idx.isMultiMode(host({ type: QuestionType.TrueFalse }))).toBe(false);
   });
 
   it('an undeclared type falls back to the click handler (given the current question, the component type and the config type) and the result is cached', () => {
     const h = host({ questionText: 'x' });
-    expect(svc.runIsMultiMode(h)).toBe('detected');
+    expect(idx.isMultiMode(h)).toBe('detected');
     expect(h.clickHandler.detectMultiMode).toHaveBeenCalledWith({ questionText: 'x' }, 'single', 'cfg');
     expect(h._isMultiModeCache).toBe('detected');
   });
 
   it('the question at the display index wins over the component current question', () => {
     const h = host(null, { currentQuestion: () => ({ type: QuestionType.MultipleAnswer }) });
-    expect(svc.runIsMultiMode(h)).toBe(true);
+    expect(idx.isMultiMode(h)).toBe(true);
   });
 });
 

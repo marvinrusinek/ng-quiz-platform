@@ -54,6 +54,7 @@ import {
   FeedbackContext
 } from '@features/topic-quiz/session/services/shared-option/shared-option-feedback.service';
 import { SharedOptionInitService } from '@features/topic-quiz/session/options/engine/shared-option-init.service';
+import * as indexing from '@features/topic-quiz/session/services/shared-option/shared-option-indexing';
 import { SharedOptionOrchestratorService } from '@features/topic-quiz/session/services/shared-option/shared-option-orchestrator.service';
 import {
   SharedOptionStateAdapterService,
@@ -425,7 +426,7 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
 
   // ── methods (host-pattern delegators + template helpers) ─────────
   get isMultiMode(): boolean {
-    return this.orchestrator.runIsMultiMode(this);
+    return indexing.isMultiMode(this);
   }
 
   onVisibilityChange(): void {
@@ -666,11 +667,11 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   }
 
   public resolveCurrentQuestionIndex(): number {
-    return this.orchestrator.runResolveCurrentQuestionIndex(this);
+    return indexing.resolveCurrentQuestionIndex(this);
   }
 
   getQuestionAtDisplayIndex(displayIndex: number): QuizQuestion | null {
-    return this.orchestrator.runGetQuestionAtDisplayIndex(this, displayIndex);
+    return indexing.getQuestionAtDisplayIndex(this, displayIndex);
   }
 
   canShowOptions(): boolean {
@@ -678,15 +679,15 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   }
 
   normalizeQuestionIndex(candidate: unknown): number | null {
-    return this.orchestrator.runNormalizeQuestionIndex(this, candidate);
+    return indexing.normalizeQuestionIndex(candidate);
   }
 
   updateResolvedQuestionIndex(candidate: unknown): void {
-    this.orchestrator.runUpdateResolvedQuestionIndex(this, candidate);
+    indexing.updateResolvedQuestionIndex(this, candidate);
   }
 
   public getActiveQuestionIndex(): number {
-    return this.orchestrator.runGetActiveQuestionIndex(this);
+    return indexing.getActiveQuestionIndex(this);
   }
 
   public onOptionUI(ev: OptionUIEvent): void {

@@ -24,6 +24,7 @@ import { SharedOptionClickService } from '@features/topic-quiz/session/options/e
 import { SharedOptionExplanationService } from '@features/topic-quiz/session/services/shared-option/shared-option-explanation.service';
 import { SharedOptionFeedbackService } from '@features/topic-quiz/session/services/shared-option/shared-option-feedback.service';
 import { SharedOptionInitService } from '@features/topic-quiz/session/options/engine/shared-option-init.service';
+import * as indexing from '@features/topic-quiz/session/services/shared-option/shared-option-indexing';
 import { SharedOptionOrchestratorService } from '@features/topic-quiz/session/services/shared-option/shared-option-orchestrator.service';
 import { SharedOptionStateAdapterService } from '@features/topic-quiz/session/state/shared-option-state-adapter.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
@@ -240,11 +241,6 @@ describe('SharedOptionComponent characterization: delegations that Phase 4 remov
     ['ensureOptionIds', [], 'runEnsureOptionIds'],
     ['canDisplayOptions', [], 'runCanDisplayOptions'],
     ['canShowOptions', [], 'runCanShowOptions'],
-    ['getActiveQuestionIndex', [], 'runGetActiveQuestionIndex'],
-    ['resolveCurrentQuestionIndex', [], 'runResolveCurrentQuestionIndex'],
-    ['getQuestionAtDisplayIndex', [0], 'runGetQuestionAtDisplayIndex'],
-    ['normalizeQuestionIndex', [1], 'runNormalizeQuestionIndex'],
-    ['updateResolvedQuestionIndex', [1], 'runUpdateResolvedQuestionIndex'],
     ['findBindingByOptionId', [1], 'runFindBindingByOptionId'],
     ['computeDisabledState', [{}, 0], 'runComputeDisabledState'],
     ['getOptionClasses', [{ index: 0 }], 'runGetOptionClasses'],
@@ -263,6 +259,18 @@ describe('SharedOptionComponent characterization: delegations that Phase 4 remov
     }
     expect(spy).toHaveBeenCalled();
     expect(spy.mock.calls[0][0]).toBe(comp);
+  });
+
+  it('the question-index members are one-line calls to the pure functions in shared-option-indexing (same results for the same component state)', () => {
+    const { comp } = setup((m) => (m.quizService.currentQuestionIndex = 3));
+    const c = comp as any;
+    expect(comp.getActiveQuestionIndex()).toBe(indexing.getActiveQuestionIndex(c));
+    expect(comp.resolveCurrentQuestionIndex()).toBe(indexing.resolveCurrentQuestionIndex(c));
+    expect(comp.getQuestionAtDisplayIndex(0)).toBe(indexing.getQuestionAtDisplayIndex(c, 0));
+    expect(comp.normalizeQuestionIndex(2.7)).toBe(indexing.normalizeQuestionIndex(2.7));
+    expect(comp.normalizeQuestionIndex('x')).toBeNull();
+    comp.updateResolvedQuestionIndex(4.2);
+    expect(comp.resolvedQuestionIndex).toBe(4);
   });
 
   it('isLocked asks the lock service for the binding, the index and the RESOLVED current question index', () => {
