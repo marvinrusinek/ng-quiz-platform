@@ -237,3 +237,30 @@ export function authorizedOptionCorrectness(
   if (!questionText || !optionText || !quizId) return null;
   return verdicts?.verdictForOption(quizId, questionText, optionText) ?? null;
 }
+
+/**
+ * Display position of a question, by text fingerprint. -1 when not found.
+ *
+ * The inverse of `questionTextForDisplayIndex`. Display order is derived, never assumed: it diverges from the canonical index under shuffle.
+ */
+export function displayIndexForQuestionText(
+  quizService: QuizService,
+  questionText: string
+): number {
+  const target = norm(questionText);
+  if (!target) return -1;
+
+  const service = quizService as any;
+  const displayQs: any[] = service?.getQuestionsInDisplayOrder?.() ?? [];
+  const found = displayQs.findIndex(
+    (question: any) => norm(question?.questionText) === target
+  );
+  if (found >= 0) return found;
+
+  // Unshuffled runs may not expose a display-order array; the canonical list
+  // IS the display order then.
+  const canonical: any[] = service?.questions ?? [];
+  return canonical.findIndex(
+    (question: any) => norm(question?.questionText) === target
+  );
+}

@@ -7,7 +7,7 @@ import { QuizScoringService } from './quiz-scoring.service';
  *
  * `creditResolvedQuestion` is the ONLY place a Topic Quiz question's score is
  * ever incremented (called exclusively from
- * SelectedOptionService#submitToVerdictService's `/check` response
+ * SelectionVerdictCoordinator#submit's `/check` response
  * subscribe, gated on `result.status === 'resolved' && result.correct ===
  * true`). Its own comment already asserts "a replayed verdict, a revisit or a
  * re-render cannot double-count" via the

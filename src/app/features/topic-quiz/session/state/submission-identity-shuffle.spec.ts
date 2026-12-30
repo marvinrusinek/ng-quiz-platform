@@ -13,7 +13,7 @@ import type { Quiz } from '@shared/models';
 /**
  * THE QUESTION THE SERVER JUDGES MUST BE THE QUESTION THE USER IS LOOKING AT.
  *
- * `submitToVerdictService` receives a DISPLAY index — both callers derive it
+ * `SelectionVerdictCoordinator.submit` receives a DISPLAY index — both callers derive it
  * from the question on screen. It used to turn that into a question identity by
  * indexing `questionsSig()`, which is assigned the shuffled array on some setup
  * paths and the canonical array on others, so under shuffle it could still hold

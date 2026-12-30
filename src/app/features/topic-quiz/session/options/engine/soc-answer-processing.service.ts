@@ -1087,7 +1087,7 @@ export class SocAnswerProcessingService {
     if (clickState.remaining === 0) {
       // NO COMPLETION HERE. `remaining` is bank-derived on this click — the
       // check is still in flight, so nothing has authorized a completion yet.
-      // `SelectedOptionService.applyAuthorizedMultiCompletion` sets it when the
+      // `SelectionVerdictCoordinator.applyAuthorizedMultiCompletion` sets it when the
       // verdict lands.
       //
       // RESOLVED still fires immediately: "the user has answered" follows from

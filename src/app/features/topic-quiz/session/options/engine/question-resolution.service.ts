@@ -193,7 +193,7 @@ export class QuestionResolutionService {
   // but it answers "did this question resolve", not "was it a PERFECT
   // multi-answer completion". `isMultiAnswerPerfect` is the authority that
   // actually encodes that: written exclusively by
-  // SelectedOptionService.applyAuthorizedMultiCompletion when the backend
+  // SelectionVerdictCoordinator.applyAuthorizedMultiCompletion when the backend
   // verdict lands `status: 'resolved'` for THIS question with nothing wrong
   // submitted, so it cannot be true from a partial 1-of-N pick.
   private resolveMultiPerfect(qIdx: number): boolean {

@@ -64,7 +64,7 @@ export class SharedOptionClickService {
     comp.cdRef.markForCheck();
     // NO SOUND HERE (S5-pre). Correctness is unknown at click time, so there is
     // nothing honest to play. The cue now fires when the authorized verdict
-    // arrives — see `SelectedOptionService.playAuthorizedSelectionSounds`.
+    // arrives — see `SelectionVerdictCoordinator.playCues`.
 
     const now = Date.now();
     const isRapidDuplicate =

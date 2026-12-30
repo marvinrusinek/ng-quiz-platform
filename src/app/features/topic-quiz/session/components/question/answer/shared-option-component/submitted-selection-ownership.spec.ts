@@ -10,7 +10,7 @@ import { SharedOptionComponent } from './shared-option.component';
  * WHAT THE APP TELLS THE SERVER THE USER SELECTED.
  *
  * `syncUiSelectedTexts` publishes the current question's selected option texts,
- * and that set is what `submitToVerdictService` sends to POST /check. So this
+ * and that set is what `SelectionVerdictCoordinator.submit` sends to POST /check. So this
  * function decides the CONTENT OF THE USER'S ANSWER, not just a highlight.
  *
  * It used to count any option carrying `option.highlight`. Auto-reveal — the

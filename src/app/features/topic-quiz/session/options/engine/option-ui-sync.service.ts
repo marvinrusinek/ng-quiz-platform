@@ -1027,7 +1027,7 @@ export class OptionUiSyncService {
       // — `correctTextSet` comes from resolveCorrectOptionsForScoring reading
       // the CURRENT question's own live options, and this runs on the click,
       // while /check is still in flight. Both states are established from the
-      // authorized verdict in SelectedOptionService.applyAuthorizedMultiCompletion,
+      // authorized verdict in SelectionVerdictCoordinator.applyAuthorizedMultiCompletion,
       // which also derives PERFECT from the revealed correct set versus what
       // the user actually submitted.
       //

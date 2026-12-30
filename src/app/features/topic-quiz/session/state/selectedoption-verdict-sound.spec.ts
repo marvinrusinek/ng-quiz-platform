@@ -8,6 +8,7 @@
  * arrived after the user pressed Next looked "still current" and played on Q2.
  */
 import { SelectedOptionService } from './selectedoption.service';
+import { SelectionVerdictCoordinator } from './selection-verdict.coordinator';
 
 const RESOLVED = {
   phase: 'resolved',
@@ -15,7 +16,7 @@ const RESOLVED = {
 };
 
 function harness(currentIndex: number) {
-  const svc = Object.create(SelectedOptionService.prototype) as any;
+  const svc = Object.create(SelectionVerdictCoordinator.prototype) as any;
   const played: string[] = [];
   svc.quizService = { quizId: 'quiz-a', currentQuestionIndex: currentIndex };
   svc.verdicts = { verdictFor: () => RESOLVED };
@@ -26,7 +27,7 @@ function harness(currentIndex: number) {
     })
   };
   const arrive = (clickedIndex: number, sameRun: () => boolean = () => true) =>
-    svc.playAuthorizedSelectionSounds('quiz-a', 'Q1', clickedIndex, sameRun, true); // a live answer
+    svc.playCues('quiz-a', 'Q1', clickedIndex, sameRun, true); // a live answer
   return { svc, played, arrive };
 }
 
@@ -78,7 +79,7 @@ describe('verdict cue ownership — the cue belongs to the answered question and
 
 describe('verdict cue origin — a restored or republished selection never sounds, a live one does', () => {
   function originHarness() {
-    const svc = Object.create(SelectedOptionService.prototype) as any;
+    const svc = Object.create(SelectionVerdictCoordinator.prototype) as any;
     const played: string[] = [];
     const heard: string[] = [];
     svc.quizService = { quizId: 'quiz-a', currentQuestionIndex: 0 };
@@ -101,7 +102,7 @@ describe('verdict cue origin — a restored or republished selection never sound
   it('REPRODUCTION: a verdict for a restored (republished) selection is registered as heard and plays nothing', () => {
     const { svc, played, heard } = originHarness();
 
-    svc.playAuthorizedSelectionSounds('quiz-a', 'Q1', 0, () => true, false);
+    svc.playCues('quiz-a', 'Q1', 0, () => true, false);
 
     expect(played).toEqual([]);
     expect(heard).toEqual(['quiz-a::q1::alpha', 'quiz-a::q1::beta']);
@@ -110,7 +111,7 @@ describe('verdict cue origin — a restored or republished selection never sound
   it('control: a verdict for a live user selection plays each judged option and registers nothing silently', () => {
     const { svc, played, heard } = originHarness();
 
-    svc.playAuthorizedSelectionSounds('quiz-a', 'Q1', 0, () => true, true);
+    svc.playCues('quiz-a', 'Q1', 0, () => true, true);
 
     expect(played).toEqual(['quiz-a::q1::alpha', 'quiz-a::q1::beta']);
     expect(heard).toEqual([]);
@@ -120,8 +121,8 @@ describe('verdict cue origin — a restored or republished selection never sound
     const { svc, played, heard } = originHarness();
     svc.verdicts.verdictFor = () => ({ phase: 'resolved', selectedVerdicts: new Map<string, unknown>([['gamma', undefined]]) });
 
-    svc.playAuthorizedSelectionSounds('quiz-a', 'Q1', 0, () => true, false);
-    svc.playAuthorizedSelectionSounds('quiz-a', 'Q1', 0, () => true, true);
+    svc.playCues('quiz-a', 'Q1', 0, () => true, false);
+    svc.playCues('quiz-a', 'Q1', 0, () => true, true);
 
     expect(played).toEqual([]);
     expect(heard).toEqual([]);
@@ -132,33 +133,33 @@ describe('verdict cue origin — a restored or republished selection never sound
       const { signal } = jest.requireActual('@angular/core');
       const svc = Object.create(SelectedOptionService.prototype) as any;
       svc.uiSelectedTextsSig = signal(new Map());
-      svc.submitToVerdictService = jest.fn();
+      svc.verdictCoordinator = { submit: jest.fn() };
       return svc;
     }
 
     it('the click path (origin "user") submits an AUDIBLE selection', () => {
       const svc = publishHarness();
       svc.setUiSelectedTextsForQuestion(0, ['Alpha'], 'user');
-      expect(svc.submitToVerdictService).toHaveBeenCalledWith(0, new Set(['alpha']), true);
+      expect(svc.verdictCoordinator.submit).toHaveBeenCalledWith(0, new Set(['alpha']), true);
     });
 
     it('the change-detection sync (the restored selection after a refresh) submits a SILENT one', () => {
       const svc = publishHarness();
       svc.setUiSelectedTextsForQuestion(0, ['Alpha'], 'sync');
-      expect(svc.submitToVerdictService).toHaveBeenCalledWith(0, new Set(['alpha']), false);
+      expect(svc.verdictCoordinator.submit).toHaveBeenCalledWith(0, new Set(['alpha']), false);
     });
 
     it('a publisher that does not say where it comes from is silent (never a sound by default)', () => {
       const svc = publishHarness();
       svc.setUiSelectedTextsForQuestion(0, ['Alpha']);
-      expect(svc.submitToVerdictService).toHaveBeenCalledWith(0, new Set(['alpha']), false);
+      expect(svc.verdictCoordinator.submit).toHaveBeenCalledWith(0, new Set(['alpha']), false);
     });
 
     it('an unchanged republish after the live click stays a no-op (no second submission)', () => {
       const svc = publishHarness();
       svc.setUiSelectedTextsForQuestion(0, ['Alpha'], 'user');
       svc.setUiSelectedTextsForQuestion(0, ['Alpha'], 'sync');
-      expect(svc.submitToVerdictService).toHaveBeenCalledTimes(1);
+      expect(svc.verdictCoordinator.submit).toHaveBeenCalledTimes(1);
     });
   });
 });

@@ -182,7 +182,7 @@ export class QuizScoringService {
    * the point when the authorized verdict actually lands.
    *
    * Called from the EXISTING subscription in
-   * `SelectedOptionService.submitToVerdictService`, which is the one place
+   * `SelectionVerdictCoordinator.submit`, which is the one place
    * guaranteed to run when the response arrives. An Angular `effect` was tried
    * first and never scheduled in this zoneless app, which is exactly the
    * failure mode this avoids: a reaction that silently never runs.

@@ -159,7 +159,7 @@ export class AnswerSelectionService {
         // `isCorrectOptionValue` — the local answer key — and this runs on the
         // click, before /check answers. Completion is established from the
         // authorized verdict in
-        // SelectedOptionService.applyAuthorizedMultiCompletion.
+        // SelectionVerdictCoordinator.applyAuthorizedMultiCompletion.
         //
         // RESOLVED and the durable session mirror stay: the first needs no
         // correctness, and the second is what a revisit rehydrates from.

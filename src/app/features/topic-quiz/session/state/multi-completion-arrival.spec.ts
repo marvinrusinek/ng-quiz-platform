@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
 import { SelectedOptionService } from './selectedoption.service';
+import { SelectionVerdictCoordinator } from './selection-verdict.coordinator';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import type { QuestionCheckResult } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
@@ -108,7 +109,7 @@ const arrive = (
   submitted: string[],
   result: QuestionCheckResult | null
 ) =>
-  (service as any).applyAuthorizedMultiCompletion(
+  (TestBed.inject(SelectionVerdictCoordinator) as any).applyAuthorizedMultiCompletion(
     qText,
     new Set(submitted),
     result

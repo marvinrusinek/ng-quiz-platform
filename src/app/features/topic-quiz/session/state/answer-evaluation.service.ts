@@ -382,7 +382,7 @@ export class AnswerEvaluationService {
    *
    * CORRECTNESS COMES FROM QuestionVerdictService, not from `option.correct`.
    * The verdict is recorded when the selection is submitted
-   * (SelectedOptionService#submitToVerdictService); this only reads it, because
+   * (SelectionVerdictCoordinator#submit); this only reads it, because
    * it is called during rendering and must stay side-effect free.
    *
    * `isResolvedCorrect` rather than the phase alone: a SINGLE-answer question

@@ -673,7 +673,6 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'addSelectedOptionIndex',
     'addSelection',
     'addToSelectionHistory',
-    'applyAuthorizedMultiCompletion',
     'areAllCorrectAnswersSelected',
     'buildCanonicalSelectionSnapshot',
     'captureRevisitDisplay',
@@ -714,7 +713,6 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'lockQuestion',
     'overlaySelectedByIdentity',
     'persistAnswerForResults',
-    'playAuthorizedSelectionSounds',
     'reapplySelectionForQuestion',
     'recoverAnswersForResults',
     'removeOption',
@@ -724,7 +722,6 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'resetAllStates',
     'resetLocksForQuestion',
     'resetSelectionState',
-    'resolveDisplayIndexByText',
     'resolveEffectiveQuestionIndex',
     'retryVerdict',
     'saveState',
@@ -737,7 +734,6 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'setSelectedOptionsForQuestion',
     'setSelectionsForQuestion',
     'setUiSelectedTextsForQuestion',
-    'submitToVerdictService',
     'syncFeedbackForQuestion',
     'syncSelectionState',
     'uiSelectedTextsForQuestion',
@@ -785,7 +781,7 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'stopTimer$',
     'stopTimerEmitted',
     'uiSelectedTextsSig',
-    'verdicts'
+    'verdictCoordinator'
   ];
 
   it('methods and accessors (prototype)', () => {

@@ -21,7 +21,7 @@ import { answerStateStub } from '@features/topic-quiz/session/testing/answer-sta
  * Under the API adapter the check is still in flight on that click, so the bank
  * was the only thing that could answer — which made "this question is finished"
  * an answer-key claim. Completion is now established solely from the authorized
- * verdict, in SelectedOptionService.applyAuthorizedMultiCompletion.
+ * verdict, in SelectionVerdictCoordinator.applyAuthorizedMultiCompletion.
  *
  * These tests feed the click-time writer a bank that says the question is
  * complete and assert it records no completion anyway.
