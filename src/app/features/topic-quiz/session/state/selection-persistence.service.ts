@@ -1,9 +1,12 @@
 import { Service } from '@angular/core';
 
 import {
+  SK_DISPLAY_MODE,
   SK_DOT_CONFIRMED,
+  SK_SAVED_QUESTION_INDEX,
   SK_SEL_Q,
-  SK_SELECTED_OPTIONS_MAP
+  SK_SELECTED_OPTIONS_MAP,
+  SK_USER_ANSWERS
 } from '@shared/constants/session-keys';
 
 import { SelectedOption } from '@shared/models';
@@ -27,6 +30,51 @@ export interface SelectionStateContext {
 @Service()
 export class SelectionPersistenceService {
   // ── public methods ──────────────────────────────────────────────
+
+  // ── Reads / clears used by SelectedOptionService ───────────
+
+  /** The durable per-question copy (sessionStorage), parsed; null when absent, unparsable or not an array. */
+  readStoredSelections(questionIndex: number): unknown[] | null {
+    try {
+      const storedStr = sessionStorage.getItem(SK_SEL_Q + questionIndex);
+      if (!storedStr) return null;
+      const parsed = JSON.parse(storedStr);
+      return Array.isArray(parsed) ? parsed : null;
+    } catch (err: unknown) {
+      swallow('selection-persistence.service.ts', err); /* ignore */
+      return null;
+    }
+  }
+
+  /** Removes the per-question selection and display-mode keys (every question). */
+  clearQuestionSessionKeys(): void {
+    try {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const key = sessionStorage.key(i);
+        if (key?.startsWith(SK_SEL_Q) || key?.startsWith(SK_DISPLAY_MODE)) {
+          keysToRemove.push(key);
+        }
+      }
+      for (const key of keysToRemove) sessionStorage.removeItem(key);
+    } catch (err: unknown) {
+      console.error('SelectionPersistenceService.clearQuestionSessionKeys failed:', err);
+    }
+  }
+
+  /** The durable (localStorage) keys of one quiz's attempt, for a fresh start. */
+  clearQuizLocalStorage(quizId: string): void {
+    try {
+      localStorage.removeItem(SK_SELECTED_OPTIONS_MAP);
+      localStorage.removeItem(SK_USER_ANSWERS);
+      localStorage.removeItem(SK_SAVED_QUESTION_INDEX);
+      localStorage.removeItem('currentQuestionIndex');
+      localStorage.removeItem(`quizState_${quizId}`);
+      localStorage.removeItem(`selectedOptions_${quizId}`);
+    } catch (err: unknown) {
+      console.error('SelectionPersistenceService.clearQuizLocalStorage failed:', err);
+    }
+  }
 
   // ── Load from sessionStorage ───────────────────────────────
 

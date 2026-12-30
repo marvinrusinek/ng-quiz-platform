@@ -60,7 +60,11 @@ function build() {
     isQuestionLocked: jest.fn(() => false),
     resetLocksForQuestion: jest.fn()
   };
+  const realPersistence = new SelectionPersistenceService(); // the storage reads / clears are real, so the storage effects below stay observable
   const persistence = {
+    readStoredSelections: jest.fn((i: number) => realPersistence.readStoredSelections(i)),
+    clearQuestionSessionKeys: jest.fn(() => realPersistence.clearQuestionSessionKeys()),
+    clearQuizLocalStorage: jest.fn((id: string) => realPersistence.clearQuizLocalStorage(id)),
     loadState: jest.fn(),
     saveState: jest.fn(),
     clearSessionKeys: jest.fn(),
@@ -211,6 +215,8 @@ function observe(b: Built, action: () => void) {
       ...calls('lock.clearLockedOptionsMap', b.lock.clearLockedOptionsMap),
       ...calls('lock.unlockAllOptionsForQuestion', b.lock.unlockAllOptionsForQuestion),
       ...calls('persistence.clearSessionKeys', b.persistence.clearSessionKeys),
+      ...calls('persistence.clearQuestionSessionKeys', b.persistence.clearQuestionSessionKeys),
+      ...calls('persistence.clearQuizLocalStorage', b.persistence.clearQuizLocalStorage),
       ...calls('persistence.clearPerQuestionSessionKey', b.persistence.clearPerQuestionSessionKey),
       ...calls('persistence.clearAnswersForResults', b.persistence.clearAnswersForResults),
       ...calls('resolution.clearAnswerStateAt', b.resolution.clearAnswerStateAt),
@@ -227,21 +233,21 @@ const EXPECTED_RESET_MATRIX: Record<string, { cleared: string[]; q0Only: string[
   clearState: {
     cleared: ['_selectionHistory', 'isAnsweredSig', 'isOptionSelectedSig', 'optionSnapshotByQuestion', 'rawSelectionsMap', 'revisitDisplay', 'selectedOption', 'selectedOptionIndices', 'selectedOptionsMap', 'selectedOptionsMapSig', 'uiSelectedTextsSig'],
     q0Only: [],
-    calls: ['feedback.clearAll()', 'lock.clearAll()', 'persistence.clearSessionKeys()', 'sound.resetAuthorizedVerdictSounds'],
+    calls: ['feedback.clearAll()', 'lock.clearAll()', 'persistence.clearSessionKeys()', 'persistence.clearQuestionSessionKeys()', 'sound.resetAuthorizedVerdictSounds'],
     removedLocal: [],
     removedSession: ['displayMode_0', 'sel_Q0', 'sel_Q1']
   },
   clearAllSelectionsForQuiz: {
     cleared: ['isAnsweredSig', 'isOptionSelectedSig', 'optionSnapshotByQuestion', 'rawSelectionsMap', 'selectedOption', 'selectedOptionIndices', 'selectedOptionSig', 'selectedOptionsMap'],
     q0Only: [],
-    calls: ['feedback.clearAll()', 'lock.clearAll()', 'persistence.clearAnswersForResults()'],
+    calls: ['feedback.clearAll()', 'lock.clearAll()', 'persistence.clearQuizLocalStorage("quiz-a")', 'persistence.clearAnswersForResults()'],
     removedLocal: ['currentQuestionIndex', 'quizState_quiz-a', 'savedQuestionIndex', 'selectedOptionsMap', 'selectedOptions_quiz-a', 'userAnswers'],
     removedSession: []
   },
   resetAllOptions: {
     cleared: ['_selectionHistory', 'isAnsweredSig', 'isOptionSelectedSig', 'optionSnapshotByQuestion', 'rawSelectionsMap', 'revisitDisplay', 'selectedOption', 'selectedOptionIndices', 'selectedOptionSig', 'selectedOptionsMap', 'selectedOptionsMapSig', 'uiSelectedTextsSig'],
     q0Only: [],
-    calls: ['feedback.clearAll()', 'lock.clearAll()', 'persistence.clearSessionKeys()', 'sound.resetAuthorizedVerdictSounds'],
+    calls: ['feedback.clearAll()', 'lock.clearAll()', 'persistence.clearSessionKeys()', 'persistence.clearQuestionSessionKeys()', 'sound.resetAuthorizedVerdictSounds'],
     removedLocal: [],
     removedSession: ['displayMode_0', 'sel_Q0', 'sel_Q1']
   },
@@ -311,7 +317,7 @@ const EXPECTED_RESET_MATRIX: Record<string, { cleared: string[]; q0Only: string[
   quizResetEmission: {
     cleared: ['_selectionHistory', 'isAnsweredSig', 'isOptionSelectedSig', 'optionSnapshotByQuestion', 'rawSelectionsMap', 'revisitDisplay', 'selectedOption', 'selectedOptionIndices', 'selectedOptionSig', 'selectedOptionsMap', 'selectedOptionsMapSig', 'uiSelectedTextsSig'],
     q0Only: [],
-    calls: ['feedback.clearAll()', 'lock.clearAll()', 'persistence.clearSessionKeys()', 'sound.resetAuthorizedVerdictSounds'],
+    calls: ['feedback.clearAll()', 'lock.clearAll()', 'persistence.clearSessionKeys()', 'persistence.clearQuestionSessionKeys()', 'sound.resetAuthorizedVerdictSounds'],
     removedLocal: [],
     removedSession: ['displayMode_0', 'sel_Q0', 'sel_Q1']
   },
@@ -700,7 +706,6 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'getSelectionHistoryTextsForQuestion',
     'hasRefreshBackup',
     'hasRevisitDisplay',
-    'isExistingAttemptLoad',
     'isMultiAnswerQuestion',
     'isOptionLocked',
     'isQuestionAnswered',

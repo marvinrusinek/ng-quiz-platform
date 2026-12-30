@@ -134,3 +134,36 @@ describe('SelectionPersistenceService characterization', () => {
     expect(sessionStorage.getItem('keepMe')).toBe('1');
   });
 });
+
+describe('SelectionPersistenceService reads and clears used by SelectedOptionService', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+  const service = () => new SelectionPersistenceService();
+
+  it('readStoredSelections: the parsed array, or null when absent, unparsable or not an array', () => {
+    sessionStorage.setItem(SK_SEL_Q + 0, JSON.stringify([O(1, 'A')]));
+    sessionStorage.setItem(SK_SEL_Q + 1, '{not json');
+    sessionStorage.setItem(SK_SEL_Q + 2, '{"a":1}');
+    expect((service().readStoredSelections(0) as SelectedOption[]).map((o) => o.text)).toEqual(['A']);
+    expect(service().readStoredSelections(1)).toBeNull();
+    expect(service().readStoredSelections(2)).toBeNull();
+    expect(service().readStoredSelections(3)).toBeNull();
+  });
+
+  it('clearQuestionSessionKeys removes every per-question selection and display-mode key and nothing else', () => {
+    sessionStorage.setItem(SK_SEL_Q + 0, '[]');
+    sessionStorage.setItem(SK_SEL_Q + 7, '[]');
+    sessionStorage.setItem('displayMode_0', 'x');
+    sessionStorage.setItem('keepMe', '1');
+    service().clearQuestionSessionKeys();
+    expect(Object.keys(sessionStorage)).toEqual(['keepMe']);
+  });
+
+  it('clearQuizLocalStorage removes the durable keys of that quiz only', () => {
+    for (const k of ['selectedOptionsMap', 'userAnswers', 'savedQuestionIndex', 'currentQuestionIndex', 'quizState_q1', 'selectedOptions_q1', 'quizState_q2', 'other']) localStorage.setItem(k, '1');
+    service().clearQuizLocalStorage('q1');
+    expect(Object.keys(localStorage).sort()).toEqual(['other', 'quizState_q2']);
+  });
+});

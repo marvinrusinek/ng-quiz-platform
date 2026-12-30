@@ -1,4 +1,4 @@
-import { SelectedOptionService } from './selectedoption.service';
+import { isExistingAttemptLoad } from './existing-attempt';
 import { SelectionPersistenceService } from './selection-persistence.service';
 
 /**
@@ -7,17 +7,16 @@ import { SelectionPersistenceService } from './selection-persistence.service';
  * existing validated progression record (quiz + attempt id); such a load restores exactly like a refresh. Anything else (new tab, other quiz, no record, a
  * completed attempt, a non-question URL, a Restart/Start that cleared the record) is still a fresh start.
  */
-describe('SelectedOptionService.isExistingAttemptLoad (TODO #80)', () => {
+describe('isExistingAttemptLoad (TODO #80)', () => {
   let originalNav: unknown;
   const nav = (type: string) => { (performance as any).getEntriesByType = () => [{ type }]; };
   beforeEach(() => { originalNav = (performance as any).getEntriesByType; });
   afterEach(() => { (performance as any).getEntriesByType = originalNav; });
 
   function build(opts: { hasRecord?: boolean; completed?: boolean } = {}) {
-    const svc = Object.create(SelectedOptionService.prototype) as any;
-    svc.progression = { hasValidRecord: jest.fn(() => opts.hasRecord ?? true) };
-    svc.finalResultStore = { hasValidResultFor: jest.fn(() => opts.completed ?? false) };
-    return svc;
+    const progression = { hasValidRecord: jest.fn(() => opts.hasRecord ?? true) };
+    const finalResultStore = { hasValidResultFor: jest.fn(() => opts.completed ?? false) };
+    return { progression, finalResultStore, isExistingAttemptLoad: () => isExistingAttemptLoad(progression, finalResultStore) };
   }
   const at = (path: string) => (globalThis as any).history.replaceState(null, '', path);
 

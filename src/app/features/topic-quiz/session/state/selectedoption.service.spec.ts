@@ -72,6 +72,9 @@ describe('SelectedOptionService', () => {
   };
 
   const mockPersistence = {
+    readStoredSelections: jest.fn(() => null),
+    clearQuestionSessionKeys: jest.fn(),
+    clearQuizLocalStorage: jest.fn(),
     loadState: jest.fn(),
     saveState: jest.fn(),
     clearSessionKeys: jest.fn(),

@@ -12,14 +12,7 @@ import {
 
 import { norm } from '@shared/utils/text-norm';
 
-import {
-  SK_DISPLAY_MODE,
-  SK_IS_ANSWERED,
-  SK_SAVED_QUESTION_INDEX,
-  SK_SEL_Q,
-  SK_SELECTED_OPTIONS_MAP,
-  SK_USER_ANSWERS
-} from '@shared/constants/session-keys';
+import { SK_IS_ANSWERED } from '@shared/constants/session-keys';
 
 import { AnswerEvaluationService } from './answer-evaluation.service';
 import { NextButtonStateService } from './next-button-state.service';
@@ -34,9 +27,10 @@ import { QuizScoringService } from '@features/topic-quiz/session/data/quiz-scori
 import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
 import { SelectionCrudService } from './selection-crud.service';
 import { SelectionPersistenceService } from './selection-persistence.service';
+import { isExistingAttemptLoad } from './existing-attempt';
+import { mergeSelectedOptions } from './selected-options-merge';
 import { SelectionHistoryStore } from './selection-history.store';
 import { SelectionVerdictCoordinator } from './selection-verdict.coordinator';
-import { swallow } from '@shared/utils/error-logging';
 
 @Service()
 export class SelectedOptionService {
@@ -341,56 +335,12 @@ export class SelectedOptionService {
   public getSelectedOptionsForQuestion(
     questionIndex: number
   ): SelectedOption[] {
-    const options = this.selectedOptionsMap.get(questionIndex) || [];
-    const backup = this._refreshBackup.get(questionIndex) || [];
-
-    const merged = new Map<string, SelectedOption>();
-    const keyOf = (option: any) =>
-      `${option?.optionId ?? '?'}|${option?.displayIndex ?? option?.index ?? -1}`;
-
-    // 1. Durable sessionStorage FIRST — the cleanest source of truth.
-    try {
-      const storedStr = sessionStorage.getItem(SK_SEL_Q + questionIndex);
-      if (storedStr) {
-        const parsed = JSON.parse(storedStr);
-        if (Array.isArray(parsed)) {
-          for (const option of parsed) {
-            if (option) merged.set(keyOf(option), option);
-          }
-          // Union in _selectionHistory so any prev-clicked entries that were
-          // lost from sel_Q* (e.g. an intermediate saveState wrote only the
-          // current selection) still surface for the UI. Only add if not
-          // already present by composite key.
-          const fromHistory = this._selectionHistory.get(questionIndex) ?? [];
-          for (const historyEntry of fromHistory) {
-            if (!historyEntry || historyEntry.optionId == null) continue;
-            if (
-              historyEntry.highlight !== true ||
-              historyEntry.showIcon !== true
-            )
-              continue;
-            const key = keyOf(historyEntry);
-            if (!merged.has(key)) {
-              merged.set(key, { ...historyEntry, selected: false } as any);
-            }
-          }
-        }
-      }
-    } catch (err: unknown) {
-      swallow('selectedoption.service.ts', err); /* ignore */
-    }
-
-    // 2. Fall back to in-memory maps only if sel_Q* had nothing.
-    //    During live interaction sel_Q* may not be written yet, so
-    //    the in-memory maps are needed.
-    if (merged.size === 0) {
-      for (const option of backup)
-        if (option) merged.set(keyOf(option), option);
-      for (const option of options)
-        if (option) merged.set(keyOf(option), option);
-    }
-
-    return Array.from(merged.values());
+    return mergeSelectedOptions({
+      stored: this.persistence.readStoredSelections(questionIndex),
+      history: this._selectionHistory.get(questionIndex) ?? [],
+      backup: this._refreshBackup.get(questionIndex) || [],
+      live: this.selectedOptionsMap.get(questionIndex) || []
+    });
   }
 
   public areAllCorrectAnswersSelected(
@@ -752,34 +702,8 @@ export class SelectedOptionService {
     this.isAnsweredSig.set(isAnswered);
   }
 
-/**
-   * TODO #80: a typed / pasted URL (or Back/Forward) is a full page load of type `navigate`, which the persistence layer treated as a FRESH start and wiped, so the
-   * dots (and answers) of an attempt still in progress in this tab were lost. The attempt is identified by the EXISTING validated progression record (this quiz +
-   * the current attempt id), read through QuizProgressionService. A fresh start (new tab, another quiz, Start/Restart, which clear the record or mint a new attempt
-   * id) has no valid record, and a COMPLETED attempt (results reached) keeps its existing behaviour. The quiz id is parsed from the question route so it works under
-   * any base href (localhost and the GitHub Pages sub-path alike). A reload is left to the existing reload handling.
-   */
-  isExistingAttemptLoad(): boolean {
-    try {
-      const nav = performance.getEntriesByType(
-        'navigation'
-      ) as PerformanceNavigationTiming[];
-      const type = nav.length > 0 ? nav[0].type : '';
-      if (type !== 'navigate' && type !== 'back_forward') return false;
-      const match = /\/quiz\/question\/([^/?#]+)\/\d+/.exec(
-        globalThis.location?.pathname ?? ''
-      );
-      if (!match) return false;
-      const quizId = decodeURIComponent(match[1]);
-      if (!this.progression.hasValidRecord(quizId)) return false;
-      return !this.finalResultStore.hasValidResultFor(quizId);
-    } catch {
-      return false;
-    }
-  }
-
     private loadState(): void {
-    this.persistence.loadState(this as any, this.isExistingAttemptLoad());
+    this.persistence.loadState(this as any, isExistingAttemptLoad(this.progression, this.finalResultStore));
   }
 
   saveState(): void {
@@ -804,23 +728,8 @@ export class SelectedOptionService {
     this.isOptionSelectedSig.set(false);
     this.selectedOptionsMapSig.set(new Map());
 
-    try {
-      this.persistence.clearSessionKeys();
-      // Clear per-question selection keys used by rehydrateUiFromState
-      const keysToRemove: string[] = [];
-      for (let i = 0; i < sessionStorage.length; i++) {
-        const key = sessionStorage.key(i);
-        if (key?.startsWith(SK_SEL_Q) || key?.startsWith(SK_DISPLAY_MODE)) {
-          keysToRemove.push(key);
-        }
-      }
-      for (const key of keysToRemove) sessionStorage.removeItem(key);
-    } catch (err: unknown) {
-      console.error(
-        'SelectedOptionService.clearState session key cleanup failed:',
-        err
-      );
-    }
+    this.persistence.clearSessionKeys();
+    this.persistence.clearQuestionSessionKeys(); // the per-question keys rehydrateUiFromState reads
   }
 
   /**
@@ -994,18 +903,6 @@ export class SelectedOptionService {
     // Also clear the durable results store for a fresh start
     this.clearAnswersForResults();
 
-    try {
-      localStorage.removeItem(SK_SELECTED_OPTIONS_MAP);
-      localStorage.removeItem(SK_USER_ANSWERS);
-      localStorage.removeItem(SK_SAVED_QUESTION_INDEX);
-      localStorage.removeItem('currentQuestionIndex');
-      localStorage.removeItem(`quizState_${quizId}`);
-      localStorage.removeItem(`selectedOptions_${quizId}`);
-    } catch (err: unknown) {
-      console.error(
-        'SelectedOptionService.clearAllSelectionsForQuiz localStorage cleanup failed:',
-        err
-      );
-    }
+    this.persistence.clearQuizLocalStorage(quizId);
   }
 }
