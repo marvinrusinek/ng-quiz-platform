@@ -90,7 +90,6 @@ export interface GenerationHost extends BindingStateHost {
   updateSelections(rawSelectedId: number | string): void;
   getOptionBindings(option: Option, index: number, isSelected?: boolean): OptionBindings;
   markRenderReady(reason?: string): void;
-  rehydrateUiFromState(reason: string): void;
   readonly isMultiMode: boolean;
   type: 'single' | 'multiple';
 }

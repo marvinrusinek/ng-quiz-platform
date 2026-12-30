@@ -1,3 +1,4 @@
+import { SharedOptionBindingService } from '@features/topic-quiz/session/options/engine/shared-option-binding.service';
 import { Service, effect, inject, untracked } from '@angular/core';
 import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
 import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
@@ -23,6 +24,7 @@ type Host = SharedOptionHost;
  */
 @Service()
 export class OptionFeedbackEffectsService {
+  private readonly bindingService = inject(SharedOptionBindingService);
   private readonly verdicts = inject(QuestionVerdictService);
   private readonly typeRegistry = inject(TopicQuizTypeRegistry);
   private readonly resolutionState = inject(QuestionResolutionStateService);
@@ -123,7 +125,7 @@ export class OptionFeedbackEffectsService {
       attempts.set(key, used + 1);
       this.earnedRestoreAttempts.set(h, attempts);
 
-      h.rehydrateUiFromState?.('earned-verdict-arrival');
+      this.bindingService.rehydrateUiFromState(h, 'earned-verdict-arrival');
     });
   }
 

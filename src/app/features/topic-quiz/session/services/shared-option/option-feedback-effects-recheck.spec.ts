@@ -13,6 +13,7 @@ describe('OptionFeedbackEffectsService.restoreFromEarnedVerdict while a re-check
       states: () => new Map(),
       verdictFor: () => ({ phase, selectedVerdicts: new Map(Array.from({ length: size }, (_, i) => ['p' + i, false])), remainingCorrectCount: 1 })
     };
+    svc.bindingService = { rehydrateUiFromState: (h: any, reason: string) => h.rehydrateUiFromState(reason) };
     svc.earnedPartialRemaining = new WeakMap();
     svc.earnedRestoreAttempts = new WeakMap();
     const rehydrate = jest.fn();

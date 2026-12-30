@@ -202,15 +202,9 @@ describe('SharedOptionComponent characterization: external contract (called from
 describe('SharedOptionComponent characterization: delegations that Phase 4 removes or moves', () => {
   /** [method, args, service on the mocks (or "orchestrator"), service method] */
   const table: Array<[string, unknown[], string, string]> = [
-    ['rehydrateUiFromState', ['why'], 'bindingService', 'rehydrateUiFromState'],
     ['computeDisabledState', [{}, 0], 'optionLockService', 'computeDisabledState'],
     ['getOptionClasses', [{ index: 0 }], 'optionLockService', 'getOptionClasses'],
-    ['synchronizeOptionBindings', [], 'bindingService', 'synchronizeOptionBindings'],
-    ['setOptionBindingsIfChanged', [[]], 'bindingService', 'setOptionBindingsIfChanged'],
     ['generateOptionBindings', [], 'bindingService', 'generateOptionBindings'],
-    ['ensureOptionsToDisplay', [], 'clickService', 'ensureOptionsToDisplay'],
-    ['preserveOptionHighlighting', [], 'clickService', 'preserveOptionHighlighting'],
-    ['applySelectionsUI', [[]], 'clickService', 'applySelectionsUI'],
     ['onOptionUI', [{ k: 1 }], 'clickService', 'onOptionUI'],
     ['runOptionContentClick', [{}, 1, {}], 'clickService', 'runOptionContentClick']
   ];
@@ -382,9 +376,7 @@ describe('SharedOptionComponent characterization: public API surface', () => {
 
   // Each refactoring phase that removes or moves a member updates these lists on purpose, in the same commit, so an accidental removal fails here.
   const METHODS = [
-    'applySelectionsUI',
     'buildFeedbackContext',
-    'buildOptionUiSyncContext',
     'buildSharedOptionConfig',
     'canShowOptions',
     'cancelPendingFeedbackAnnouncement',
@@ -394,7 +386,6 @@ describe('SharedOptionComponent characterization: public API surface', () => {
     'determineQuestionType',
     'emitExplanation',
     'ensureOptionIds',
-    'ensureOptionsToDisplay',
     'finalizeOptionPopulation',
     'findBindingByOptionId',
     'forceDisableAllOptions',
@@ -420,20 +411,16 @@ describe('SharedOptionComponent characterization: public API surface', () => {
     'onFeedbackAnnounced',
     'onOptionUI',
     'onVisibilityChange',
-    'preserveOptionHighlighting',
     'rebuildShowFeedbackMapFromBindings',
     'regenerateFeedback',
-    'rehydrateUiFromState',
     'resetUIForNewQuestion',
     'resolveCurrentQuestionIndex',
     'resolveDisplayIndex',
     'resolveInteractionType',
     'runOptionContentClick',
-    'setOptionBindingsIfChanged',
     'shouldShowFeedbackAfter',
     'shouldShowIcon',
     'syncUiSelectedTexts',
-    'synchronizeOptionBindings',
     'triggerViewRefresh',
     'updateBindingSnapshots',
     'updateResolvedQuestionIndex',
@@ -483,7 +470,6 @@ describe('SharedOptionComponent characterization: public API surface', () => {
     'hasUserClicked',
     'highlightCorrectAfterIncorrect',
     'highlightedOptionIds',
-    'initService',
     'isNavigatingBackwards',
     'isNavigatingBackwardsInput',
     'isSelected',
@@ -506,7 +492,6 @@ describe('SharedOptionComponent characterization: public API surface', () => {
     'optionLockService',
     'optionSelectionUiService',
     'optionService',
-    'optionUiContextBuilder',
     'optionUiSyncEffects',
     'optionsToDisplayInput',
     'orchestrator',

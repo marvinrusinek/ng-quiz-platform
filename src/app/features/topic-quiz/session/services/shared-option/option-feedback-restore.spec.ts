@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { SharedOptionBindingService } from '@features/topic-quiz/session/options/engine/shared-option-binding.service';
 
 import { OptionFeedbackEffectsService } from './option-feedback-effects.service';
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
@@ -37,6 +38,8 @@ describe('OptionFeedbackEffectsService — restore from the earned verdict', () 
     verdictFor = jest.fn().mockReturnValue(resolvedCorrect);
     TestBed.configureTestingModule({
       providers: [
+        // the effects call the binding service directly; the host's own mock stands in for its rehydrate, so every assertion below still reads the host
+        { provide: SharedOptionBindingService, useValue: { rehydrateUiFromState: (h: any, reason: string) => h.rehydrateUiFromState(reason) } },
         OptionFeedbackEffectsService,
         {
           provide: QuestionVerdictService,

@@ -1,3 +1,6 @@
+import { SharedOptionBindingService } from './shared-option-binding.service';
+import { SharedOptionClickService } from './shared-option-click.service';
+import type { BindingHost } from './binding/binding-host';
 import {
   ChangeDetectorRef,
   Service,
@@ -98,20 +101,18 @@ export interface SharedOptionInitHost {
   getQuestionAtDisplayIndex(idx: number): QuizQuestion | null;
   resolveCurrentQuestionIndex(): number;
   generateOptionBindings(): void;
-  rehydrateUiFromState(reason: string): void;
-  applySelectionsUI(selList: SelectedOption[]): void;
   regenerateFeedback(questionIndex: number): void;
-  synchronizeOptionBindings(): void;
   determineQuestionType(question: QuizQuestion): 'single' | 'multiple';
   initializeFeedbackBindings(): void;
   finalizeOptionPopulation(): void;
   keyOf(o: Option, i: number): string;
-  setOptionBindingsIfChanged(newOptions: Option[]): void;
 }
 
 @Service()
 export class SharedOptionInitService {
   // ── injects ─────────────────────────────────────────────────────
+  private bindingService = inject(SharedOptionBindingService);
+  private clickService = inject(SharedOptionClickService);
   private explanationTextService = inject(ExplanationTextService);
   private feedbackService = inject(FeedbackService);
   private quizService = inject(QuizService);
@@ -333,7 +334,7 @@ export class SharedOptionInitService {
 
   initializeOptionDisplayWithFeedback(comp: SharedOptionInitHost): void {
     this.initializeOptionBindings(comp);
-    comp.synchronizeOptionBindings();
+    this.bindingService.synchronizeOptionBindings(this.asBindingHost(comp));
 
     // Initialize display flags if form and bindings are ready
     if (
@@ -607,7 +608,7 @@ export class SharedOptionInitService {
             ? [incoming]
             : [];
 
-        comp.applySelectionsUI(selList);
+        this.clickService.applySelectionsUI(comp, selList);
 
         const selectedIds = selList.map((s) => s.optionId);
 
@@ -646,7 +647,7 @@ export class SharedOptionInitService {
         }
 
         // Hydrate selection + highlighting from persisted state
-        comp.rehydrateUiFromState('renderReady/qIndex');
+        this.bindingService.rehydrateUiFromState(this.asBindingHost(comp), 'renderReady/qIndex');
       });
   }
 
@@ -680,7 +681,7 @@ export class SharedOptionInitService {
     this.applyAuthoritativeQuestionType(comp, qIndex);
 
     // Initialize bindings and feedback maps
-    comp.setOptionBindingsIfChanged(comp.optionsToDisplay);
+    this.bindingService.setOptionBindingsIfChanged(this.asBindingHost(comp), comp.optionsToDisplay);
     comp.initializeFeedbackBindings();
 
     comp.finalizeOptionPopulation();
@@ -839,5 +840,10 @@ export class SharedOptionInitService {
     if (comp.type !== 'multiple' && authoritativeQuestion) {
       comp.type = comp.determineQuestionType(authoritativeQuestion);
     }
+  }
+
+  /** The init host is the component, which satisfies the binding roles (see _hostIsSatisfiedByTheComponent in shared-option-binding.characterization.spec.ts). */
+  private asBindingHost(comp: SharedOptionInitHost): BindingHost {
+    return comp as unknown as BindingHost;
   }
 }

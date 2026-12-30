@@ -402,6 +402,8 @@ describe('SharedOptionBindingService characterization', () => {
   });
 
   it.each(scenarios.map((s) => [s.name, s] as const))('%s', (name, s) => {
+    // the binding service now calls its own rehydrate instead of the component forwarder; the rehydrate SCENARIOS run it for real, every other scenario records the call as it always did
+    if (!name.startsWith('rehydrate:')) jest.spyOn(TestBed.inject(SharedOptionBindingService), 'rehydrateUiFromState').mockImplementation((_c: any, r: string) => { L('comp.rehydrateUiFromState', r); });
     const comp = s.run();
     const out = { log: [...log], state: finalState(comp) };
     recorded[name] = out;

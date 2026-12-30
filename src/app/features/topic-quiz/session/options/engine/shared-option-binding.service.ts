@@ -183,7 +183,7 @@ export class SharedOptionBindingService {
     // bindings just created above have highlight:false/showIcon:false.
     // Without this re-rehydrate, previously-clicked wrong options lose
     // their red highlight + X icon on refresh.
-    comp.rehydrateUiFromState('setOptionBindingsIfChanged');
+    this.rehydrateUiFromState(comp, 'setOptionBindingsIfChanged');
 
     if (this.explanationTextService.latestExplanation) {
       const currentIdx = comp.resolveDisplayIndex(comp.currentQuestionIndex);
@@ -224,7 +224,7 @@ export class SharedOptionBindingService {
     // and skip publishing the latter to SelectedOptionService.
     comp.optionBindingsQuestionIndex?.set?.(currentIndex);
 
-    comp.rehydrateUiFromState('generateOptionBindings');
+    this.rehydrateUiFromState(comp, 'generateOptionBindings');
 
     this.applyRevisitOverride(comp);
     this.finalizeBindings(comp);
@@ -587,7 +587,7 @@ export class SharedOptionBindingService {
     // populate `disabledOptionsPerQuestion` for never-clicked wrongs.
     // Calling rehydrate after the rebuild guarantees the canonical
     // refresh state is the last write before detectChanges.
-    comp.rehydrateUiFromState('processOptionBindings');
+    this.rehydrateUiFromState(comp, 'processOptionBindings');
 
     comp.optionsReady = true;
     comp.renderReady.set(true);

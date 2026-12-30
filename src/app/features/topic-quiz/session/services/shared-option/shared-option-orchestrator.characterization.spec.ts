@@ -271,14 +271,17 @@ describe('lifecycle sequencing and resets', () => {
   });
 
   it('runOnVisibilityChange only acts while the page is visible', () => {
-    const host: any = { ensureOptionsToDisplay: jest.fn(), preserveOptionHighlighting: jest.fn(), cdRef: { markForCheck: jest.fn() } };
+    const click = { ensureOptionsToDisplay: jest.fn(), preserveOptionHighlighting: jest.fn() };
+    const host: any = { cdRef: { markForCheck: jest.fn() } };
+    const local: any = Object.create(SharedOptionOrchestratorService.prototype);
+    local.click = click;
     const spy = jest.spyOn(document, 'visibilityState', 'get');
     spy.mockReturnValue('hidden');
-    svc.runOnVisibilityChange(host);
-    expect(host.ensureOptionsToDisplay).not.toHaveBeenCalled();
+    local.runOnVisibilityChange(host);
+    expect(click.ensureOptionsToDisplay).not.toHaveBeenCalled();
     spy.mockReturnValue('visible');
-    svc.runOnVisibilityChange(host);
-    expect([host.ensureOptionsToDisplay, host.preserveOptionHighlighting, host.cdRef.markForCheck].map((f) => f.mock.calls.length)).toEqual([1, 1, 1]);
+    local.runOnVisibilityChange(host);
+    expect([click.ensureOptionsToDisplay, click.preserveOptionHighlighting, host.cdRef.markForCheck].map((f) => f.mock.calls.length)).toEqual([1, 1, 1]);
     spy.mockRestore();
   });
 

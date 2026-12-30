@@ -3,6 +3,7 @@ import { Service, inject } from '@angular/core';
 import { Option, SelectedOption } from '@shared/models';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
+import { SharedOptionClickService } from '@features/topic-quiz/session/options/engine/shared-option-click.service';
 import { SharedOptionInitService, type SharedOptionInitHost } from '@features/topic-quiz/session/options/engine/shared-option-init.service';
 import type { SharedOptionHost } from './shared-option-host.types';
 
@@ -11,6 +12,7 @@ type Host = SharedOptionHost;
 @Service()
 export class SharedOptionOrchestratorService {
   private readonly init = inject(SharedOptionInitService);
+  private readonly click = inject(SharedOptionClickService);
 
   // ===== Lifecycle =====
   runOnInit(host: Host & SharedOptionInitHost): void {
@@ -79,8 +81,8 @@ export class SharedOptionOrchestratorService {
       return;
     }
     try {
-      host.ensureOptionsToDisplay();
-      host.preserveOptionHighlighting();
+      this.click.ensureOptionsToDisplay(host);
+      this.click.preserveOptionHighlighting(host);
       host.cdRef.markForCheck();
     } catch (err: unknown) {
       console.error(

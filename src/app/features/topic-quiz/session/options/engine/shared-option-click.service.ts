@@ -1,3 +1,4 @@
+import { OptionUiContextBuilderService } from './option-ui-context-builder.service';
 import { Service, inject } from '@angular/core';
 
 import { FeedbackProps, SelectedOption } from '@shared/models';
@@ -36,6 +37,7 @@ export class SharedOptionClickService {
   private nextButtonStateService = inject(NextButtonStateService);
   private optionInteractionService = inject(OptionInteractionService);
   private optionUi = inject(SocOptionUiService);
+  private uiContextBuilder = inject(OptionUiContextBuilderService);
   private optionUiSyncService = inject(OptionUiSyncService);
   private quizService = inject(QuizService);
   private quizStateService = inject(QuizStateService);
@@ -297,7 +299,7 @@ export class SharedOptionClickService {
    * current-question/index). Extracted verbatim from runOptionContentClick.
    */
   private buildClickState(comp: any): any {
-    const baseCtx = comp.buildOptionUiSyncContext();
+    const baseCtx = this.uiContextBuilder.fromSharedOptionComponent(comp);
     return {
       ...baseCtx,
       disabledOptionsPerQuestion: comp.disabledOptionsPerQuestion,
@@ -780,7 +782,7 @@ export class SharedOptionClickService {
     event: any,
     existingCtx?: any
   ): void {
-    const ctx = existingCtx ?? comp.buildOptionUiSyncContext();
+    const ctx = existingCtx ?? this.uiContextBuilder.fromSharedOptionComponent(comp);
 
     this.optionUiSyncService.updateOptionAndUI(
       optionBinding,

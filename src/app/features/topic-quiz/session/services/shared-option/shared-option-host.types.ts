@@ -33,7 +33,6 @@ export interface SharedOptionHost {
   currentQuestionInput: InputSignal<QuizQuestion | null>;
   determineQuestionType: (input: QuizQuestion) => "single" | "multiple";
   disabledOptionsPerQuestion: Map<number, Set<number>>;
-  ensureOptionsToDisplay: () => void;
   explanationHandler: SharedOptionExplanationService;
   feedbackConfigs: { [key: string]: FeedbackProps; };
   feedbackManager: SharedOptionFeedbackService;
@@ -66,7 +65,6 @@ export interface SharedOptionHost {
   optionService: OptionService;
   optionsToDisplay: Option[];
   optionsToDisplayInput: InputSignal<Option[] | undefined>;
-  preserveOptionHighlighting: () => void;
   questionIndex: InputSignal<number | null>;
   quizId: InputSignal<string | undefined>;
   quizService: QuizService;

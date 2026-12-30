@@ -38,8 +38,6 @@ import { OptionInteractionEffectsService } from '@features/topic-quiz/session/se
 import { OptionLockService } from '@features/topic-quiz/session/options/policy/option-lock.service';
 import { OptionSelectionUiService } from '@features/topic-quiz/session/options/engine/option-selection-ui.service';
 import { OptionService } from '@features/topic-quiz/session/options/view/option.service';
-import { OptionUiContextBuilderService } from '@features/topic-quiz/session/options/engine/option-ui-context-builder.service';
-import { OptionUiSyncContext } from '@features/topic-quiz/session/options/engine/option-ui-sync.service';
 import { OptionUiSyncEffectsService } from '@features/topic-quiz/session/services/shared-option/option-ui-sync-effects.service';
 import { QuestionResolutionService } from '@features/topic-quiz/session/options/engine/question-resolution.service';
 import { pinAllOfTheAboveLast } from '@shared/utils/all-of-the-above';
@@ -53,7 +51,6 @@ import {
   SharedOptionFeedbackService,
   FeedbackContext
 } from '@features/topic-quiz/session/services/shared-option/shared-option-feedback.service';
-import { SharedOptionInitService } from '@features/topic-quiz/session/options/engine/shared-option-init.service';
 import { explanationEmitParams } from '@features/topic-quiz/session/services/shared-option/shared-option-explanation-params';
 import * as indexing from '@features/topic-quiz/session/services/shared-option/shared-option-indexing';
 import * as feedbackState from '@features/topic-quiz/session/services/shared-option/shared-option-feedback-state';
@@ -109,7 +106,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   public readonly clickService = inject(SharedOptionClickService);
   public readonly explanationHandler = inject(SharedOptionExplanationService);
   public readonly feedbackManager = inject(SharedOptionFeedbackService);
-  private readonly initService = inject(SharedOptionInitService);
   private readonly optionFeedbackDisplay = inject(OptionFeedbackDisplayService);
   private readonly optionFeedbackEffects = inject(OptionFeedbackEffectsService);
   private readonly optionInteractionEffects = inject(
@@ -118,9 +114,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   private readonly optionLockService = inject(OptionLockService);
   public readonly optionSelectionUiService = inject(OptionSelectionUiService);
   public readonly optionService = inject(OptionService);
-  private readonly optionUiContextBuilder = inject(
-    OptionUiContextBuilderService
-  );
   private readonly optionUiSyncEffects = inject(OptionUiSyncEffectsService);
   private readonly orchestrator = inject(SharedOptionOrchestratorService);
   private readonly questionResolution = inject(QuestionResolutionService);
@@ -436,10 +429,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     this.orchestrator.runOnVisibilityChange(this);
   }
 
-  public rehydrateUiFromState(reason: string): void {
-    this.bindingService.rehydrateUiFromState(this, reason);
-  }
-
   rebuildShowFeedbackMapFromBindings(): void {
     feedbackState.rebuildShowFeedbackMapFromBindings(this);
   }
@@ -448,24 +437,8 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     feedbackState.updateSelections(this, rawSelectedId);
   }
 
-  ensureOptionsToDisplay(): void {
-    this.clickService.ensureOptionsToDisplay(this);
-  }
-
-  public synchronizeOptionBindings(): void {
-    this.bindingService.synchronizeOptionBindings(this);
-  }
-
   buildSharedOptionConfig(b: OptionBindings, i: number): SharedOptionConfig {
     return this.bindingService.buildSharedOptionConfig(this, b, i);
-  }
-
-  preserveOptionHighlighting(): void {
-    this.clickService.preserveOptionHighlighting(this);
-  }
-
-  public setOptionBindingsIfChanged(newOptions: Option[]): void {
-    this.bindingService.setOptionBindingsIfChanged(this, newOptions);
   }
 
   public getOptionClasses(binding: OptionBindings): { [key: string]: boolean } {
@@ -489,10 +462,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
 
   buildFeedbackContext(): FeedbackContext {
     return feedbackState.buildFeedbackContext(this);
-  }
-
-  public buildOptionUiSyncContext(): OptionUiSyncContext {
-    return this.optionUiContextBuilder.fromSharedOptionComponent(this);
   }
 
   public emitExplanation(questionIndex: number, skipGuard = false): void {
@@ -586,10 +555,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
 
   public clearForceDisableAllOptions(): void {
     this.bindingService.clearForceDisableAllOptions(this);
-  }
-
-  public applySelectionsUI(selectedOptions: SelectedOption[]): void {
-    this.clickService.applySelectionsUI(this, selectedOptions);
   }
 
   isLocked(b: OptionBindings, i: number): boolean {
