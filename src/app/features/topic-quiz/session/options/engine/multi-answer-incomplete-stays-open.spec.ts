@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
 import { SocAnswerProcessingService } from './soc-answer-processing.service';
+import { AutoRevealService } from './answer-processing/auto-reveal.service';
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { FeedbackService } from '@features/topic-quiz/session/services/feedback/feedback.service';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
@@ -110,7 +111,7 @@ function makeComp(clicked: number[]) {
  * that impossible: a swallowed throw fails the test.
  */
 const fire = (comp: any, index: number) => {
-  (service as any).triggerAllIncorrectsExhaustedAutoReveal(comp, index, 0, 0);
+  (TestBed.inject(AutoRevealService) as any).triggerAllIncorrectsExhaustedAutoReveal(comp, index, 0, 0);
   expect(errorSpy).not.toHaveBeenCalled();
 };
 

@@ -1,0 +1,3967 @@
+{
+ "multi: first pick correct, check in flight": {
+  "log": [
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":false},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":3,\"sel\":false}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "selectionMessage.isCompletedInSession(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.cdRef.detectChanges()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": false,
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": []
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "That's correct! Please select 2 more correct answers.",
+     "idx": 0,
+     "options": [
+      {
+       "correct": true,
+       "optionId": 1,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 2,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 3,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "correct": false,
+       "optionId": 4,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "explanation": "Because.",
+      "options": [
+       {
+        "correct": true,
+        "optionId": 1,
+        "text": "reuse DOM behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 2,
+        "text": "encapsulate cross-cutting behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 3,
+        "text": "keep repeated logic in one place"
+       },
+       {
+        "correct": false,
+        "optionId": 4,
+        "text": "display a new section of UI"
+       }
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 1,
+      "selected": true,
+      "showIcon": true,
+      "text": "reuse DOM behavior"
+     },
+     "showFeedback": true
+    },
+    "idx": 0,
+    "optionId": 1
+   },
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": true
+  }
+ },
+ "multi: first pick correct, incomplete": {
+  "log": [
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":false},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":3,\"sel\":false}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.cdRef.detectChanges()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": false,
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": []
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "That's correct! Please select 2 more correct answers.",
+     "idx": 0,
+     "options": [
+      {
+       "correct": true,
+       "optionId": 1,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 2,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 3,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "correct": false,
+       "optionId": 4,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "explanation": "Because.",
+      "options": [
+       {
+        "correct": true,
+        "optionId": 1,
+        "text": "reuse DOM behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 2,
+        "text": "encapsulate cross-cutting behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 3,
+        "text": "keep repeated logic in one place"
+       },
+       {
+        "correct": false,
+        "optionId": 4,
+        "text": "display a new section of UI"
+       }
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 1,
+      "selected": true,
+      "showIcon": true,
+      "text": "reuse DOM behavior"
+     },
+     "showFeedback": true
+    },
+    "idx": 0,
+    "optionId": 1
+   },
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": true
+  }
+ },
+ "multi: wrong pick first": {
+  "log": [
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":false},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":false},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":true,\"i\":3,\"sel\":true}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":4,\"selected\":true,\"showIcon\":true,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.cdRef.detectChanges()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 3,
+     "icon": true,
+     "sel": true
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "Not this one, try again!",
+     "idx": 3,
+     "options": [
+      {
+       "correct": true,
+       "optionId": 1,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 2,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 3,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "correct": false,
+       "optionId": 4,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "explanation": "Because.",
+      "options": [
+       {
+        "correct": true,
+        "optionId": 1,
+        "text": "reuse DOM behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 2,
+        "text": "encapsulate cross-cutting behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 3,
+        "text": "keep repeated logic in one place"
+       },
+       {
+        "correct": false,
+        "optionId": 4,
+        "text": "display a new section of UI"
+       }
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": false,
+      "highlight": true,
+      "optionId": 4,
+      "selected": true,
+      "showIcon": true,
+      "text": "display a new section of UI"
+     },
+     "showFeedback": true
+    },
+    "idx": 3,
+    "optionId": 4
+   },
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": true
+  }
+ },
+ "multi: wrong pick first, nothing authorized": {
+  "log": [
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":false},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":false},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":true,\"i\":3,\"sel\":true}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":4,\"selected\":true,\"showIcon\":true,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "selectionMessage.isCompletedInSession(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.cdRef.detectChanges()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 3,
+     "icon": true,
+     "sel": true
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "Not this one, try again!",
+     "idx": 3,
+     "options": [
+      {
+       "correct": true,
+       "optionId": 1,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 2,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 3,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "correct": false,
+       "optionId": 4,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "explanation": "Because.",
+      "options": [
+       {
+        "correct": true,
+        "optionId": 1,
+        "text": "reuse DOM behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 2,
+        "text": "encapsulate cross-cutting behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 3,
+        "text": "keep repeated logic in one place"
+       },
+       {
+        "correct": false,
+        "optionId": 4,
+        "text": "display a new section of UI"
+       }
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": false,
+      "highlight": true,
+      "optionId": 4,
+      "selected": true,
+      "showIcon": true,
+      "text": "display a new section of UI"
+     },
+     "showFeedback": true
+    },
+    "idx": 3,
+    "optionId": 4
+   },
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": true
+  }
+ },
+ "multi: second correct pick, still incomplete": {
+  "log": [
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":3,\"sel\":false}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.cdRef.detectChanges()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": false,
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": []
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "That's correct! Please select 1 more correct answer.",
+     "idx": 1,
+     "options": [
+      {
+       "correct": true,
+       "optionId": 1,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 2,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 3,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "correct": false,
+       "optionId": 4,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "explanation": "Because.",
+      "options": [
+       {
+        "correct": true,
+        "optionId": 1,
+        "text": "reuse DOM behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 2,
+        "text": "encapsulate cross-cutting behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 3,
+        "text": "keep repeated logic in one place"
+       },
+       {
+        "correct": false,
+        "optionId": 4,
+        "text": "display a new section of UI"
+       }
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 2,
+      "selected": true,
+      "showIcon": true,
+      "text": "encapsulate cross-cutting behavior"
+     },
+     "showFeedback": true
+    },
+    "idx": 1,
+    "optionId": 2
+   },
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        1
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": true
+  }
+ },
+ "multi: completing pick (all three correct)": {
+  "log": [
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":true},{\"cor\":false,\"dis\":true,\"i\":3,\"sel\":false}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":3,\"selected\":true,\"showIcon\":true,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.cdRef.detectChanges()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 3,
+     "icon": false,
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "You're right! The correct answers are Options 1, 2, and 3.",
+     "idx": 2,
+     "options": [
+      {
+       "correct": true,
+       "optionId": 1,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 2,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 3,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "correct": false,
+       "optionId": 4,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "explanation": "Because.",
+      "options": [
+       {
+        "correct": true,
+        "optionId": 1,
+        "text": "reuse DOM behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 2,
+        "text": "encapsulate cross-cutting behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 3,
+        "text": "keep repeated logic in one place"
+       },
+       {
+        "correct": false,
+        "optionId": 4,
+        "text": "display a new section of UI"
+       }
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 3,
+      "selected": true,
+      "showIcon": true,
+      "text": "keep repeated logic in one place"
+     },
+     "showFeedback": true
+    },
+    "idx": 2,
+    "optionId": 3
+   },
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        1,
+        2
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": [
+     [
+      0,
+      true
+     ]
+    ]
+   },
+   "session": [
+    [
+     "multi_perfect_0",
+     "true"
+    ]
+   ],
+   "showFeedback": true
+  }
+ },
+ "multi: completing pick with an earlier wrong pick": {
+  "log": [
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":true},{\"cor\":false,\"dis\":true,\"i\":3,\"sel\":true}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":3,\"selected\":true,\"showIcon\":true,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":4,\"selected\":true,\"showIcon\":true,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.cdRef.detectChanges()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 3,
+     "icon": true,
+     "sel": true
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "You're right! The correct answers are Options 1, 2, and 3.",
+     "idx": 2,
+     "options": [
+      {
+       "correct": true,
+       "optionId": 1,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 2,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 3,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "correct": false,
+       "optionId": 4,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "explanation": "Because.",
+      "options": [
+       {
+        "correct": true,
+        "optionId": 1,
+        "text": "reuse DOM behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 2,
+        "text": "encapsulate cross-cutting behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 3,
+        "text": "keep repeated logic in one place"
+       },
+       {
+        "correct": false,
+        "optionId": 4,
+        "text": "display a new section of UI"
+       }
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 3,
+      "selected": true,
+      "showIcon": true,
+      "text": "keep repeated logic in one place"
+     },
+     "showFeedback": true
+    },
+    "idx": 2,
+    "optionId": 3
+   },
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        3,
+        0,
+        1,
+        2
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": [
+     [
+      0,
+      true
+     ]
+    ]
+   },
+   "session": [
+    [
+     "multi_perfect_0",
+     "true"
+    ]
+   ],
+   "showFeedback": true
+  }
+ },
+ "multi: complete, shuffled": {
+  "log": [
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":true},{\"cor\":false,\"dis\":true,\"i\":3,\"sel\":false}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":3,\"selected\":true,\"showIcon\":true,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.cdRef.detectChanges()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 3,
+     "icon": false,
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "You're right! The correct answers are Options 1, 2, and 3.",
+     "idx": 1,
+     "options": [
+      {
+       "correct": true,
+       "optionId": 1,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 2,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 3,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "correct": false,
+       "optionId": 4,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "explanation": "Because.",
+      "options": [
+       {
+        "correct": true,
+        "optionId": 1,
+        "text": "reuse DOM behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 2,
+        "text": "encapsulate cross-cutting behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 3,
+        "text": "keep repeated logic in one place"
+       },
+       {
+        "correct": false,
+        "optionId": 4,
+        "text": "display a new section of UI"
+       }
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 2,
+      "selected": true,
+      "showIcon": true,
+      "text": "encapsulate cross-cutting behavior"
+     },
+     "showFeedback": true
+    },
+    "idx": 1,
+    "optionId": 2
+   },
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        1,
+        2
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": [
+     [
+      0,
+      true
+     ]
+    ]
+   },
+   "session": [
+    [
+     "multi_perfect_0",
+     "true"
+    ]
+   ],
+   "showFeedback": true
+  }
+ },
+ "multi: expired after a partial answer": {
+  "log": [
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":false},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":3,\"sel\":false}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "selectionMessage.isCompletedInSession(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.cdRef.detectChanges()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": false,
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": []
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "That's correct! Please select 2 more correct answers.",
+     "idx": 0,
+     "options": [
+      {
+       "correct": true,
+       "optionId": 1,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 2,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 3,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "correct": false,
+       "optionId": 4,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "explanation": "Because.",
+      "options": [
+       {
+        "correct": true,
+        "optionId": 1,
+        "text": "reuse DOM behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 2,
+        "text": "encapsulate cross-cutting behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 3,
+        "text": "keep repeated logic in one place"
+       },
+       {
+        "correct": false,
+        "optionId": 4,
+        "text": "display a new section of UI"
+       }
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 1,
+      "selected": true,
+      "showIcon": true,
+      "text": "reuse DOM behavior"
+     },
+     "showFeedback": true
+    },
+    "idx": 0,
+    "optionId": 1
+   },
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": true
+  }
+ },
+ "multi: verdict error": {
+  "log": [
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":false},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":3,\"sel\":false}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "selectionMessage.isCompletedInSession(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.cdRef.detectChanges()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": false,
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": []
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "That's correct! Please select 2 more correct answers.",
+     "idx": 0,
+     "options": [
+      {
+       "correct": true,
+       "optionId": 1,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 2,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 3,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "correct": false,
+       "optionId": 4,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "explanation": "Because.",
+      "options": [
+       {
+        "correct": true,
+        "optionId": 1,
+        "text": "reuse DOM behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 2,
+        "text": "encapsulate cross-cutting behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 3,
+        "text": "keep repeated logic in one place"
+       },
+       {
+        "correct": false,
+        "optionId": 4,
+        "text": "display a new section of UI"
+       }
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 1,
+      "selected": true,
+      "showIcon": true,
+      "text": "reuse DOM behavior"
+     },
+     "showFeedback": true
+    },
+    "idx": 0,
+    "optionId": 1
+   },
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": true
+  }
+ },
+ "multi: idle verdict": {
+  "log": [
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":false},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":3,\"sel\":false}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":1,\"selected\":false,\"showIcon\":false,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "selectionMessage.isCompletedInSession(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.cdRef.detectChanges()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": false,
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": []
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "That's correct! Please select 2 more correct answers.",
+     "idx": 1,
+     "options": [
+      {
+       "correct": true,
+       "optionId": 1,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 2,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 3,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "correct": false,
+       "optionId": 4,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "explanation": "Because.",
+      "options": [
+       {
+        "correct": true,
+        "optionId": 1,
+        "text": "reuse DOM behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 2,
+        "text": "encapsulate cross-cutting behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 3,
+        "text": "keep repeated logic in one place"
+       },
+       {
+        "correct": false,
+        "optionId": 4,
+        "text": "display a new section of UI"
+       }
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 2,
+      "selected": true,
+      "showIcon": true,
+      "text": "encapsulate cross-cutting behavior"
+     },
+     "showFeedback": true
+    },
+    "idx": 1,
+    "optionId": 2
+   },
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        1
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": true
+  }
+ },
+ "multi+terminal: terminal verdict arrives perfect": {
+  "log": [
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":3,\"sel\":false}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":3,\"sel\":false}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.cdRef.detectChanges()",
+   "comp.cdRef.detectChanges()",
+   "comp.optionBindings.set([{\"cor\":false,\"dis\":true,\"i\":0,\"sel\":true},{\"cor\":false,\"dis\":true,\"i\":1,\"sel\":true},{\"cor\":false,\"dis\":true,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":true,\"i\":3,\"sel\":false}])",
+   "comp.cdRef.detectChanges()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 0,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 1,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 2,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": false,
+     "cor": false,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 3,
+     "icon": false,
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": []
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "That's correct! Please select 1 more correct answer.",
+     "idx": 1,
+     "options": [
+      {
+       "correct": true,
+       "optionId": 1,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 2,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 3,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "correct": false,
+       "optionId": 4,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "explanation": "Because.",
+      "options": [
+       {
+        "correct": true,
+        "optionId": 1,
+        "text": "reuse DOM behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 2,
+        "text": "encapsulate cross-cutting behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 3,
+        "text": "keep repeated logic in one place"
+       },
+       {
+        "correct": false,
+        "optionId": 4,
+        "text": "display a new section of UI"
+       }
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 2,
+      "selected": true,
+      "showIcon": true,
+      "text": "encapsulate cross-cutting behavior"
+     },
+     "showFeedback": true
+    },
+    "idx": 1,
+    "optionId": 2
+   },
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        1
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": true
+  }
+ },
+ "multi+terminal: terminal verdict arrives with a wrong pick (no respread)": {
+  "log": [
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":false},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":3,\"sel\":true}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":4,\"selected\":true,\"showIcon\":true,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":false},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":3,\"sel\":true}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":2,\"selected\":false,\"showIcon\":false,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":true,\"optionId\":4,\"selected\":true,\"showIcon\":true,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.cdRef.detectChanges()",
+   "comp.cdRef.detectChanges()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": true,
+     "sel": true
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": []
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "That's correct! Please select 2 more correct answers.",
+     "idx": 0,
+     "options": [
+      {
+       "correct": true,
+       "optionId": 1,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 2,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 3,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "correct": false,
+       "optionId": 4,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "explanation": "Because.",
+      "options": [
+       {
+        "correct": true,
+        "optionId": 1,
+        "text": "reuse DOM behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 2,
+        "text": "encapsulate cross-cutting behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 3,
+        "text": "keep repeated logic in one place"
+       },
+       {
+        "correct": false,
+        "optionId": 4,
+        "text": "display a new section of UI"
+       }
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 1,
+      "selected": true,
+      "showIcon": true,
+      "text": "reuse DOM behavior"
+     },
+     "showFeedback": true
+    },
+    "idx": 0,
+    "optionId": 1
+   },
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        3,
+        0
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": true
+  }
+ },
+ "multi+terminal: terminal verdict arrives after the user moved on (stale guard)": {
+  "log": [
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":3,\"sel\":false}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":true},{\"cor\":true,\"dis\":false,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":3,\"sel\":false}])",
+   "feedback.setCorrectMessage([{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}], {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"reuse DOM behavior\"},{\"correct\":true,\"optionId\":2,\"text\":\"encapsulate cross-cutting behavior\"},{\"correct\":true,\"optionId\":3,\"text\":\"keep repeated logic in one place\"},{\"correct\":false,\"optionId\":4,\"text\":\"display a new section of UI\"}],\"questionText\":\"When is creating a custom attribute directive a good choice?\"})",
+   "comp.cdRef.markForCheck()",
+   "selectionMessage.computeFinalMessage({\"index\":0,\"opts\":[{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":1,\"selected\":true,\"showIcon\":true,\"text\":\"reuse DOM behavior\"},{\"active\":true,\"correct\":true,\"highlight\":true,\"optionId\":2,\"selected\":true,\"showIcon\":true,\"text\":\"encapsulate cross-cutting behavior\"},{\"active\":true,\"correct\":true,\"highlight\":false,\"optionId\":3,\"selected\":false,\"showIcon\":false,\"text\":\"keep repeated logic in one place\"},{\"active\":true,\"correct\":false,\"highlight\":false,\"optionId\":4,\"selected\":false,\"showIcon\":false,\"text\":\"display a new section of UI\"}],\"qType\":\"multiple_answer\",\"total\":1})",
+   "selectionMessage.pushMessage({\"content\":\"msg\",\"selectionState\":\"x\"}, 0)",
+   "selectedOption.uiSelectedTextsForQuestion(0)",
+   "comp.showFeedback.set(true)",
+   "comp.cdRef.detectChanges()",
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "comp.cdRef.detectChanges()",
+   "comp.cdRef.detectChanges()"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": false,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": false,
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": []
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": {
+    "config": {
+     "correctMessage": "",
+     "feedback": "That's correct! Please select 1 more correct answer.",
+     "idx": 1,
+     "options": [
+      {
+       "correct": true,
+       "optionId": 1,
+       "text": "reuse DOM behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 2,
+       "text": "encapsulate cross-cutting behavior"
+      },
+      {
+       "correct": true,
+       "optionId": 3,
+       "text": "keep repeated logic in one place"
+      },
+      {
+       "correct": false,
+       "optionId": 4,
+       "text": "display a new section of UI"
+      }
+     ],
+     "question": {
+      "explanation": "Because.",
+      "options": [
+       {
+        "correct": true,
+        "optionId": 1,
+        "text": "reuse DOM behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 2,
+        "text": "encapsulate cross-cutting behavior"
+       },
+       {
+        "correct": true,
+        "optionId": 3,
+        "text": "keep repeated logic in one place"
+       },
+       {
+        "correct": false,
+        "optionId": 4,
+        "text": "display a new section of UI"
+       }
+      ],
+      "questionText": "When is creating a custom attribute directive a good choice?"
+     },
+     "selectedOption": {
+      "active": true,
+      "correct": true,
+      "highlight": true,
+      "optionId": 2,
+      "selected": true,
+      "showIcon": true,
+      "text": "encapsulate cross-cutting behavior"
+     },
+     "showFeedback": true
+    },
+    "idx": 1,
+    "optionId": 2
+   },
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        1
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": true
+  }
+ },
+ "single: correct pick, resolved": {
+  "log": [
+   "timer.stopTimer(\"~undef\", {\"bypassAntiThrash\":true,\"force\":true})",
+   "nextButton.setNextButtonState(true)",
+   "explanation.unlockExplanation()",
+   "comp.showExplanationChange.emit(true)",
+   "sharedExplanation.resolveExplanationText({\"currentQuestion\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"isMultiMode\":false,\"optionBindings\":[{\"disabled\":false,\"index\":0,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"}},{\"disabled\":false,\"index\":1,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"}},{\"disabled\":false,\"index\":2,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"}},{\"disabled\":false,\"index\":3,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}}],\"optionsToDisplay\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"question\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"quizId\":\"directives\",\"resolvedIndex\":0})",
+   "explanation.storeFormattedExplanation(0, \"fet\", {\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"}, [{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}], true)",
+   "explanation.setExplanationText(\"fet\", {\"context\":\"question:0\",\"force\":true,\"index\":0})",
+   "explanation.emitFormatted(0, \"fet\", {\"bypassGuard\":true})",
+   "explanation.setShouldDisplayExplanation(true, {\"context\":\"question:0\",\"force\":true})",
+   "explanation.setIsExplanationTextDisplayed(true, {\"context\":\"question:0\",\"force\":true})",
+   "explanation.lockExplanation()",
+   "quizState.setDisplayState({\"answered\":true,\"mode\":\"explanation\"})",
+   "comp.optionBindings.set([{\"cor\":null,\"dis\":true,\"i\":0,\"sel\":false},{\"cor\":null,\"dis\":false,\"i\":1,\"sel\":true},{\"cor\":null,\"dis\":true,\"i\":2,\"sel\":false},{\"cor\":null,\"dis\":true,\"i\":3,\"sel\":false}])",
+   "selectedOption.addToSelectionHistory(0, [{\"correct\":true,\"displayIndex\":1,\"highlight\":true,\"optionId\":2,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"declares a route\"}])",
+   "comp.cdRef.detectChanges()",
+   "sharedExplanation.emitExplanation({\"currentQuestion\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"isMultiMode\":false,\"optionBindings\":[{\"disabled\":false,\"index\":0,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"}},{\"disabled\":false,\"index\":1,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"}},{\"disabled\":false,\"index\":2,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"}},{\"disabled\":false,\"index\":3,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}}],\"optionsToDisplay\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"question\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"quizId\":\"directives\",\"resolvedIndex\":0}, true)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 0,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 2,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 3,
+     "icon": false,
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        2,
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": [
+     [
+      0,
+      true
+     ]
+    ]
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        1
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": [
+     [
+      0,
+      true
+     ]
+    ]
+   },
+   "session": [
+    [
+     "multi_perfect_0",
+     "true"
+    ],
+    [
+     "sel_Q0",
+     "[{\"optionId\":2,\"text\":\"declares a route\",\"displayIndex\":1,\"questionIndex\":0,\"selected\":true,\"highlight\":true,\"showIcon\":true,\"correct\":true}]"
+    ]
+   ],
+   "showFeedback": false
+  }
+ },
+ "single: wrong pick, resolved wrong": {
+  "log": [
+   "selectedOption.getSelectedOptionsForQuestion(0)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": "~undef",
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": "~undef",
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": []
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": false
+  }
+ },
+ "single: wrong pick, check in flight": {
+  "log": [
+   "selectedOption.getSelectedOptionsForQuestion(0)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": "~undef",
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": "~undef",
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": []
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": false
+  }
+ },
+ "single: wrong pick, idle (pristine fallback)": {
+  "log": [
+   "selectedOption.getSelectedOptionsForQuestion(0)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": "~undef",
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": "~undef",
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": []
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": false
+  }
+ },
+ "single: correct pick, idle (pristine fallback)": {
+  "log": [
+   "timer.stopTimer(\"~undef\", {\"bypassAntiThrash\":true,\"force\":true})",
+   "nextButton.setNextButtonState(true)",
+   "explanation.unlockExplanation()",
+   "comp.showExplanationChange.emit(true)",
+   "sharedExplanation.resolveExplanationText({\"currentQuestion\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"isMultiMode\":false,\"optionBindings\":[{\"disabled\":false,\"index\":0,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"}},{\"disabled\":false,\"index\":1,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"}},{\"disabled\":false,\"index\":2,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"}},{\"disabled\":false,\"index\":3,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}}],\"optionsToDisplay\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"question\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"quizId\":\"directives\",\"resolvedIndex\":0})",
+   "explanation.storeFormattedExplanation(0, \"fet\", {\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"}, [{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}], true)",
+   "explanation.setExplanationText(\"fet\", {\"context\":\"question:0\",\"force\":true,\"index\":0})",
+   "explanation.emitFormatted(0, \"fet\", {\"bypassGuard\":true})",
+   "explanation.setShouldDisplayExplanation(true, {\"context\":\"question:0\",\"force\":true})",
+   "explanation.setIsExplanationTextDisplayed(true, {\"context\":\"question:0\",\"force\":true})",
+   "explanation.lockExplanation()",
+   "quizState.setDisplayState({\"answered\":true,\"mode\":\"explanation\"})",
+   "comp.optionBindings.set([{\"cor\":null,\"dis\":true,\"i\":0,\"sel\":false},{\"cor\":null,\"dis\":false,\"i\":1,\"sel\":true},{\"cor\":null,\"dis\":true,\"i\":2,\"sel\":false},{\"cor\":null,\"dis\":true,\"i\":3,\"sel\":false}])",
+   "selectedOption.addToSelectionHistory(0, [{\"correct\":true,\"displayIndex\":1,\"highlight\":true,\"optionId\":2,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"declares a route\"}])",
+   "comp.cdRef.detectChanges()",
+   "sharedExplanation.emitExplanation({\"currentQuestion\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"isMultiMode\":false,\"optionBindings\":[{\"disabled\":false,\"index\":0,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"}},{\"disabled\":false,\"index\":1,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"}},{\"disabled\":false,\"index\":2,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"}},{\"disabled\":false,\"index\":3,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}}],\"optionsToDisplay\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"question\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"quizId\":\"directives\",\"resolvedIndex\":0}, true)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 0,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 2,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 3,
+     "icon": false,
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        2,
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": [
+     [
+      0,
+      true
+     ]
+    ]
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        1
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": [
+     [
+      0,
+      true
+     ]
+    ]
+   },
+   "session": [
+    [
+     "multi_perfect_0",
+     "true"
+    ],
+    [
+     "sel_Q0",
+     "[{\"optionId\":2,\"text\":\"declares a route\",\"displayIndex\":1,\"questionIndex\":0,\"selected\":true,\"highlight\":true,\"showIcon\":true,\"correct\":true}]"
+    ]
+   ],
+   "showFeedback": false
+  }
+ },
+ "single: correct pick, shuffled": {
+  "log": [
+   "timer.stopTimer(\"~undef\", {\"bypassAntiThrash\":true,\"force\":true})",
+   "nextButton.setNextButtonState(true)",
+   "explanation.unlockExplanation()",
+   "comp.showExplanationChange.emit(true)",
+   "sharedExplanation.resolveExplanationText({\"currentQuestion\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"isMultiMode\":false,\"optionBindings\":[{\"disabled\":false,\"index\":0,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"}},{\"disabled\":false,\"index\":1,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"}},{\"disabled\":false,\"index\":2,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"}},{\"disabled\":false,\"index\":3,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}}],\"optionsToDisplay\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"question\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"quizId\":\"directives\",\"resolvedIndex\":0})",
+   "explanation.storeFormattedExplanation(0, \"fet\", {\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"}, [{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}], true)",
+   "explanation.setExplanationText(\"fet\", {\"context\":\"question:0\",\"force\":true,\"index\":0})",
+   "explanation.emitFormatted(0, \"fet\", {\"bypassGuard\":true})",
+   "explanation.setShouldDisplayExplanation(true, {\"context\":\"question:0\",\"force\":true})",
+   "explanation.setIsExplanationTextDisplayed(true, {\"context\":\"question:0\",\"force\":true})",
+   "explanation.lockExplanation()",
+   "quizState.setDisplayState({\"answered\":true,\"mode\":\"explanation\"})",
+   "comp.optionBindings.set([{\"cor\":null,\"dis\":true,\"i\":0,\"sel\":false},{\"cor\":null,\"dis\":false,\"i\":1,\"sel\":true},{\"cor\":null,\"dis\":true,\"i\":2,\"sel\":false},{\"cor\":null,\"dis\":true,\"i\":3,\"sel\":false}])",
+   "selectedOption.addToSelectionHistory(0, [{\"correct\":true,\"displayIndex\":1,\"highlight\":true,\"optionId\":2,\"questionIndex\":0,\"selected\":true,\"showIcon\":true,\"text\":\"declares a route\"}])",
+   "comp.cdRef.detectChanges()",
+   "sharedExplanation.emitExplanation({\"currentQuestion\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"isMultiMode\":false,\"optionBindings\":[{\"disabled\":false,\"index\":0,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"}},{\"disabled\":false,\"index\":1,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"}},{\"disabled\":false,\"index\":2,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"}},{\"disabled\":false,\"index\":3,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}}],\"optionsToDisplay\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"question\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"quizId\":\"directives\",\"resolvedIndex\":0}, true)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 0,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 2,
+     "icon": false,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": true,
+     "fb": "~undef",
+     "i": 3,
+     "icon": false,
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        2,
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": [
+     [
+      0,
+      true
+     ]
+    ]
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        1
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": [
+     [
+      0,
+      true
+     ]
+    ]
+   },
+   "session": [
+    [
+     "multi_perfect_0",
+     "true"
+    ],
+    [
+     "sel_Q0",
+     "[{\"optionId\":2,\"text\":\"declares a route\",\"displayIndex\":1,\"questionIndex\":0,\"selected\":true,\"highlight\":true,\"showIcon\":true,\"correct\":true}]"
+    ]
+   ],
+   "showFeedback": false
+  }
+ },
+ "single: second wrong pick": {
+  "log": [
+   "selectedOption.getSelectedOptionsForQuestion(0)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": "~undef",
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": "~undef",
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": "~undef",
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": []
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        2
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": false
+  }
+ },
+ "single: all wrong picked, exhausted": {
+  "log": [
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "timer.stopTimer(\"~undef\", {\"bypassAntiThrash\":true,\"force\":true})",
+   "nextButton.setNextButtonState(true)",
+   "selectionMessage.forceNextButtonMessage(0)",
+   "explanation.unlockExplanation()",
+   "comp.showExplanationChange.emit(true)",
+   "sharedExplanation.resolveExplanationText({\"currentQuestion\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"isMultiMode\":false,\"optionBindings\":[{\"disabled\":false,\"index\":0,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"}},{\"disabled\":false,\"index\":1,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"}},{\"disabled\":false,\"index\":2,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"}},{\"disabled\":false,\"index\":3,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}}],\"optionsToDisplay\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"question\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"quizId\":\"directives\",\"resolvedIndex\":0})",
+   "explanation.storeFormattedExplanation(0, \"fet\", {\"explanation\":\"Because.\",\"options\":[{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"}, [{\"correct\":false,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":true,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}], true)",
+   "explanation.setExplanationText(\"fet\", {\"context\":\"question:0\",\"force\":true,\"index\":0})",
+   "explanation.emitFormatted(0, \"fet\", {\"bypassGuard\":true})",
+   "explanation.setShouldDisplayExplanation(true, {\"context\":\"question:0\",\"force\":true})",
+   "explanation.setIsExplanationTextDisplayed(true, {\"context\":\"question:0\",\"force\":true})",
+   "explanation.lockExplanation()",
+   "quizState.setDisplayState({\"answered\":true,\"mode\":\"explanation\"})",
+   "comp.optionBindings.set([{\"cor\":false,\"dis\":true,\"i\":0,\"sel\":false},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":false},{\"cor\":false,\"dis\":true,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":3,\"sel\":true}])",
+   "comp.cdRef.detectChanges()",
+   "comp.emitExplanation(0, true)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": false,
+     "cor": false,
+     "css": {
+      "correct-option": false,
+      "incorrect-option": true
+     },
+     "dis": true,
+     "fb": "~undef",
+     "i": 0,
+     "icon": true,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": {
+      "correct-option": true,
+      "incorrect-option": false
+     },
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": true,
+     "sel": false
+    },
+    {
+     "act": false,
+     "cor": false,
+     "css": {
+      "correct-option": false,
+      "incorrect-option": true
+     },
+     "dis": true,
+     "fb": "~undef",
+     "i": 2,
+     "icon": true,
+     "sel": false
+    },
+    {
+     "act": false,
+     "cor": false,
+     "css": {
+      "correct-option": false,
+      "incorrect-option": true
+     },
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": true,
+     "sel": true
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        2,
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": [
+     [
+      0,
+      true
+     ]
+    ]
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        2,
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": false
+  }
+ },
+ "single: verdict error": {
+  "log": [
+   "selectedOption.getSelectedOptionsForQuestion(0)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": "~undef",
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": "~undef",
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": []
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": false
+  }
+ },
+ "auto-reveal: multi: one wrong picked, incomplete": {
+  "log": [
+   "selectedOption.getSelectedOptionsForQuestion(0)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": "~undef",
+     "sel": true
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": []
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": false
+  }
+ },
+ "auto-reveal: multi: complete and resolved": {
+  "log": [
+   "selectedOption.getSelectedOptionsForQuestion(0)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": "~undef",
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": "~undef",
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": "~undef",
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": "~undef",
+     "sel": true
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": []
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        1,
+        2,
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": false
+  }
+ },
+ "auto-reveal: multi: expired": {
+  "log": [
+   "selectedOption.getSelectedOptionsForQuestion(0)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": "~undef",
+     "sel": true
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": []
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": false
+  }
+ },
+ "auto-reveal: multi: checking": {
+  "log": [
+   "selectedOption.getSelectedOptionsForQuestion(0)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": "~undef",
+     "sel": true
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": []
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": false
+  }
+ },
+ "auto-reveal: single: all wrong picked, incomplete": {
+  "log": [
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "timer.stopTimer(\"~undef\", {\"bypassAntiThrash\":true,\"force\":true})",
+   "nextButton.setNextButtonState(true)",
+   "selectionMessage.forceNextButtonMessage(0)",
+   "explanation.unlockExplanation()",
+   "comp.showExplanationChange.emit(true)",
+   "sharedExplanation.resolveExplanationText({\"currentQuestion\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":false,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"isMultiMode\":false,\"optionBindings\":[{\"disabled\":false,\"index\":0,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"subscribes and unwraps\"}},{\"disabled\":false,\"index\":1,\"isCorrect\":null,\"isSelected\":false,\"option\":{\"active\":true,\"correct\":false,\"optionId\":2,\"text\":\"declares a route\"}},{\"disabled\":false,\"index\":2,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"}},{\"disabled\":false,\"index\":3,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}}],\"optionsToDisplay\":[{\"correct\":true,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":false,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"question\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":false,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"quizId\":\"directives\",\"resolvedIndex\":0})",
+   "explanation.storeFormattedExplanation(0, \"fet\", {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":false,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"}, [{\"correct\":true,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":false,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}], true)",
+   "explanation.setExplanationText(\"fet\", {\"context\":\"question:0\",\"force\":true,\"index\":0})",
+   "explanation.emitFormatted(0, \"fet\", {\"bypassGuard\":true})",
+   "explanation.setShouldDisplayExplanation(true, {\"context\":\"question:0\",\"force\":true})",
+   "explanation.setIsExplanationTextDisplayed(true, {\"context\":\"question:0\",\"force\":true})",
+   "explanation.lockExplanation()",
+   "quizState.setDisplayState({\"answered\":true,\"mode\":\"explanation\"})",
+   "comp.optionBindings.set([{\"cor\":false,\"dis\":true,\"i\":0,\"sel\":false},{\"cor\":true,\"dis\":false,\"i\":1,\"sel\":false},{\"cor\":false,\"dis\":true,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":3,\"sel\":true}])",
+   "comp.cdRef.detectChanges()",
+   "comp.emitExplanation(0, true)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": false,
+     "cor": false,
+     "css": {
+      "correct-option": false,
+      "incorrect-option": true
+     },
+     "dis": true,
+     "fb": "~undef",
+     "i": 0,
+     "icon": true,
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": true,
+     "css": {
+      "correct-option": true,
+      "incorrect-option": false
+     },
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": true,
+     "sel": false
+    },
+    {
+     "act": false,
+     "cor": false,
+     "css": {
+      "correct-option": false,
+      "incorrect-option": true
+     },
+     "dis": true,
+     "fb": "~undef",
+     "i": 2,
+     "icon": true,
+     "sel": false
+    },
+    {
+     "act": false,
+     "cor": false,
+     "css": {
+      "correct-option": false,
+      "incorrect-option": true
+     },
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": true,
+     "sel": true
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        2,
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": [
+     [
+      0,
+      true
+     ]
+    ]
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        2,
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": false
+  }
+ },
+ "auto-reveal: single: resolved": {
+  "log": [
+   "selectedOption.getSelectedOptionsForQuestion(0)",
+   "timer.stopTimer(\"~undef\", {\"bypassAntiThrash\":true,\"force\":true})",
+   "nextButton.setNextButtonState(true)",
+   "selectionMessage.forceNextButtonMessage(0)",
+   "explanation.unlockExplanation()",
+   "comp.showExplanationChange.emit(true)",
+   "sharedExplanation.resolveExplanationText({\"currentQuestion\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":false,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"isMultiMode\":false,\"optionBindings\":[{\"disabled\":false,\"index\":0,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":true,\"optionId\":1,\"text\":\"subscribes and unwraps\"}},{\"disabled\":false,\"index\":1,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":false,\"optionId\":2,\"text\":\"declares a route\"}},{\"disabled\":false,\"index\":2,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"}},{\"disabled\":false,\"index\":3,\"isCorrect\":null,\"isSelected\":true,\"option\":{\"active\":true,\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}}],\"optionsToDisplay\":[{\"correct\":true,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":false,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"question\":{\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":false,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"},\"quizId\":\"directives\",\"resolvedIndex\":0})",
+   "explanation.storeFormattedExplanation(0, \"fet\", {\"explanation\":\"Because.\",\"options\":[{\"correct\":true,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":false,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}],\"questionText\":\"What does the async pipe do?\"}, [{\"correct\":true,\"optionId\":1,\"text\":\"subscribes and unwraps\"},{\"correct\":false,\"optionId\":2,\"text\":\"declares a route\"},{\"correct\":false,\"optionId\":3,\"text\":\"creates a module\"},{\"correct\":false,\"optionId\":4,\"text\":\"compiles a template\"}], true)",
+   "explanation.setExplanationText(\"fet\", {\"context\":\"question:0\",\"force\":true,\"index\":0})",
+   "explanation.emitFormatted(0, \"fet\", {\"bypassGuard\":true})",
+   "explanation.setShouldDisplayExplanation(true, {\"context\":\"question:0\",\"force\":true})",
+   "explanation.setIsExplanationTextDisplayed(true, {\"context\":\"question:0\",\"force\":true})",
+   "explanation.lockExplanation()",
+   "quizState.setDisplayState({\"answered\":true,\"mode\":\"explanation\"})",
+   "comp.optionBindings.set([{\"cor\":true,\"dis\":false,\"i\":0,\"sel\":false},{\"cor\":false,\"dis\":false,\"i\":1,\"sel\":true},{\"cor\":false,\"dis\":true,\"i\":2,\"sel\":false},{\"cor\":false,\"dis\":true,\"i\":3,\"sel\":false}])",
+   "comp.cdRef.detectChanges()",
+   "comp.emitExplanation(0, true)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": true,
+     "css": {
+      "correct-option": true,
+      "incorrect-option": false
+     },
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": true,
+     "sel": false
+    },
+    {
+     "act": false,
+     "cor": false,
+     "css": {
+      "correct-option": false,
+      "incorrect-option": true
+     },
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": true,
+     "sel": true
+    },
+    {
+     "act": false,
+     "cor": false,
+     "css": {
+      "correct-option": false,
+      "incorrect-option": true
+     },
+     "dis": true,
+     "fb": "~undef",
+     "i": 2,
+     "icon": true,
+     "sel": false
+    },
+    {
+     "act": false,
+     "cor": false,
+     "css": {
+      "correct-option": false,
+      "incorrect-option": true
+     },
+     "dis": true,
+     "fb": "~undef",
+     "i": 3,
+     "icon": true,
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        1,
+        2,
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": [
+     [
+      0,
+      true
+     ]
+    ]
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        2,
+        3,
+        1
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": false
+  }
+ },
+ "auto-reveal: single: expired": {
+  "log": [
+   "selectedOption.getSelectedOptionsForQuestion(0)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": "~undef",
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": "~undef",
+     "sel": false
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": []
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": false
+  }
+ },
+ "auto-reveal: single: idle": {
+  "log": [
+   "selectedOption.getSelectedOptionsForQuestion(0)"
+  ],
+  "state": {
+   "bindings": [
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 0,
+     "icon": "~undef",
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 1,
+     "icon": "~undef",
+     "sel": false
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 2,
+     "icon": "~undef",
+     "sel": true
+    },
+    {
+     "act": true,
+     "cor": null,
+     "css": "~undef",
+     "dis": false,
+     "fb": "~undef",
+     "i": 3,
+     "icon": "~undef",
+     "sel": true
+    }
+   ],
+   "completion": {
+    "map": []
+   },
+   "disabled": {
+    "map": []
+   },
+   "feedbackDisplay": "~undef",
+   "fetBypass": {
+    "map": []
+   },
+   "multiSelect": {
+    "map": [
+     [
+      0,
+      {
+       "set": [
+        0,
+        2,
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "perfect": {
+    "map": []
+   },
+   "resolved": {
+    "map": []
+   },
+   "session": [],
+   "showFeedback": false
+  }
+ }
+}
