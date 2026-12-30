@@ -17,9 +17,8 @@ The only guard against a repeat was `SoundService.soundedKeys`, which is in memo
 
 ## Sound call paths (complete)
 
-- `SoundPlayerService.playAuthorizedVerdict` (the only caller: `SelectedOptionService.playAuthorizedSelectionSounds`), which plays through `SoundService.playAuthorizedVerdict`.
-- `SoundPlayerService.play('correct')` from `qqc-timer-effect.stopTimerIfAllCorrectSelected` (the legacy click-time cue, see below).
-- `SoundService.playOnceForOption` has no callers.
+- `SoundPlayerService.playAuthorizedVerdict` (the only caller: `SelectionVerdictCoordinator.playCues`, which `SelectedOptionService.setUiSelectedTextsForQuestion` feeds), which plays through `SoundService.playAuthorizedVerdict`.
+- There is no other path to the correct / incorrect cue (the legacy click-time cue and `SoundService.playOnceForOption` were removed 2026-12-30, see the last section); `sound-single-cue-path.spec.ts` pins that.
 
 ## Fix
 
@@ -35,6 +34,11 @@ The only guard against a repeat was `SoundService.soundedKeys`, which is in memo
 - Playwright `e2e/verdict-sound-restore.spec.ts` (3 tests; written, NOT yet run).
 - Note when probing: after a reload Howler queues a cue until its audio has loaded and then calls `play` again for the same cue, so a hook on `play` shows TWO calls for ONE audible cue. That is not a duplicate cue.
 
-## Legacy click-time duplicate cue: investigated, not changed
+## Legacy click-time duplicate cue: REMOVED 2026-12-30 (TODO closed)
 
-`qqc-timer-effect.stopTimerIfAllCorrectSelected` plays `correct` at click time when the client-side options show every correct option selected. In the running app it never fires: with call stacks hooked on Howler, a live single-answer pick, a wrong-then-correct pick and a COMPLETED multi-answer question (Directives) each produced exactly one cue, all through `playAuthorizedVerdict`. The client options no longer carry the correct flags (the check is server-side), so `totalCorrect` is 0. It looks unreachable in the API configuration, but it was NOT removed: a build or fallback that still ships an answer key (for example a StackBlitz copy) could reach it. Removing it is a separate decision; if wanted, confirm no configuration supplies `correct` flags first.
+`qqc-timer-effect.stopTimerIfAllCorrectSelected` played `correct` at click time when the client-side options showed every correct option selected, and also stopped the timer from there. It could never fire in the app: the questions endpoint returns options with only a `text` key (checked on the live site and on localhost: 36 options, 0 `correct` keys), nothing assigns `.correct` to them, and only `main.ts` bootstraps the app (API verdict adapter). Earlier call-stack hooking on Howler (single pick, wrong-then-correct, completed multi-answer) saw exactly one cue per live answer, all through `playAuthorizedVerdict`. A build that still shipped an answer key would have sounded each answer twice, so it was removed together with its caller (`QqcOrchSelectionService`), the `SoundPlayerService` and `OptionIdResolverService` injections it needed in `QqcTimerEffectService`, and the unused `SoundService.playOnceForOption`.
+
+- **Timer stopping is verdict-driven and unchanged**: `OptionInteractionService.stopTimerIfAnswerCorrect` and `SharedOptionClickService.maybeStopTimerWhenAllCorrect` stop the clock from the verdict (option-interaction-timer-stop.spec.ts, timer-stop-authority.spec.ts; Playwright `e2e/timer-stop-on-correct.spec.ts`: a correct pick stops it, a wrong pick does not, a partial multi-answer selection does not and the final required pick does).
+- **One cue per live answer, silence on refresh and revisit**: unchanged (selectedoption-verdict-sound.spec.ts, sound-player.service.spec.ts, verdict-cue.spec.ts, `e2e/verdict-sound-restore.spec.ts`).
+- **Guard**: `sound-single-cue-path.spec.ts` fails if a click-time cue, a by-name `SoundPlayerService.play` caller, or a second `playAuthorizedVerdict` caller appears.
+- Kept: `SoundPlayerService.play(name)` itself (now without callers outside its own spec; a separate, optional cleanup).

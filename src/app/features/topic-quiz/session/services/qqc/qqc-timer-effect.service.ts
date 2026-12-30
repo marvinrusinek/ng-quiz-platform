@@ -13,13 +13,11 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
-import { SoundPlayerService } from '@features/topic-quiz/session/services/sound/sound-player.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
 import { delay } from '@shared/utils/delay';
 import { norm } from '@shared/utils/text-norm';
 import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
-import { OptionIdResolverService } from '@features/topic-quiz/session/state/option-id-resolver.service';
 
 /**
  * Handles timer expiry, lock, and disable logic for QQC.
@@ -34,10 +32,8 @@ export class QqcTimerEffectService {
   private readonly verdicts = inject(QuestionVerdictService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
-  private readonly idResolver = inject(OptionIdResolverService);
   private readonly lockState = inject(OptionLockStateService);
   private readonly selectionMessageService = inject(SelectionMessageService);
-  private readonly sound = inject(SoundPlayerService);
   private readonly timerService = inject(TimerService);
 
   /**
@@ -451,56 +447,6 @@ export class QqcTimerEffectService {
     params.markForCheck();
 
     return true; // timerStoppedForQuestion = true
-  }
-
-  /**
-   * Stops the timer if all correct answers are selected.
-   */
-  stopTimerIfAllCorrectSelected(params: {
-    currentQuestionIndex: number;
-    questions: QuizQuestion[];
-    optionsToDisplay: Option[];
-  }): void {
-    const idx = this.quizService.getCurrentQuestionIndex();
-
-    // Canonical (truth for `correct`)
-    const canonical = (this.quizService.questions?.[idx]?.options ?? []).map(
-      (o: Option) => ({
-        ...o
-      })
-    );
-    // UI (truth for `selected`, possibly a different array)
-    const ui = (params.optionsToDisplay ?? []).map((o: Option) => ({ ...o }));
-
-    // Overlay UI.selected → canonical by identity
-    const snapshot = this.idResolver.overlaySelectedByIdentity(
-      canonical,
-      ui
-    );
-
-    // Defer one macrotask so any async CD/pipes settle
-    setTimeout(() => {
-      const totalCorrect = snapshot.filter((o) => !!(o as any).correct).length;
-      const selectedCorrect = snapshot.filter(
-        (o) => !!(o as any).correct && !!(o as any).selected
-      ).length;
-
-      if (totalCorrect > 0 && selectedCorrect === totalCorrect) {
-        // Lazy audio layer; dropped if the player has already left this question.
-        this.sound.play(
-          'correct',
-          () => this.quizService.getCurrentQuestionIndex() === idx
-        );
-
-        this.timerService.attemptStopTimerForQuestion({
-          questionIndex: idx,
-          optionsSnapshot: snapshot,
-          onStop: (elapsed) => {
-            this.timerService.recordElapsed(idx, elapsed ?? 0);
-          }
-        });
-      }
-    }, 0);
   }
 
   /**

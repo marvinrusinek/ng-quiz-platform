@@ -202,11 +202,6 @@ export class QqcOrchSelectionService {
     host.updateExplanationDisplay(result.shouldDisplay);
     const cq = host.currentQuestion();
     if (cq) host.questionAnswered.emit(cq);
-    host.timerEffect.stopTimerIfAllCorrectSelected({
-      currentQuestionIndex: host.currentQuestionIndex(),
-      questions: host.questions(),
-      optionsToDisplay: host.optionsToDisplay()
-    });
   }
 
   async runFetchAndProcessCurrentQuestion(

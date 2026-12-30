@@ -1,9 +1,6 @@
 import { Service } from '@angular/core';
 import { Howl } from 'howler';
 
-import { SelectedOption } from '@shared/models';
-
-import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { swallow } from '@shared/utils/error-logging';
 
 @Service()
@@ -72,14 +69,6 @@ export class SoundService {
   /** A new run must be able to hear its answers again. */
   resetAuthorizedVerdictSounds(): void {
     this.soundedKeys.clear();
-  }
-
-  playOnceForOption(option: SelectedOption): void {
-    if (!option.selected) return;
-
-    const soundKey = isOptionCorrect(option) ? 'correct' : 'incorrect';
-
-    this.play(soundKey);
   }
 
   /**
