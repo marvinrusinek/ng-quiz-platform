@@ -45,15 +45,31 @@ export class SoundPlayerService {
     this.enqueue((sound) => sound.play(soundName), stillCurrent);
   }
 
+  /**
+   * Verdict keys whose cue has already sounded in this run, or that belong to an answer given BEFORE this page load (a restored answer).
+   * They are never sounded again. It lives here, not in `SoundService`, so recording a restored answer never loads the audio layer.
+   * Cleared by a reset (a new run hears its answers again).
+   */
+  private readonly heardVerdictKeys = new Set<string>();
+
+  /**
+   * Record that this verdict's cue must not sound: the answer was restored (a refresh) or revisited, not given now. Loads nothing.
+   */
+  markVerdictHeard(key: string): void {
+    if (key) this.heardVerdictKeys.add(key);
+  }
+
   playAuthorizedVerdict(
     key: string,
     isCorrect: boolean,
     stillCurrent?: () => boolean
   ): void {
-    this.enqueue(
-      (sound) => sound.playAuthorizedVerdict(key, isCorrect),
-      stillCurrent
-    );
+    if (this.heardVerdictKeys.has(key)) return;
+    this.enqueue((sound) => {
+      // Remembered only when the cue really runs (still current, same run), so a late verdict that was dropped can still sound later.
+      this.heardVerdictKeys.add(key);
+      sound.playAuthorizedVerdict(key, isCorrect);
+    }, stillCurrent);
   }
 
   /**
@@ -80,6 +96,7 @@ export class SoundPlayerService {
   /** A new run must be able to hear its answers again; cues still waiting for the audio layer belong to the old run and are dropped. */
   resetAuthorizedVerdictSounds(): void {
     this.generation++;
+    this.heardVerdictKeys.clear();
     try {
       this.service?.resetAuthorizedVerdictSounds();
     } catch (err: unknown) {

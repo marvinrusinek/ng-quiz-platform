@@ -26,7 +26,7 @@ function harness(currentIndex: number) {
     })
   };
   const arrive = (clickedIndex: number, sameRun: () => boolean = () => true) =>
-    svc.playAuthorizedSelectionSounds('quiz-a', 'Q1', clickedIndex, sameRun);
+    svc.playAuthorizedSelectionSounds('quiz-a', 'Q1', clickedIndex, sameRun, true); // a live answer
   return { svc, played, arrive };
 }
 
@@ -73,5 +73,92 @@ describe('verdict cue ownership — the cue belongs to the answered question and
     arrive(0, () => false); // the run captured at submit time is no longer the current one
 
     expect(played).toEqual([]);
+  });
+});
+
+describe('verdict cue origin — a restored or republished selection never sounds, a live one does', () => {
+  function originHarness() {
+    const svc = Object.create(SelectedOptionService.prototype) as any;
+    const played: string[] = [];
+    const heard: string[] = [];
+    svc.quizService = { quizId: 'quiz-a', currentQuestionIndex: 0 };
+    svc.verdicts = {
+      verdictFor: () => ({
+        phase: 'resolved',
+        selectedVerdicts: new Map<string, boolean>([
+          ['alpha', true],
+          ['beta', false]
+        ])
+      })
+    };
+    svc.sound = {
+      playAuthorizedVerdict: jest.fn((key: string) => void played.push(key)),
+      markVerdictHeard: jest.fn((key: string) => void heard.push(key))
+    };
+    return { svc, played, heard };
+  }
+
+  it('REPRODUCTION: a verdict for a restored (republished) selection is registered as heard and plays nothing', () => {
+    const { svc, played, heard } = originHarness();
+
+    svc.playAuthorizedSelectionSounds('quiz-a', 'Q1', 0, () => true, false);
+
+    expect(played).toEqual([]);
+    expect(heard).toEqual(['quiz-a::q1::alpha', 'quiz-a::q1::beta']);
+  });
+
+  it('control: a verdict for a live user selection plays each judged option and registers nothing silently', () => {
+    const { svc, played, heard } = originHarness();
+
+    svc.playAuthorizedSelectionSounds('quiz-a', 'Q1', 0, () => true, true);
+
+    expect(played).toEqual(['quiz-a::q1::alpha', 'quiz-a::q1::beta']);
+    expect(heard).toEqual([]);
+  });
+
+  it('an unknown (non-boolean) verdict is never registered or sounded either way', () => {
+    const { svc, played, heard } = originHarness();
+    svc.verdicts.verdictFor = () => ({ phase: 'resolved', selectedVerdicts: new Map<string, unknown>([['gamma', undefined]]) });
+
+    svc.playAuthorizedSelectionSounds('quiz-a', 'Q1', 0, () => true, false);
+    svc.playAuthorizedSelectionSounds('quiz-a', 'Q1', 0, () => true, true);
+
+    expect(played).toEqual([]);
+    expect(heard).toEqual([]);
+  });
+
+  describe('which publisher is audible', () => {
+    function publishHarness() {
+      const { signal } = jest.requireActual('@angular/core');
+      const svc = Object.create(SelectedOptionService.prototype) as any;
+      svc.uiSelectedTextsSig = signal(new Map());
+      svc.submitToVerdictService = jest.fn();
+      return svc;
+    }
+
+    it('the click path (origin "user") submits an AUDIBLE selection', () => {
+      const svc = publishHarness();
+      svc.setUiSelectedTextsForQuestion(0, ['Alpha'], 'user');
+      expect(svc.submitToVerdictService).toHaveBeenCalledWith(0, new Set(['alpha']), true);
+    });
+
+    it('the change-detection sync (the restored selection after a refresh) submits a SILENT one', () => {
+      const svc = publishHarness();
+      svc.setUiSelectedTextsForQuestion(0, ['Alpha'], 'sync');
+      expect(svc.submitToVerdictService).toHaveBeenCalledWith(0, new Set(['alpha']), false);
+    });
+
+    it('a publisher that does not say where it comes from is silent (never a sound by default)', () => {
+      const svc = publishHarness();
+      svc.setUiSelectedTextsForQuestion(0, ['Alpha']);
+      expect(svc.submitToVerdictService).toHaveBeenCalledWith(0, new Set(['alpha']), false);
+    });
+
+    it('an unchanged republish after the live click stays a no-op (no second submission)', () => {
+      const svc = publishHarness();
+      svc.setUiSelectedTextsForQuestion(0, ['Alpha'], 'user');
+      svc.setUiSelectedTextsForQuestion(0, ['Alpha'], 'sync');
+      expect(svc.submitToVerdictService).toHaveBeenCalledTimes(1);
+    });
   });
 });

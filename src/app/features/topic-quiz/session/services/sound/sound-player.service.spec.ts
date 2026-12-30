@@ -260,3 +260,49 @@ describe('SoundPlayerService — reset and stale pending sounds', () => {
     expect(mockState.calls).toEqual([['play', 'correct']]);
   });
 });
+
+describe('SoundPlayerService — verdicts already heard (a restored answer never sounds)', () => {
+  it('a verdict key marked as heard is never played, and the audio layer is not even loaded for it', async () => {
+    const p = player();
+    p.markVerdictHeard('quiz::q1::alpha');
+    p.playAuthorizedVerdict('quiz::q1::alpha', true);
+    await settle();
+    expect(mockState.calls).toEqual([]);
+    expect(mockState.loads).toBe(0);
+  });
+
+  it('marking a key as heard loads nothing (no Howler for a silent restore)', async () => {
+    const p = player();
+    p.markVerdictHeard('quiz::q1::alpha');
+    await settle();
+    expect(mockState.loads).toBe(0);
+    expect(mockState.constructed).toBe(0);
+  });
+
+  it('only the heard key is silent: another key in the same question still plays once', async () => {
+    const p = player();
+    p.markVerdictHeard('quiz::q1::alpha');
+    p.playAuthorizedVerdict('quiz::q1::alpha', true);
+    p.playAuthorizedVerdict('quiz::q1::beta', false);
+    await settle();
+    expect(mockState.calls).toEqual([['verdict', 'quiz::q1::beta', false]]);
+  });
+
+  it('a Restart (reset) makes every key audible again', async () => {
+    const p = player();
+    p.markVerdictHeard('quiz::q1::alpha');
+    p.resetAuthorizedVerdictSounds();
+    p.playAuthorizedVerdict('quiz::q1::alpha', true);
+    await settle();
+    expect(mockState.calls).toEqual([['verdict', 'quiz::q1::alpha', true]]);
+  });
+
+  it('a cue that WAS played is remembered too, so a later restored or repeated delivery stays silent', async () => {
+    const p = player();
+    p.playAuthorizedVerdict('quiz::q1::alpha', true);
+    await settle();
+    p.playAuthorizedVerdict('quiz::q1::alpha', true);
+    await settle();
+    expect(mockState.calls).toEqual([['verdict', 'quiz::q1::alpha', true]]);
+  });
+});

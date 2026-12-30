@@ -213,9 +213,11 @@ export class OptionInteractionService {
         revisit
       );
 
+      // origin 'user': a selection the player just made, so its verdict is the one that sounds (a refresh's restored answer is not).
       this.selectedOptionService.setUiSelectedTextsForQuestion(
         ctx.qIdx,
-        submission
+        submission,
+        'user'
       );
     } catch {
       // Never let verdict submission break the click. A missing verdict leaves

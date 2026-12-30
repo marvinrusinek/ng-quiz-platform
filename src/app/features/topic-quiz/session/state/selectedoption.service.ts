@@ -187,10 +187,18 @@ export class SelectedOptionService {
   /**
    * Publish the current question's selected texts (normalized; set-if-different
    * to avoid CD loops).
+   *
+   * `origin` says WHO is publishing, and so whether the verdict that comes back may SOUND:
+   *   - `'user'`: the click path, a selection the player just made. Its verdict is audible.
+   *   - `'sync'` (the default): the change-detection republish of what is already selected. After a refresh that is the RESTORED answer
+   *     (and on a revisit the first-visit picks). Its verdict is still requested, because painting needs it, but the cue stays silent:
+   *     the answer was given before this page load (or already heard), so it is not new.
+   * A publisher that does not say where it comes from is therefore silent, never a stray cue.
    */
   setUiSelectedTextsForQuestion(
     questionIndex: number,
-    rawTexts: Iterable<string>
+    rawTexts: Iterable<string>,
+    origin: 'user' | 'sync' = 'sync'
   ): void {
     const texts = new Set<string>();
     for (const text of rawTexts) {
@@ -217,7 +225,9 @@ export class SelectedOptionService {
     // Deselecting back to empty IS a real change and still submits, because
     // `current` is defined and non-empty in that case.
     const isFreshEmptyRender = texts.size === 0 && current === undefined;
-    if (!isFreshEmptyRender) this.submitToVerdictService(questionIndex, texts);
+    if (!isFreshEmptyRender) {
+      this.submitToVerdictService(questionIndex, texts, origin === 'user');
+    }
   }
 
   /**
@@ -243,9 +253,11 @@ export class SelectedOptionService {
       if (!quizId || !questionText) return false;
       const state = this.verdicts.verdictFor(quizId, questionText);
       if (state.phase !== 'error') return false;
+      // The player pressed Retry: a live action, so its verdict is audible.
       this.submitToVerdictService(
         questionIndex,
-        new Set(state.selectedOptionTexts)
+        new Set(state.selectedOptionTexts),
+        true
       );
       return true;
     } catch (err: unknown) {
@@ -274,7 +286,8 @@ export class SelectedOptionService {
    */
   private submitToVerdictService(
     questionIndex: number,
-    texts: ReadonlySet<string>
+    texts: ReadonlySet<string>,
+    audible: boolean
   ): void {
     try {
       const quizId = this.quizService?.quizId;
@@ -337,7 +350,8 @@ export class SelectedOptionService {
             quizId,
             questionText,
             questionIndex,
-            sameRun
+            sameRun,
+            audible
           );
         },
         error: () => {
@@ -371,12 +385,26 @@ export class SelectedOptionService {
     quizId: string,
     questionText: string,
     clickedIndex: number,
-    sameRun: () => boolean
+    sameRun: () => boolean,
+    audible: boolean
   ): void {
     try {
       const state = this.verdicts.verdictFor(quizId, questionText);
       // `checking` carries no judgement yet; only sound what was judged.
       if (state.phase === 'idle' || state.phase === 'checking') return;
+
+      // A RESTORED or republished selection (a refresh, a revisit's first-visit picks) is not a new answer. Its verdict is needed
+      // for painting and was requested, but the cue stays silent, and its keys are recorded as already heard so that a later LIVE
+      // pick on the same question (a multi-answer question restored half-answered) sounds only the NEW pick, never the old ones.
+      if (!audible) {
+        for (const [text, isCorrect] of state.selectedVerdicts ?? []) {
+          if (typeof isCorrect !== 'boolean') continue; // unknown stays unrecorded
+          this.sound.markVerdictHeard(
+            `${quizId}::${norm(questionText)}::${norm(text)}`
+          );
+        }
+        return;
+      }
 
       // The cue is only valid while the question it was submitted for is on screen, in the run it was submitted in.
       // The index is the one captured at SUBMISSION (`clickedIndex`): reading it here, at arrival, made a late verdict
