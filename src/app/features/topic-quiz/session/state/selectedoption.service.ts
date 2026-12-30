@@ -34,6 +34,7 @@ import { QuizScoringService } from '@features/topic-quiz/session/data/quiz-scori
 import { QuizProgressionService } from '@features/topic-quiz/session/flow/quiz-progression.service';
 import { SelectionCrudService } from './selection-crud.service';
 import { SelectionPersistenceService } from './selection-persistence.service';
+import { SelectionHistoryStore } from './selection-history.store';
 import { SelectionVerdictCoordinator } from './selection-verdict.coordinator';
 import { swallow } from '@shared/utils/error-logging';
 
@@ -51,6 +52,7 @@ export class SelectedOptionService {
   private readonly finalResultStore = inject(FinalResultStoreService);
   private progression = inject(QuizProgressionService);
   private readonly verdictCoordinator = inject(SelectionVerdictCoordinator);
+  private readonly historyStore = inject(SelectionHistoryStore);
   private readonly sound = inject(SoundPlayerService);
   private selectionCrud = inject(SelectionCrudService);
   private readonly scoring = inject(QuizScoringService);
@@ -58,6 +60,41 @@ export class SelectedOptionService {
   // ── properties ──────────────────────────────────────────────────
   selectedOption: SelectedOption[] = [];
   selectedOptionsMap = new Map<number, SelectedOption[]>();
+
+  /** The selection history lives in SelectionHistoryStore; the collaborators that persist and update it read and write the same map through this accessor. */
+  get _selectionHistory(): Map<number, SelectedOption[]> {
+    return this.historyStore.history;
+  }
+
+  // The history and revisit-display members delegate to SelectionHistoryStore (kept as one-line delegates: about ten production files and the specs that mock
+  // them call these names on this service).
+  addToSelectionHistory(questionIndex: number, entries: SelectedOption[]): void {
+    this.historyStore.addToSelectionHistory(questionIndex, entries);
+  }
+
+  captureRevisitDisplay(questionIndex: number, selectedTexts: string[]): void {
+    this.historyStore.captureRevisitDisplay(questionIndex, selectedTexts);
+  }
+
+  getSelectionHistoryTextsForQuestion(questionIndex: number): string[] {
+    return this.historyStore.getSelectionHistoryTextsForQuestion(questionIndex);
+  }
+
+  hasRevisitDisplay(questionIndex: number): boolean {
+    return this.historyStore.hasRevisitDisplay(questionIndex);
+  }
+
+  wasTextSelectedOnLastVisit(questionIndex: number, optionText: string): boolean {
+    return this.historyStore.wasTextSelectedOnLastVisit(questionIndex, optionText);
+  }
+
+  getRevisitDisplayTexts(questionIndex: number): ReadonlySet<string> | undefined {
+    return this.historyStore.getRevisitDisplayTexts(questionIndex);
+  }
+
+  wasOptionSelectedForQuestion(questionIndex: number, optionText: string): boolean {
+    return this.historyStore.wasOptionSelectedForQuestion(questionIndex, optionText);
+  }
   /** Per-question: was the last clicked option correct? Set by QQC directly. */
   lastClickedCorrectByQuestion = new Map<number, boolean>();
   /** Stable click-confirmed dot status. Set on user click, never overwritten
@@ -69,99 +106,6 @@ export class SelectedOptionService {
 
   // Durable backup that survives clearState() — used for refresh restore.
   _refreshBackup = new Map<number, SelectedOption[]>();
-
-  // Accumulates ALL selections per question (including prior single-answer
-  // picks) so that _wasSelected-style highlights survive refresh.
-  _selectionHistory = new Map<number, SelectedOption[]>();
-
-  /** Add entries to selection history without replacing existing ones.
-   *  Used by the correct-click handler to persist previously-clicked wrong
-   *  options so that subsequent saveState() calls don't lose them. */
-  addToSelectionHistory(
-    questionIndex: number,
-    entries: SelectedOption[]
-  ): void {
-    const history = this._selectionHistory.get(questionIndex) ?? [];
-    for (const entry of entries) {
-      const already = history.some(
-        (historyEntry) =>
-          historyEntry.optionId === entry.optionId &&
-          historyEntry.displayIndex === entry.displayIndex
-      );
-      if (!already) history.push(entry);
-    }
-    this._selectionHistory.set(questionIndex, history);
-  }
-
-  // Display-only snapshot of which option TEXTS were selected on a question
-  // when the user last navigated away from it. Revisit reads this to repaint
-  // the first-visit colors (green for selected-correct, red for selected-wrong)
-  // WITHOUT repopulating the selection stores the auto-reveal reads
-  // (_multiSelectByQuestion / getSelectedOptionsForQuestion) — so the "all
-  // incorrects selected" auto-reveal guard stays intact on the first revisit
-  // click. Keyed by display index; texts are normalized.
-  private _revisitDisplayByQuestion = new Map<number, Set<string>>();
-
-  /** Snapshot the selected option texts for a question, for revisit repaint. */
-  captureRevisitDisplay(questionIndex: number, selectedTexts: string[]): void {
-    const set = new Set<string>();
-    for (const text of selectedTexts) {
-      const normalized = norm(text);
-      if (normalized) set.add(normalized);
-    }
-    if (set.size > 0) this._revisitDisplayByQuestion.set(questionIndex, set);
-    // Empty read: leave any existing snapshot intact rather than wiping it. The
-    // capture sources (uiSelectedTexts signal) can momentarily read empty due
-    // to change-detection timing, and deleting a good snapshot there is exactly
-    // what broke "complete a partial multi-answer on revisit".
-  }
-
-  /**
-   * Texts of the options recorded in _selectionHistory for a question. Unlike
-   * the uiSelectedTexts signal, _selectionHistory is written synchronously on
-   * every click (SelectionCrudService.setSelectedOptionsForQuestion) and is
-   * intact at nav-capture time, so this is a DETERMINISTIC source for the
-   * revisit snapshot.
-   */
-  getSelectionHistoryTextsForQuestion(questionIndex: number): string[] {
-    const history = this._selectionHistory.get(questionIndex) ?? [];
-    return history
-      .filter(
-        (entry: any) =>
-          entry && (entry.selected || entry.highlight || entry.showIcon)
-      )
-      .map((entry: any) => entry?.text)
-      .filter(
-        (text: any): text is string =>
-          typeof text === 'string' && text.length > 0
-      );
-  }
-
-  /** True if this question has a revisit-display snapshot (was engaged). */
-  hasRevisitDisplay(questionIndex: number): boolean {
-    return (this._revisitDisplayByQuestion.get(questionIndex)?.size ?? 0) > 0;
-  }
-
-  /**
-   * Was this option (by text) selected when the user last left the question?
-   */
-  wasTextSelectedOnLastVisit(
-    questionIndex: number,
-    optionText: string
-  ): boolean {
-    const set = this._revisitDisplayByQuestion.get(questionIndex);
-    return !!set && set.has(norm(optionText));
-  }
-
-  /**
-   * The first-visit selected-text snapshot for a question (normalized), or
-   * undefined.
-   */
-  getRevisitDisplayTexts(
-    questionIndex: number
-  ): ReadonlySet<string> | undefined {
-    return this._revisitDisplayByQuestion.get(questionIndex);
-  }
 
   // Auto-reveal-INVISIBLE mirror of the current question's selected option
   // texts. The shared-option component publishes it each CD from its live
@@ -234,17 +178,6 @@ export class SelectedOptionService {
    */
   uiSelectedTextsForQuestion(questionIndex: number): ReadonlySet<string> {
     return this.uiSelectedTextsSig().get(questionIndex) ?? new Set<string>();
-  }
-
-  wasOptionSelectedForQuestion(
-    questionIndex: number,
-    optionText: string
-  ): boolean {
-    const normalizedText = norm(optionText);
-
-    return (this._selectionHistory.get(questionIndex) ?? []).some(
-      (selected: SelectedOption) => norm(selected?.text) === normalizedText
-    );
   }
 
   get hasRefreshBackup(): boolean {
@@ -860,7 +793,7 @@ export class SelectedOptionService {
     this.selectedOptionsMap.clear();
     this.rawSelectionsMap.clear();
     this._selectionHistory.clear();
-    this._revisitDisplayByQuestion.clear();
+    this.historyStore.clearRevisitDisplays();
     this.uiSelectedTextsSig.set(new Map());
     this.selectedOption = [];
     this.selectedOptionIndices = {};

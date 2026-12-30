@@ -669,6 +669,7 @@ describe('SelectedOptionService characterization: public API surface', () => {
   // Each refactoring phase that removes or moves a member updates these two lists on purpose, in the same commit, so an accidental removal fails here.
   const METHODS = [
     '_lockedOptionsMap',
+    '_selectionHistory',
     'addOption',
     'addSelectedOptionIndex',
     'addSelection',
@@ -748,13 +749,12 @@ describe('SelectedOptionService characterization: public API surface', () => {
   ];
   const FIELDS = [
     '_refreshBackup',
-    '_revisitDisplayByQuestion',
-    '_selectionHistory',
     'answerEval',
     'clickConfirmedDotStatus',
     'currentQuestionType',
     'feedbackState',
     'finalResultStore',
+    'historyStore',
     'idResolver',
     'isAnswered$',
     'isAnsweredSig',
