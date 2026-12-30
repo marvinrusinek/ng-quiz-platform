@@ -56,6 +56,8 @@ import {
 import { SharedOptionInitService } from '@features/topic-quiz/session/options/engine/shared-option-init.service';
 import { explanationEmitParams } from '@features/topic-quiz/session/services/shared-option/shared-option-explanation-params';
 import * as indexing from '@features/topic-quiz/session/services/shared-option/shared-option-indexing';
+import * as feedbackState from '@features/topic-quiz/session/services/shared-option/shared-option-feedback-state';
+import * as render from '@features/topic-quiz/session/services/shared-option/shared-option-render';
 import { SharedOptionOrchestratorService } from '@features/topic-quiz/session/services/shared-option/shared-option-orchestrator.service';
 import {
   SharedOptionStateAdapterService,
@@ -475,11 +477,11 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   }
 
   rebuildShowFeedbackMapFromBindings(): void {
-    this.orchestrator.runRebuildShowFeedbackMapFromBindings(this);
+    feedbackState.rebuildShowFeedbackMapFromBindings(this);
   }
 
   public updateSelections(rawSelectedId: number | string): void {
-    this.orchestrator.runUpdateSelections(this, rawSelectedId);
+    feedbackState.updateSelections(this, rawSelectedId);
   }
 
   ensureOptionsToDisplay(): void {
@@ -522,7 +524,7 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   }
 
   buildFeedbackContext(): FeedbackContext {
-    return this.orchestrator.runBuildFeedbackContext(this);
+    return feedbackState.buildFeedbackContext(this);
   }
 
   public buildOptionUiSyncContext(): OptionUiSyncContext {
@@ -543,7 +545,7 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   }
 
   public deferHighlightUpdate(callback: () => void): void {
-    this.orchestrator.runDeferHighlightUpdate(this, callback);
+    render.deferHighlightUpdate(this, callback);
   }
 
   public async handleOptionClick(
@@ -602,11 +604,11 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   }
 
   public markRenderReady(reason: string = ''): void {
-    this.orchestrator.runMarkRenderReady(this, reason);
+    render.markRenderReady(this, reason);
   }
 
   public regenerateFeedback(idx: number): void {
-    this.orchestrator.runRegenerateFeedback(this, idx);
+    feedbackState.regenerateFeedback(this, idx);
   }
 
   // Determine relative component logic for Q-type
@@ -615,7 +617,7 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
   }
 
   public finalizeOptionPopulation(): void {
-    this.orchestrator.runFinalizeOptionPopulation(this);
+    render.finalizeOptionPopulation(this);
   }
 
   public forceDisableAllOptions(): void {

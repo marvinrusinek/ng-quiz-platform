@@ -3,8 +3,6 @@ import { Service } from '@angular/core';
 import { Option, SelectedOption } from '@shared/models';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
-import { FeedbackContext } from './shared-option-feedback.service';
-
 import type { SharedOptionHost } from './shared-option-host.types';
 
 type Host = SharedOptionHost;
@@ -48,28 +46,6 @@ export class SharedOptionOrchestratorService {
     host.updateResolvedQuestionIndex(qIndex);
   }
 
-  // ===== Feedback =====
-  runBuildFeedbackContext(host: Host): FeedbackContext {
-    return {
-      optionsToDisplay: host.optionsToDisplay,
-      currentQuestion: host.currentQuestion(),
-      type: host.type as 'single' | 'multiple',
-      selectedOptions: host.selectedOptions,
-      optionBindings: host.optionBindings(),
-      timerExpiredForQuestion: host.timerExpiredForQuestion(),
-      activeQuestionIndex: host.getActiveQuestionIndex(),
-      showFeedbackForOption: host.showFeedbackForOption,
-      feedbackConfigs: host.feedbackConfigs,
-      lastFeedbackOptionId: host.lastFeedbackOptionId as number,
-      lastFeedbackQuestionIndex: host.lastFeedbackQuestionIndex,
-      selectedOptionId: host.selectedOptionId(),
-      isMultiMode: host.isMultiMode,
-      _feedbackDisplay: host._feedbackDisplay,
-      _multiSelectByQuestion: host._multiSelectByQuestion,
-      _correctIndicesByQuestion: host._correctIndicesByQuestion
-    };
-  }
-
   runDisplayFeedbackForOption(
     host: Host,
     option: SelectedOption,
@@ -92,46 +68,6 @@ export class SharedOptionOrchestratorService {
     host.activeFeedbackConfig.set(result.activeFeedbackConfig);
     host.lastFeedbackOptionId = result.lastFeedbackOptionId;
     host.lastFeedbackQuestionIndex = result.lastFeedbackQuestionIndex;
-    host.cdRef.markForCheck();
-  }
-
-  runRebuildShowFeedbackMapFromBindings(host: Host): void {
-    const result = host.feedbackManager.rebuildShowFeedbackMapFromBindings(
-      host.optionBindings(),
-      host.lastFeedbackOptionId,
-      host.selectedOptionHistory
-    );
-    host.showFeedback.set(result.showFeedback);
-    host.showFeedbackForOption = result.showFeedbackForOption;
-    for (const b of host.optionBindings() ?? []) {
-      b.showFeedbackForOption = host.showFeedbackForOption;
-      if (host.showFeedback()) b.showFeedback = true;
-    }
-    host.cdRef.markForCheck();
-  }
-
-  runRegenerateFeedback(host: Host, idx: number): void {
-    const result = host.feedbackManager.regenerateFeedback(
-      idx,
-      host.optionsToDisplay,
-      host.optionBindings()
-    );
-    if (result) {
-      host.feedbackConfigs = result.feedbackConfigs;
-      host.cdRef.markForCheck();
-    }
-  }
-
-  // ===== Selection / visibility =====
-  runUpdateSelections(host: Host, rawSelectedId: number | string): void {
-    host.optionSelectionUiService.applySingleSelectClick(
-      host.optionBindings(),
-      rawSelectedId,
-      host.selectedOptionHistory
-    );
-    if (host.showFeedback()) {
-      host.rebuildShowFeedbackMapFromBindings();
-    }
     host.cdRef.markForCheck();
   }
 
@@ -165,52 +101,6 @@ export class SharedOptionOrchestratorService {
     const target = event.target as HTMLElement;
     if (target.tagName === 'INPUT') return;
     host.runOptionContentClick(binding, index, event);
-  }
-
-  // ===== Rendering / explanation =====
-  runMarkRenderReady(host: Host, _reason: string): void {
-    const bindingsReady =
-      Array.isArray(host.optionBindings()) && host.optionBindings().length > 0;
-    const optionsReady =
-      Array.isArray(host.optionsToDisplay) && host.optionsToDisplay.length > 0;
-
-    if (bindingsReady && optionsReady) {
-      host.renderReady.set(true);
-      host.renderReadyChange.emit(true);
-    }
-  }
-
-  runDeferHighlightUpdate(host: Host, callback: () => void): void {
-    if (host._pendingHighlightRAF !== null) {
-      cancelAnimationFrame(host._pendingHighlightRAF);
-    }
-    host._pendingHighlightRAF = requestAnimationFrame(() => {
-      host._pendingHighlightRAF = null;
-      callback();
-    });
-  }
-
-  runFinalizeOptionPopulation(host: Host): void {
-    if (!host.optionsToDisplay?.length) return;
-
-    if (host.type !== 'multiple') {
-      // In shuffled mode, use display-order question (currentQuestion may be wrong)
-      const qs: any = host.quizService;
-      const isShuf =
-        qs?.isShuffleEnabled?.() &&
-        Array.isArray(qs?.shuffledQuestions) &&
-        qs.shuffledQuestions.length > 0;
-      const displayIdx = host.getActiveQuestionIndex();
-      const cq = host.currentQuestion();
-      const questionForType = isShuf
-        ? (qs?.getQuestionsInDisplayOrder?.()?.[displayIdx] ??
-          qs?.shuffledQuestions?.[displayIdx] ??
-          cq)
-        : cq;
-      host.type = questionForType
-        ? host.determineQuestionType(questionForType)
-        : 'single';
-    }
   }
 
   runResetUIForNewQuestion(host: Host): void {

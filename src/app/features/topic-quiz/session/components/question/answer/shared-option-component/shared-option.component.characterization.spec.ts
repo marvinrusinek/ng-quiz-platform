@@ -70,7 +70,7 @@ function mocks(): any {
     clickHandler: { ...fn('computeDisabledState', 'determineQuestionType'), detectMultiMode: jest.fn(() => false) },
     clickService: fn('ensureOptionsToDisplay', 'preserveOptionHighlighting', 'updateOptionAndUI', 'applySelectionsUI', 'onOptionUI', 'runOptionContentClick', 'updateBindingSnapshots'),
     explanationHandler: { ...fn('resolveAndEmitExplanation'), resolveDisplayIndex: jest.fn(() => 3) },
-    feedbackManager: { ...fn('generateFeedbackConfig', 'getFeedbackBindings', 'initializeFeedbackBindings') },
+    feedbackManager: { ...fn('generateFeedbackConfig', 'getFeedbackBindings', 'initializeFeedbackBindings', 'regenerateFeedback'), rebuildShowFeedbackMapFromBindings: jest.fn(() => ({ showFeedback: false, showFeedbackForOption: {} })) },
     initService: fn('resetStateForNewQuestion', 'subscribeToTimerExpiration', 'setupFallbackRendering', 'initializeConfiguration', 'initializeOptionDisplayWithFeedback', 'setupSubscriptions', 'subscribeToSelectionChanges', 'setupRehydrateTriggers', 'initializeFromConfig'),
     optionFeedbackDisplay: { shouldShowFeedbackAfter: jest.fn((..._a: any[]) => false), getInlineFeedbackConfig: jest.fn((..._a: any[]) => null) } as any,
     optionFeedbackEffects: { registerFeedbackEffects: jest.fn(() => registrations.push('feedbackEffects')) },
@@ -170,7 +170,6 @@ describe('SharedOptionComponent characterization: external contract (called from
   it('the nine external members exist and delegate as before', () => {
     const { comp, m } = setup();
     const orch = TestBed.inject(SharedOptionOrchestratorService);
-    const markReady = jest.spyOn(orch, 'runMarkRenderReady');
     const reset = jest.spyOn(orch, 'runResetUIForNewQuestion');
     const initBindings = jest.spyOn(orch, 'runInitializeOptionBindings');
     const visibility = jest.spyOn(orch, 'runOnVisibilityChange');
@@ -181,7 +180,7 @@ describe('SharedOptionComponent characterization: external contract (called from
     expect(visibility).toHaveBeenCalledWith(comp);
     expect(reset).toHaveBeenCalledWith(comp);
     expect(initBindings).toHaveBeenCalledWith(comp);
-    expect(markReady).toHaveBeenCalledWith(comp, 'why');
+    expect(comp.renderReady()).toBe(false); // markRenderReady reached the leaf: no bindings yet, so it stays false
     expect(comp.keyOf({ text: 'a' } as any, 2)).toBe('key2');
     comp.forceDisableAllOptions();
     comp.clearForceDisableAllOptions();
@@ -234,17 +233,11 @@ describe('SharedOptionComponent characterization: delegations that Phase 4 remov
 
   const orchestratorTable: Array<[string, unknown[], string]> = [
     ['initializeQuestionIndex', [], 'runInitializeQuestionIndex'],
-    ['updateSelections', [3], 'runUpdateSelections'],
-    ['rebuildShowFeedbackMapFromBindings', [], 'runRebuildShowFeedbackMapFromBindings'],
-    ['regenerateFeedback', [1], 'runRegenerateFeedback'],
-    ['deferHighlightUpdate', [() => undefined], 'runDeferHighlightUpdate'],
-    ['finalizeOptionPopulation', [], 'runFinalizeOptionPopulation'],
     ['ensureOptionIds', [], 'runEnsureOptionIds'],
     ['canDisplayOptions', [], 'runCanDisplayOptions'],
     ['canShowOptions', [], 'runCanShowOptions'],
     ['findBindingByOptionId', [1], 'runFindBindingByOptionId'],
     ['shouldShowIcon', [{}, 0], 'runShouldShowIcon'],
-    ['buildFeedbackContext', [], 'runBuildFeedbackContext']
   ];
 
   it.each(orchestratorTable)('%s forwards to the orchestrator %s with the component as host', (method, args, run) => {
@@ -269,6 +262,25 @@ describe('SharedOptionComponent characterization: delegations that Phase 4 remov
     expect(params.activeQuestionIndex).toBe(comp.getActiveQuestionIndex());
     expect(params.isMultiMode).toBe(comp.isMultiMode);
     expect(params.optionsToDisplay).toBe(comp.optionsToDisplay);
+  });
+
+  it('the feedback and render members are one-line calls to the leaf functions (observable effects)', () => {
+    const { comp, m } = setup();
+    comp.updateSelections(3);
+    expect(m.optionSelectionUiService.applySingleSelectClick).toHaveBeenCalledWith(comp.optionBindings(), 3, comp.selectedOptionHistory);
+    comp.rebuildShowFeedbackMapFromBindings();
+    expect(m.feedbackManager.rebuildShowFeedbackMapFromBindings).toHaveBeenCalled();
+    comp.regenerateFeedback(1);
+    expect(m.feedbackManager.regenerateFeedback).toHaveBeenCalledWith(1, comp.optionsToDisplay, comp.optionBindings());
+    expect(comp.buildFeedbackContext().activeQuestionIndex).toBe(comp.getActiveQuestionIndex());
+    comp._pendingHighlightRAF = null;
+    comp.deferHighlightUpdate(() => undefined);
+    expect(comp._pendingHighlightRAF).not.toBeNull();
+    cancelAnimationFrame(comp._pendingHighlightRAF as unknown as number);
+    comp.optionsToDisplay = [{ optionId: 1, text: 'a' } as any];
+    comp.type = 'multiple';
+    comp.finalizeOptionPopulation();
+    expect(comp.type).toBe('multiple'); // a multiple-answer type is left as it is
   });
 
   it('the question-index members are one-line calls to the pure functions in shared-option-indexing (same results for the same component state)', () => {

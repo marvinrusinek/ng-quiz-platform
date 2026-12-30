@@ -4,6 +4,8 @@ import { QuestionType } from '@shared/models';
 
 import { SharedOptionOrchestratorService } from './shared-option-orchestrator.service';
 import * as idx from './shared-option-indexing';
+import * as feedbackState from './shared-option-feedback-state';
+import * as render from './shared-option-render';
 import { explanationEmitParams } from './shared-option-explanation-params';
 import { OptionLockService } from '@features/topic-quiz/session/options/policy/option-lock.service';
 
@@ -197,7 +199,7 @@ describe('explanation emission and feedback context', () => {
       getActiveQuestionIndex: () => 3, showFeedbackForOption: { 1: true }, feedbackConfigs: { a: 1 }, lastFeedbackOptionId: 5, lastFeedbackQuestionIndex: 2,
       selectedOptionId: () => 9, isMultiMode: true, _feedbackDisplay: null, _multiSelectByQuestion: new Map(), _correctIndicesByQuestion: new Map()
     };
-    const ctx = svc.runBuildFeedbackContext(host);
+    const ctx = feedbackState.buildFeedbackContext(host);
     expect(Object.keys(ctx).sort()).toEqual([
       '_correctIndicesByQuestion', '_feedbackDisplay', '_multiSelectByQuestion', 'activeQuestionIndex', 'currentQuestion', 'feedbackConfigs', 'isMultiMode', 'lastFeedbackOptionId',
       'lastFeedbackQuestionIndex', 'optionBindings', 'optionsToDisplay', 'selectedOptionId', 'selectedOptions', 'showFeedbackForOption', 'timerExpiredForQuestion', 'type'
@@ -232,11 +234,11 @@ describe('render readiness', () => {
 
   it('runMarkRenderReady flips render ready and announces it only when both bindings and options exist', () => {
     const h = host({ renderReady: sig(false) });
-    svc.runMarkRenderReady(h, 'x');
+    render.markRenderReady(h, 'x');
     expect(h.renderReady()).toBe(true);
     expect(h.renderReadyChange.emit).toHaveBeenCalledWith(true);
     const none = host({ renderReady: sig(false), optionsToDisplay: [] });
-    svc.runMarkRenderReady(none, 'x');
+    render.markRenderReady(none, 'x');
     expect(none.renderReady()).toBe(false);
     expect(none.renderReadyChange.emit).not.toHaveBeenCalled();
   });
@@ -319,7 +321,7 @@ describe('lifecycle sequencing and resets', () => {
     const raf = jest.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb: FrameRequestCallback) => { (raf as any).last = cb; return 42; });
     const host: any = { _pendingHighlightRAF: 7 };
     const cb = jest.fn();
-    svc.runDeferHighlightUpdate(host, cb);
+    render.deferHighlightUpdate(host, cb);
     expect(cancel).toHaveBeenCalledWith(7);
     expect(host._pendingHighlightRAF).toBe(42);
     (raf as any).last(0);
@@ -331,7 +333,7 @@ describe('lifecycle sequencing and resets', () => {
   it('runUpdateSelections applies the single-select click, refreshes the feedback map only while feedback is showing, and marks for check', () => {
     const run = (showing: boolean) => {
       const host: any = { optionSelectionUiService: { applySingleSelectClick: jest.fn() }, optionBindings: () => ['b'], selectedOptionHistory: [1], showFeedback: sig(showing), rebuildShowFeedbackMapFromBindings: jest.fn(), cdRef: { markForCheck: jest.fn() } };
-      svc.runUpdateSelections(host, 5);
+      feedbackState.updateSelections(host, 5);
       return host;
     };
     const on = run(true);
