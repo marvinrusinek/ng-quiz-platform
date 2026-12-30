@@ -91,6 +91,7 @@ import { CountUpDirective } from '@features/quiz-selection/directives/count-up.d
 import { TileEntranceDirective } from '@features/quiz-selection/directives/tile-entrance.directive';
 import { DOT_TRAVEL_PX, LAPTOP_TRAVEL_PX, RING_TRAVEL_PX, startHeroParallax } from './hero-parallax';
 import { gsapIfLoaded, playLogoEntrance } from './logo-entrance';
+import { claimSloganEntrance, SLOGAN_PENDING_CLASS, SLOGAN_SAFETY_MS, sloganTargets } from './slogan-entrance';
 import { openImagePreview } from '@features/quiz-selection/components/image-preview-dialog/open-image-preview';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -1159,10 +1160,33 @@ export class QuizSelectionComponent implements OnInit {
     const gsapPromise = import('gsap').then((m) => m.gsap).catch(() => null); // the lazy GSAP chunk; the logo is never hidden while it loads
     let painted = false;
     requestAnimationFrame(() => (painted = true)); // set at the start of the frame that first paints this component's DOM
+
+    // The slogan's word-by-word reveal rides the logo's timeline, ONCE per page load (a later render of this page, after a route navigation, shows it at once).
+    // The words are hidden by a class on the host from this very moment (before the first paint), so nothing flashes and nothing blinks if GSAP is late; the class is
+    // removed, imperatively, whenever the sequence ends, is cancelled or cannot run, plus a safety net so the slogan can never stay hidden.
+    const host = this.host.nativeElement;
+    const sloganClaimed = claimSloganEntrance(false); // reduced motion already returned above
+    let sloganSafety: ReturnType<typeof setTimeout> | null = null;
+    const releaseSlogan = (): void => {
+      host.classList.remove(SLOGAN_PENDING_CLASS);
+      if (sloganSafety !== null) {
+        clearTimeout(sloganSafety);
+        sloganSafety = null;
+      }
+    };
+    if (sloganClaimed) {
+      host.classList.add(SLOGAN_PENDING_CLASS);
+      sloganSafety = setTimeout(releaseSlogan, SLOGAN_SAFETY_MS);
+      this.destroyRef.onDestroy(releaseSlogan);
+    }
+
     const play = (): boolean => {
-      const img = this.host?.nativeElement.querySelector<HTMLElement>('.qd-brand__img');
+      const img = host.querySelector<HTMLElement>('.qd-brand__img');
       if (!img) return false;
-      this.destroyRef.onDestroy(playLogoEntrance(img, gsapPromise, () => painted, gsapIfLoaded()));
+      const tagline = sloganClaimed ? host.querySelector<HTMLElement>('.qd-brand__tagline') : null;
+      const slogan = (tagline && sloganTargets(tagline, releaseSlogan)) || undefined;
+      if (sloganClaimed && !slogan) releaseSlogan(); // nothing to animate: nothing stays hidden
+      this.destroyRef.onDestroy(playLogoEntrance(img, gsapPromise, () => painted, gsapIfLoaded(), slogan));
       return true;
     };
     // A microtask, not a render hook: the component's template is created in the same task as its constructor, and a microtask runs before the browser paints it,

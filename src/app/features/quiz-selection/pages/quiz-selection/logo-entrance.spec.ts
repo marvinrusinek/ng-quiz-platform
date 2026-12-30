@@ -24,11 +24,36 @@ describe('playLogoEntrance (TODO #21)', () => {
     img.remove();
   });
 
-  it('constants: 850 ms, scale 0.85 to 1, power3.inOut (no overshoot, no bounce)', () => {
-    expect([LOGO_DURATION, LOGO_SCALE_FROM, LOGO_EASE]).toEqual([0.85, 0.85, 'power3.inOut']);
+  it('constants: 850 ms, scale 0.85 to 1, power2.out (a natural ease-out: no overshoot, no bounce)', () => {
+    expect([LOGO_DURATION, LOGO_SCALE_FROM, LOGO_EASE]).toEqual([0.85, 0.85, 'power2.out']);
   });
 
-  it('GSAP ready before the first paint: the full entrance (opacity 0 to 1, scale 0.85 to 1, 850 ms power3.inOut, centred), starting hidden so nothing flashes', async () => {
+  it('the ease is a true ease-out: it moves at once (no stall at the start), decelerates monotonically and lands softly', () => {
+    const ease = gsap.parseEase(LOGO_EASE);
+    expect(ease(0)).toBe(0);
+    expect(ease(1)).toBe(1);
+    expect(ease(0.1)).toBeGreaterThan(0.15); // already visibly moving in the first 85 ms (power3.inOut was at 0.004)
+    expect(ease(0.5)).toBeGreaterThan(0.7);
+    let previousStep = Infinity;
+    for (let i = 1; i <= 20; i++) {
+      const step = ease(i / 20) - ease((i - 1) / 20);
+      expect(step).toBeGreaterThan(0); // never goes backwards, never overshoots past 1
+      expect(step).toBeLessThanOrEqual(previousStep + 1e-9); // every step is smaller than the one before: pure deceleration
+      previousStep = step;
+    }
+  });
+
+  it('the logo is promoted to its own layer only while it animates (will-change + a stable 3D transform), so it is rasterised once instead of resampled on every frame, and nothing is left behind', async () => {
+    playLogoEntrance(img, Promise.resolve(gsap), () => false, gsap);
+    expect(img.style.willChange).toBe('opacity, transform');
+    const [, , to] = fromTo.mock.calls[0];
+    expect(to).toMatchObject({ force3D: true });
+    gsap.globalTimeline.progress(1);
+    await until(() => !(img.getAttribute('style') ?? '').match(/will-change|opacity|transform/), 3000);
+    expect(img.getAttribute('style') ?? '').not.toMatch(/will-change|willChange|opacity|transform|matrix/);
+  });
+
+  it('GSAP ready before the first paint: the full entrance (opacity 0 to 1, scale 0.85 to 1, 850 ms power2.out, centred), starting hidden so nothing flashes', async () => {
     playLogoEntrance(img, Promise.resolve(gsap), () => false);
     await Promise.resolve();
     await Promise.resolve(); // the promise has resolved, but no animation frame has run yet
@@ -37,17 +62,17 @@ describe('playLogoEntrance (TODO #21)', () => {
     const [target, from, to] = fromTo.mock.calls[0];
     expect(target).toBe(img);
     expect(from).toEqual({ opacity: 0, scale: 0.85, transformOrigin: '50% 50%' });
-    expect(to).toMatchObject({ opacity: 1, scale: 1, duration: 0.85, ease: 'power3.inOut', lazy: false, clearProps: 'opacity,transform,transformOrigin' });
+    expect(to).toMatchObject({ opacity: 1, scale: 1, duration: 0.85, ease: 'power2.out', lazy: false, force3D: true, clearProps: 'opacity,transform,transformOrigin,willChange' });
     expect(opacityRightAfterTheCall).toBe('0'); // the starting state is inline from the first frame
   });
 
-  it('GSAP arrives after the logo was already painted: the same 850 ms power3.inOut from a gentle start (scale 0.92, opacity 0.7), never 0.85 / 0', async () => {
+  it('GSAP arrives after the logo was already painted: the same 850 ms power2.out from a gentle start (scale 0.92, opacity 0.7), never 0.85 / 0', async () => {
     playLogoEntrance(img, Promise.resolve(gsap), () => true);
     await until(() => fromTo.mock.calls.length > 0);
     const [, from, to] = fromTo.mock.calls[0];
     expect(from).toEqual({ opacity: LOGO_LATE_OPACITY_FROM, scale: LOGO_LATE_SCALE_FROM, transformOrigin: '50% 50%' });
     expect([LOGO_LATE_OPACITY_FROM, LOGO_LATE_SCALE_FROM]).toEqual([0.7, 0.92]);
-    expect(to).toMatchObject({ opacity: 1, scale: 1, duration: 0.85, ease: 'power3.inOut' });
+    expect(to).toMatchObject({ opacity: 1, scale: 1, duration: 0.85, ease: 'power2.out' });
   });
 
   it('leaves nothing on the image when the entrance ends: no opacity, no transform, not even an identity matrix', async () => {

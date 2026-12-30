@@ -1240,14 +1240,9 @@ aqp-quiz-selection {
   // Fill mode BACKWARDS, not both: the end state of these animations is the natural style, and "both" left the finished animation
   // applying an identity transform to the slogan (and the logo, then also CSS-animated) for as long as the page is open (computed transform
   // matrix(1,0,0,1,0,0) instead of none), on exactly the two elements Narrator traverses badly. The logo's GSAP entrance clears its props at the end for the same reason.
-  .qd-brand__tagline::before {
-    animation: qd-hero-fade 500ms ease-out 200ms both;
-  }
-
-  // The whole slogan enters as one piece (the words are inline text in one line, so they cannot be animated one by one).
-  .qd-brand__tagline {
-    animation: qd-word-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 250ms backwards;
-  }
+  // The slogan (its words and the accent bar before it) has no CSS entrance any more: it is revealed word by word by GSAP, on the logo's timeline, ONCE per page
+  // load (slogan-entrance.ts). Until that sequence has run (or cannot), the host carries `.qd-slogan-pending` (rules at the end of this file) so the words are
+  // hidden from the first paint. A later render of this page shows the slogan at once.
 
   .qd-header__actions {
     animation: qd-hero-fade 560ms ease-out 300ms both;
@@ -1703,4 +1698,15 @@ aqp-quiz-selection {
   :root:has(.quiz-dashboard) {
     scroll-padding-top: 0;
   }
+}
+
+// The slogan's word-by-word entrance (slogan-entrance.ts): while the host carries `.qd-slogan-pending` the words and bullets are hidden from the very first paint and the
+// accent bar before them follows `--qd-bar-o` (GSAP tweens it with the first word). GSAP's inline opacity wins while the words reveal; when the sequence ends the class is
+// removed and the inline styles are cleared in the same task, leaving the slogan exactly as styled above. Never present under prefers-reduced-motion.
+.qd-slogan-pending .quiz-dashboard .qd-brand__tagline .tw {
+  opacity: 0;
+}
+
+.qd-slogan-pending .quiz-dashboard .qd-brand__tagline::before {
+  opacity: var(--qd-bar-o, 0);
 }

@@ -25,6 +25,7 @@ import { IntroExposedTextDirective } from '@shared/ui/intro-exposed-text/intro-e
 import { CountUpDirective } from '@features/quiz-selection/directives/count-up.directive';
 import { openImagePreview } from '@features/quiz-selection/components/image-preview-dialog/open-image-preview';
 import { QuizSelectionComponent } from './quiz-selection.component';
+import { claimSloganEntrance, resetSloganEntranceForTests, SLOGAN_PENDING_CLASS } from './slogan-entrance';
 
 // TODO #19: the lazy opener is mocked: these tests pin the tile button, not the dialog (see image-preview-dialog.component.spec.ts).
 jest.mock('@features/quiz-selection/components/image-preview-dialog/open-image-preview', () => ({
@@ -1496,12 +1497,16 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
       expect(rule).not.toContain('animation');
     });
 
-    it('releases the slogan once its entrance has played (fill mode backwards, never both/forwards), and the logo wrapper has no CSS animation (its entrance is GSAP)', () => {
+    it('the slogan has no CSS entrance (GSAP reveals it, once per page load, with nothing left behind), and the logo wrapper has no CSS animation (its entrance is GSAP)', () => {
       const sheet = readFileSync(
         join(__dirname, 'quiz-selection.component.scss'),
         'utf8'
       );
-      expect(sheet).toContain('animation: qd-word-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 250ms backwards;');
+      // no animation on the tagline or its accent bar; the pending rules that hide the words from the first paint are present
+      expect(sheet).not.toContain('animation: qd-word-in 640ms cubic-bezier(0.22, 1, 0.36, 1) 250ms');
+      expect(sheet).not.toMatch(/\.qd-brand__tagline(::before)?\s*\{[^}]*animation:/);
+      expect(sheet).toContain('.qd-slogan-pending .quiz-dashboard .qd-brand__tagline .tw');
+      expect(sheet).toContain('opacity: var(--qd-bar-o, 0);');
       // the logo wrapper is animated by GSAP (logo-entrance.ts), not by a CSS animation layered under it
       expect(sheet).not.toContain('animation: slideUp');
       expect(sheet).not.toMatch(/\.qd-brand__name\s*\{[^}]*animation:/);
@@ -1702,6 +1707,7 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
       const mockMotion = (reduced: boolean): void => {
         window.matchMedia = ((q: string) => ({ matches: q.includes('prefers-reduced-motion') ? reduced : false, media: q, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
       };
+      beforeEach(() => resetSloganEntranceForTests());
       afterEach(() => {
         window.matchMedia = realMatchMedia;
         jest.restoreAllMocks();
@@ -1709,6 +1715,7 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
 
       it('animates the IMAGE once (never the focusable wrapper), however often the page updates, and changes nothing the wrapper or the image carries for Narrator', async () => {
         mockMotion(false);
+        claimSloganEntrance(false); // the slogan rides the shared timeline on the first render only; this test pins the logo's own tween
         const { gsap } = await import('gsap');
         const fromTo = jest.spyOn(gsap, 'fromTo');
         const { fixture } = render();
@@ -1739,6 +1746,61 @@ describe('QuizSelectionComponent — tile keyboard accessibility', () => {
         const img = wrapper(fixture).querySelector('img') as HTMLImageElement;
         expect(fromTo.mock.calls.some((c) => c[0] === img)).toBe(false);
         expect(img.getAttribute('style')).toBeNull();
+      });
+
+      describe('slogan entrance (word by word, once per page load)', () => {
+        const hostOf = (fixture: ComponentFixture<QuizSelectionComponent>): HTMLElement => fixture.nativeElement as HTMLElement;
+        const wordsOf = (fixture: ComponentFixture<QuizSelectionComponent>): HTMLElement[] =>
+          Array.from(fixture.nativeElement.querySelectorAll('.qd-brand__tagline .tw'));
+
+        it('the first render hides the words from the start (pending class on the host), animates them on the logo timeline, and leaves nothing behind when it ends', async () => {
+          mockMotion(false);
+          const { gsap } = await import('gsap');
+          const timeline = jest.spyOn(gsap, 'timeline');
+          const { fixture } = render();
+          expect(hostOf(fixture).classList.contains(SLOGAN_PENDING_CLASS)).toBe(true); // before any frame: no flash
+          for (let i = 0; i < 20 && timeline.mock.results.length === 0; i++) await new Promise((r) => setTimeout(r, 20));
+          expect(timeline).toHaveBeenCalledTimes(1);
+          const tl = timeline.mock.results[0].value as gsap.core.Timeline;
+          tl.progress(1);
+          expect(hostOf(fixture).classList.contains(SLOGAN_PENDING_CLASS)).toBe(false);
+          for (const w of wordsOf(fixture)) expect(w.getAttribute('style') ?? '').toBe('');
+          // the aria-hidden visible copy is exactly as before
+          expect(fixture.nativeElement.querySelector('[data-intro-visible]').getAttribute('aria-hidden')).toBe('true');
+        });
+
+        it('a later render of the page (a route navigation) shows the slogan at once: no pending class, no timeline', async () => {
+          mockMotion(false);
+          const { gsap } = await import('gsap');
+          claimSloganEntrance(false); // the first render of this page load already played it
+          const timeline = jest.spyOn(gsap, 'timeline');
+          const { fixture } = render();
+          await new Promise((r) => setTimeout(r, 60));
+          expect(hostOf(fixture).classList.contains(SLOGAN_PENDING_CLASS)).toBe(false);
+          expect(timeline).not.toHaveBeenCalled();
+        });
+
+        it('reduced motion: never pending, never animated, and it does not use up the single play', async () => {
+          mockMotion(true);
+          const { gsap } = await import('gsap');
+          const timeline = jest.spyOn(gsap, 'timeline');
+          const { fixture } = render();
+          await new Promise((r) => setTimeout(r, 60));
+          expect(hostOf(fixture).classList.contains(SLOGAN_PENDING_CLASS)).toBe(false);
+          expect(timeline).not.toHaveBeenCalled();
+          expect(claimSloganEntrance(false)).toBe(true);
+        });
+
+        it('destroyed mid-sequence: the pending state is released and the safety timer does not leak', async () => {
+          mockMotion(false);
+          const clear = jest.spyOn(global, 'clearTimeout');
+          const { fixture } = render();
+          const host = hostOf(fixture);
+          expect(host.classList.contains(SLOGAN_PENDING_CLASS)).toBe(true);
+          fixture.destroy();
+          expect(host.classList.contains(SLOGAN_PENDING_CLASS)).toBe(false);
+          expect(clear).toHaveBeenCalled();
+        });
       });
     });
 
