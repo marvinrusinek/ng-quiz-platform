@@ -247,7 +247,6 @@ export class SelectionCrudService {
       host.selectedOptionSig.set([]);
       host.isOptionSelectedSig.set(false);
       host.setAnswered(false, true); // update answered state
-      host.setNextButtonEnabled(false); // explicitly disable next button
     }
     host.saveState();
   }
@@ -354,9 +353,6 @@ export class SelectionCrudService {
         .filter((id: any): id is number => typeof id === 'number');
       this.quizService.updateUserAnswer(qIndex, ids);
     }
-
-    // Track the clicked option for per-click dot color in multi-answer
-    host.lastClickedOption = enriched;
 
     // Synchronously emit the full updated list
     host.selectedOption = committed;
@@ -632,15 +628,8 @@ export class SelectionCrudService {
     // Emit to isAnsweredSubject so NextButtonStateService enables the button
     host.isAnsweredSig.set(true);
 
-    if (!isMultiSelect) {
-      host.isOptionSelectedSig.set(true);
-      host.setNextButtonEnabled(true);
-    } else {
-      const selectedOptions = host.selectedOptionsMap.get(questionIndex) || [];
-
-      // Multi-select: Next button is controlled elsewhere (QQC / QuizComponent)
-      if (selectedOptions.length === 0) host.setNextButtonEnabled(false);
-    }
+    // The Next button is NOT driven from here: NextButtonStateService enables it from the answered state, and for multi-select QQC / QuizComponent control it.
+    if (!isMultiSelect) host.isOptionSelectedSig.set(true);
   }
 
   // ── addSelectedOptionIndex ───────────────────────────────────

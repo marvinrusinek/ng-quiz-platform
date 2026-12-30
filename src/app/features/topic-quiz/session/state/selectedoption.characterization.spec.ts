@@ -147,7 +147,6 @@ function populate(b: Built): void {
   svc.optionSnapshotByQuestion.set(1, [o2 as any]);
   svc.clickConfirmedDotStatus.set(0, 'correct');
   svc.lastClickedCorrectByQuestion.set(0, true);
-  svc.lastClickedOption = o1;
   svc.currentQuestionType = QuestionType.SingleAnswer;
   sessionStorage.setItem(SK_SEL_Q + 0, '[1]');
   sessionStorage.setItem(SK_SEL_Q + 1, '[2]');
@@ -190,7 +189,6 @@ function observe(b: Built, action: () => void) {
   check('optionSnapshotByQuestion', svc.optionSnapshotByQuestion.size === 0);
   check('clickConfirmedDotStatus', svc.clickConfirmedDotStatus.size === 0);
   check('lastClickedCorrectByQuestion', svc.lastClickedCorrectByQuestion.size === 0);
-  check('lastClickedOption', svc.lastClickedOption === null);
   // per-question removal: question 0 is gone while question 1 is still there (the whole map is not empty, so "cleared" cannot show it)
   const q0Only: string[] = [];
   const only = (name: string, has: (i: number) => boolean) => !has(0) && has(1) && q0Only.push(name);
@@ -361,7 +359,7 @@ describe('SelectedOptionService characterization: the reset family (what each me
 
   it('NOTE (documented, not endorsed): clearState leaves the in-memory dot maps, the refresh backup, lastClickedOption and selectedOptionSig; resetAllOptions (and so a quiz reset) additionally clears selectedOptionSig; none of the reset methods touches the dot maps', () => {
     for (const name of ['clearState', 'clearAllSelectionsForQuiz', 'resetAllOptions', 'quizResetEmission']) {
-      const kept = ['clickConfirmedDotStatus', 'lastClickedCorrectByQuestion', 'lastClickedOption'];
+      const kept = ['clickConfirmedDotStatus', 'lastClickedCorrectByQuestion'];
       for (const k of kept) expect(EXPECTED_RESET_MATRIX[name].cleared).not.toContain(k);
     }
     expect(EXPECTED_RESET_MATRIX['clearState'].cleared).not.toContain('selectedOptionSig');
@@ -682,9 +680,7 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'clearAllSelectionsForQuiz',
     'clearAnswersForResults',
     'clearOptions',
-    'clearOtherSelections',
     'clearRefreshBackup',
-    'clearRevisitDisplay',
     'clearSelectedOption',
     'clearSelection',
     'clearSelectionsForQuestion',
@@ -693,8 +689,6 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'deselectOption',
     'ensureBucket',
     'evaluateNextButtonStateForQuestion',
-    'getAnsweredState',
-    'getCurrentOptionSelectedState',
     'getFallbackQuestionIndex',
     'getFeedbackForQuestion',
     'getRefreshBackup',
@@ -703,16 +697,12 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'getSelectedOptionIndices',
     'getSelectedOptions',
     'getSelectedOptionsForQuestion',
-    'getSelectedOptionsForQuestion$',
     'getSelectionHistoryTextsForQuestion',
     'hasRefreshBackup',
     'hasRevisitDisplay',
     'isExistingAttemptLoad',
     'isMultiAnswerQuestion',
-    'isNextButtonEnabled',
-    'isOptionCurrentlySelected',
     'isOptionLocked',
-    'isOptionSelected$',
     'isQuestionAnswered',
     'isQuestionComplete',
     'isQuestionLocked',
@@ -733,7 +723,6 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'resetAllOptions',
     'resetAllStates',
     'resetLocksForQuestion',
-    'resetOptionState',
     'resetSelectionState',
     'resolveDisplayIndexByText',
     'resolveEffectiveQuestionIndex',
@@ -742,14 +731,12 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'selectOption',
     'setAnswered',
     'setAnsweredState',
-    'setNextButtonEnabled',
     'setOptionSelected',
     'setSelectedOption',
     'setSelectedOptions',
     'setSelectedOptionsForQuestion',
     'setSelectionsForQuestion',
     'setUiSelectedTextsForQuestion',
-    'storeQuestion',
     'submitToVerdictService',
     'syncFeedbackForQuestion',
     'syncSelectionState',
@@ -764,12 +751,10 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'wasTextSelectedOnLastVisit'
   ];
   const FIELDS = [
-    '_questionCache',
     '_refreshBackup',
     '_revisitDisplayByQuestion',
     '_selectionHistory',
     'answerEval',
-    'answered$',
     'clickConfirmedDotStatus',
     'currentQuestionType',
     'feedbackState',
@@ -777,17 +762,13 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'idResolver',
     'isAnswered$',
     'isAnsweredSig',
-    'isNextButtonEnabled$',
-    'isNextButtonEnabledSig',
     'isOptionSelectedSig',
     'lastClickedCorrectByQuestion',
-    'lastClickedOption',
     'lockState',
     'nextButtonStateService',
     'optionSnapshotByQuestion',
     'persistence',
     'progression',
-    'questionText$',
     'questionTextSig',
     'quizService',
     'rawSelectionsMap',
@@ -795,12 +776,9 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'scoring',
     'selectedOption',
     'selectedOption$',
-    'selectedOptionExplanation$',
-    'selectedOptionExplanationSig',
     'selectedOptionIndices',
     'selectedOptionSig',
     'selectedOptionsMap',
-    'selectedOptionsMap$',
     'selectedOptionsMapSig',
     'selectionCrud',
     'sound',

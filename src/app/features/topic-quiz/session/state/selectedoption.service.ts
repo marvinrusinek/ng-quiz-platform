@@ -1,7 +1,7 @@
 import { Service, inject, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, map, startWith } from 'rxjs/operators';
+import { distinctUntilChanged } from 'rxjs/operators';
 
 import {
   Option,
@@ -20,7 +20,6 @@ import {
   SK_SELECTED_OPTIONS_MAP,
   SK_USER_ANSWERS
 } from '@shared/constants/session-keys';
-import { shallowArrayEqual } from '@shared/utils/shallow-equal';
 
 import { AnswerEvaluationService } from './answer-evaluation.service';
 import { NextButtonStateService } from './next-button-state.service';
@@ -61,8 +60,6 @@ export class SelectedOptionService {
   // ── properties ──────────────────────────────────────────────────
   selectedOption: SelectedOption[] = [];
   selectedOptionsMap = new Map<number, SelectedOption[]>();
-  /** The option from the most recent click (set by setSelectedOption). */
-  lastClickedOption: SelectedOption | null = null;
   /** Per-question: was the last clicked option correct? Set by QQC directly. */
   lastClickedCorrectByQuestion = new Map<number, boolean>();
   /** Stable click-confirmed dot status. Set on user click, never overwritten
@@ -166,10 +163,6 @@ export class SelectedOptionService {
     questionIndex: number
   ): ReadonlySet<string> | undefined {
     return this._revisitDisplayByQuestion.get(questionIndex);
-  }
-
-  clearRevisitDisplay(questionIndex: number): void {
-    this._revisitDisplayByQuestion.delete(questionIndex);
   }
 
   // Auto-reveal-INVISIBLE mirror of the current question's selected option
@@ -548,34 +541,18 @@ export class SelectedOptionService {
   readonly selectedOptionSig = signal<SelectedOption[]>([]);
   selectedOption$ = toObservable(this.selectedOptionSig);
 
-  readonly selectedOptionExplanationSig = signal<string>('');
-  selectedOptionExplanation$ = toObservable(this.selectedOptionExplanationSig);
-
   readonly isOptionSelectedSig = signal<boolean>(false);
 
   readonly isAnsweredSig = signal<boolean>(false);
   isAnswered$: Observable<boolean> = toObservable(this.isAnsweredSig);
-  public answered$ = this.isAnswered$;
-
-  private _questionCache = new Map<number, QuizQuestion>();
 
   readonly questionTextSig = signal<string>('');
-  questionText$ = toObservable(this.questionTextSig);
 
   readonly selectedOptionsMapSig = signal<Map<number, SelectedOption[]>>(
     new Map()
   );
-  public selectedOptionsMap$ = toObservable(this.selectedOptionsMapSig);
 
   optionSnapshotByQuestion = new Map<number, Option[]>();
-
-  readonly isNextButtonEnabledSig = signal<boolean>(false);
-  // Initialized as a field so toObservable() runs in field-initializer
-  // injection context. Calling toObservable() lazily from a getter
-  // (the previous shape) throws NG0203 because consumers like
-  // QuizInitializationService.initializeAnswerSync read it from
-  // outside the injection context.
-  public isNextButtonEnabled$ = toObservable(this.isNextButtonEnabledSig);
 
   stopTimer$ = new Subject<void>();
   stopTimerEmitted = false;
@@ -584,10 +561,6 @@ export class SelectedOptionService {
   // Lock state delegated to OptionLockStateService
   public get _lockedOptionsMap(): Map<number, Set<number>> {
     return this.lockState._lockedOptionsMap;
-  }
-
-  set isNextButtonEnabled(value: boolean) {
-    this.isNextButtonEnabledSig.set(value);
   }
 
   // ── constructor / lifecycle ─────────────────────────────────────
@@ -658,21 +631,8 @@ export class SelectedOptionService {
     this.selectionCrud.removeOption(this, questionIndex, optionId, indexHint);
   }
 
-  setNextButtonEnabled(enabled: boolean): void {
-    // Update the button's enabled state.
-    this.isNextButtonEnabledSig.set(enabled);
-  }
-
   clearSelection(): void {
     this.isOptionSelectedSig.set(false); // no option selected
-  }
-
-  clearOtherSelections(questionIndex: number, keepOptionId: number): void {
-    const current = this.selectedOptionsMap.get(questionIndex) || [];
-    this.selectedOptionsMap.set(
-      questionIndex,
-      current.filter((option) => option.optionId === keepOptionId)
-    );
   }
 
   // (clearAllSelectionsForQuestion removed — was dead code; live callers
@@ -841,11 +801,6 @@ export class SelectedOptionService {
     }
   }
 
-  // Method to get the current option selected state
-  getCurrentOptionSelectedState(): boolean {
-    return this.isOptionSelectedSig();
-  }
-
   getFeedbackForQuestion(questionIndex: number): Record<string, boolean> {
     return this.feedbackState.getFeedbackForQuestion(questionIndex);
   }
@@ -876,45 +831,6 @@ export class SelectedOptionService {
       isMultiSelect,
       optionsSnapshot
     );
-  }
-
-  isOptionCurrentlySelected(option: Option): boolean {
-    if (!option) return false;
-
-    const currentIndex = this.quizService?.currentQuestionIndex ?? null;
-    const indices =
-      currentIndex != null
-        ? [currentIndex]
-        : Array.from(this.selectedOptionsMap.keys());
-
-    const normId = this.idResolver.normalizeOptionId(option.optionId);
-    const normText = this.idResolver.normalizeStr(option.text);
-    const normValue = this.idResolver.normalizeStr((option as any)?.value);
-
-    for (const qIndex of indices) {
-      const selections = this.selectedOptionsMap.get(qIndex) ?? [];
-
-      const match = selections.some((selection) => {
-        if (!selection) return false;
-        if (selection.questionIndex !== qIndex) return false;
-
-        const selId = this.idResolver.normalizeOptionId(selection.optionId);
-        const selText = this.idResolver.normalizeStr(selection.text);
-        const selValue = this.idResolver.normalizeStr(
-          (selection as any)?.value
-        );
-
-        return (
-          (normId !== null && normId === selId) ||
-          (normText && normText === selText) ||
-          (normValue && normValue === selValue)
-        );
-      });
-
-      if (match) return true;
-    }
-
-    return false;
   }
 
   clearSelectedOption(): void {
@@ -952,16 +868,6 @@ export class SelectedOptionService {
     this.selectedOptionSig.set([]);
     this.feedbackState.clearAll();
     this.optionSnapshotByQuestion.clear();
-  }
-
-  // Observable to get the current option selected state
-  isOptionSelected$(): Observable<boolean> {
-    return this.selectedOption$.pipe(
-      // Emit the current state immediately when subscribed.
-      startWith(this.selectedOptionSig()),
-      map((option) => option !== null), // determine if an option is selected
-      distinctUntilChanged() // emit only when the selection state changes
-    );
   }
 
   // Method to set the option selected state
@@ -1191,10 +1097,6 @@ export class SelectedOptionService {
     this.isAnsweredSig.set(isAnswered);
   }
 
-  getAnsweredState(): boolean {
-    return this.isAnsweredSig();
-  }
-
 /**
    * TODO #80: a typed / pasted URL (or Back/Forward) is a full page load of type `navigate`, which the persistence layer treated as a FRESH start and wiped, so the
    * dots (and answers) of an attempt still in progress in this tab were lost. The attempt is identified by the EXISTING validated progression record (this quiz +
@@ -1286,42 +1188,6 @@ export class SelectedOptionService {
     this.selectedOption = [];
     this.selectedOptionSig.set([]);
     this.isOptionSelectedSig.set(false);
-  }
-
-  public resetOptionState(
-    questionIndex?: number,
-    optionsToDisplay?: Option[]
-  ): void {
-    try {
-      if (typeof questionIndex === 'number') {
-        const options = this.selectedOptionsMap.get(questionIndex) ?? [];
-        const cleared = options.map((option) => ({
-          ...option,
-          selected: false,
-          highlight: false,
-          showIcon: false,
-          disabled: false
-        }));
-        this.selectedOptionsMap.set(questionIndex, cleared);
-      } else {
-        this.selectedOptionsMap.clear();
-      }
-
-      // Also reset any visible array directly bound to the template
-      if (Array.isArray(optionsToDisplay)) {
-        for (const option of optionsToDisplay) {
-          option.selected = false;
-          option.highlight = false;
-          option.showIcon = false;
-          (option as any).disabled = false;
-        }
-      }
-    } catch (err: unknown) {
-      console.error(
-        'SelectedOptionService.resetOptionState option state reset failed:',
-        err
-      );
-    }
   }
 
   public resetAllStates(): void {
@@ -1436,10 +1302,6 @@ export class SelectedOptionService {
     this.setAnswered(true); // mark question as answered
   }
 
-  public storeQuestion(index: number, question: QuizQuestion): void {
-    if (question) this._questionCache.set(index, question);
-  }
-
   public isQuestionComplete(
     question: QuizQuestion,
     selected: SelectedOption[]
@@ -1462,23 +1324,10 @@ export class SelectedOptionService {
     return this.answerEval.getResolutionStatus(question, selected, strict);
   }
 
-  public getSelectedOptionsForQuestion$(
-    questionIndex: number
-  ): Observable<any[]> {
-    return this.selectedOptionsMap$.pipe(
-      map(() => {
-        const normalizedIdx = this.idResolver.normalizeIdx(questionIndex);
-        return this.getSelectedOptionsForQuestion(normalizedIdx) ?? [];
-      }),
-      distinctUntilChanged((a, b) => shallowArrayEqual(a, b))
-    );
-  }
-
   clearAllSelectionsForQuiz(quizId: string): void {
     this.selectedOptionsMap.clear();
     this.rawSelectionsMap.clear();
     this.selectedOptionIndices = {};
-    this._questionCache.clear();
     this.feedbackState.clearAll();
     this.optionSnapshotByQuestion.clear();
     this.lockState.clearAll();

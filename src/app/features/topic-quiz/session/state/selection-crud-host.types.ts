@@ -14,7 +14,6 @@ export interface SelectionCrudHost {
   isAnsweredSig: WritableSignal<boolean>;
   isMultiAnswerQuestion: (questionIndex: number) => boolean;
   isOptionSelectedSig: WritableSignal<boolean>;
-  lastClickedOption: SelectedOption | null;
   optionSnapshotByQuestion: Map<number, Option[]>;
   persistAnswerForResults: (questionIndex: number, selections: { optionId: number; text: string; }[]) => void;
   rawSelectionsMap: Map<number, { optionId: number; text: string; }[]>;
@@ -25,6 +24,5 @@ export interface SelectionCrudHost {
   selectedOptionsMap: Map<number, SelectedOption[]>;
   selectedOptionsMapSig: WritableSignal<Map<number, SelectedOption[]>>;
   setAnswered: (isAnswered: boolean, force?: boolean) => void;
-  setNextButtonEnabled: (enabled: boolean) => void;
   updateAnsweredState: (questionOptions?: Option[], questionIndex?: number) => void;
 }

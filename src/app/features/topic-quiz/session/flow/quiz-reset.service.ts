@@ -130,7 +130,6 @@ export class QuizResetService {
    * Returns flags the component must apply to its own properties.
    */
   resetQuestionServiceState(): void {
-    this.selectedOptionService.lastClickedOption = null;
     this.selectedOptionService.lastClickedCorrectByQuestion.clear();
 
     this.nextButtonStateService.reset();

@@ -685,7 +685,6 @@ export class QuizSetupService {
     if (isAnsweredOnRefresh) {
       setTimeout(() => {
         this.selectedOptionService.setAnswered(true, true);
-        this.selectedOptionService.setNextButtonEnabled(true);
         this.nextButtonStateService.forceEnable(60000);
         host.cdRef.markForCheck();
       }, 100);
