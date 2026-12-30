@@ -10,6 +10,7 @@ import type { QuizQuestion } from '@shared/models';
 
 import { OptionClickHandlerService } from '@features/topic-quiz/session/options/engine/option-click-handler.service';
 import { SharedOptionBindingService } from '@features/topic-quiz/session/options/engine/shared-option-binding.service';
+import { resolveBuildIsMulti } from '@features/topic-quiz/session/options/engine/binding/shared-option-config';
 import { SocOptionUiService } from '@features/topic-quiz/session/options/engine/soc-option-ui.service';
 import { QuizAnswerEvaluationService } from '@features/topic-quiz/session/data/quiz-answer-evaluation.service';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
@@ -325,7 +326,7 @@ describe('shared-option-binding resolveBuildIsMulti: declared type beats the cou
   let quizService: any;
 
   const buildIsMulti = (comp: any, qIndex: number): boolean =>
-    (service as any).resolveBuildIsMulti(comp, qIndex);
+    resolveBuildIsMulti((service as any).ctx, comp, qIndex);
 
   beforeEach(() => {
     quizService = quizServiceStub();
