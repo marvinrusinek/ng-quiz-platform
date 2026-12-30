@@ -18,7 +18,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatIconModule } from '@angular/material/icon';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { FeedbackProps, Option, SelectedOption, SharedOptionConfig } from '@shared/models';
+import { Option, SelectedOption, SharedOptionConfig } from '@shared/models';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
 import { OptionService } from '@features/topic-quiz/session/options/view/option.service';
@@ -114,7 +114,6 @@ export class OptionItemComponent implements OnInit {
    */
   readonly lockedIncorrect = input(false);
   readonly shouldResetBackground = input(false);
-  readonly feedbackConfig = input<FeedbackProps>();
   readonly sharedOptionConfig = input.required<SharedOptionConfig>();
   readonly currentQuestionIndex = input(0);
   readonly timerExpired = input(false);
@@ -257,7 +256,7 @@ export class OptionItemComponent implements OnInit {
     );
   }
 
-  getOptionIcon(_option?: any, _i?: number): string {
+  getOptionIcon(): string {
     // Interview Mode: never reveal correct/incorrect icons during the interview.
     if (this.feedbackPolicy.isDeferred()) {
       return '';
@@ -1062,7 +1061,7 @@ export class OptionItemComponent implements OnInit {
     return this.hasAuthorizedCorrectSelection(qIdx);
   }
 
-  shouldShowIcon(_option?: any, _i?: number): boolean {
+  shouldShowIcon(): boolean {
     // Interview Mode: no correctness icons during the interview.
     if (this.feedbackPolicy.isDeferred()) {
       return false;

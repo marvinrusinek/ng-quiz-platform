@@ -698,15 +698,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     return this.optionService.keyOf(o, i);
   }
 
-  // Feedback config for a rendered binding, resolved by optionId (identity)
-  // first so it survives the render-layer AOTA pin (display index differs from
-  // canonical index), falling back to the positional keyOf key.
-  public feedbackConfigFor(b: OptionBindings, i: number): FeedbackProps {
-    const id = b.option?.optionId;
-    const byId = id != null ? this.feedbackConfigs[id] : undefined;
-    return byId ?? this.feedbackConfigs[this.keyOf(b.option, i)];
-  }
-
   public shouldShowFeedbackAfter(b: OptionBindings, i: number): boolean {
     return this.optionFeedbackDisplay.shouldShowFeedbackAfter(this, b, i);
   }
