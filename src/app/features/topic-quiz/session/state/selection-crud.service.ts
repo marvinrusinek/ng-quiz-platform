@@ -360,77 +360,6 @@ export class SelectionCrudService {
     host.isOptionSelectedSig.set(true);
   }
 
-  // ── setSelectedOptions ──────────────────────────────────────
-  setSelectedOptions(host: Host, options: SelectedOption[]): void {
-    const normalizedOptions = Array.isArray(options)
-      ? options.filter(Boolean)
-      : [];
-
-    if (normalizedOptions.length === 0) {
-      host.selectedOption = [];
-      host.selectedOptionSig.set([]);
-      host.isOptionSelectedSig.set(false);
-      host.updateAnsweredState([], host.getFallbackQuestionIndex());
-      return;
-    }
-
-    const groupedSelections = new Map<number, SelectedOption[]>();
-
-    for (const option of normalizedOptions) {
-      const qIndex = option?.questionIndex;
-
-      if (qIndex === undefined || qIndex === null) continue;
-
-      const enrichedOption: SelectedOption =
-        this.idResolver.canonicalizeOptionForQuestion(
-          qIndex,
-          {
-            ...option,
-            questionIndex: qIndex,
-            selected: true,
-            highlight: true,
-            showIcon: true
-          },
-          option.text || (option as any).index
-        );
-
-      if (
-        enrichedOption?.optionId === undefined ||
-        enrichedOption.optionId === null
-      )
-        continue;
-
-      const existing = groupedSelections.get(qIndex) ?? [];
-      existing.push(enrichedOption);
-      groupedSelections.set(qIndex, existing);
-    }
-
-    const combinedSelections: SelectedOption[] = [];
-
-    for (const [questionIndex, selections] of groupedSelections) {
-      // Commit selections for this question
-      const committed = host.commitSelections(questionIndex, selections);
-
-      // Always overwrite the map entry with ALL committed selections
-      host.selectedOptionsMap.set(questionIndex, committed);
-      host.saveState();
-
-      // Aggregate globally
-      if (committed.length > 0) combinedSelections.push(...committed);
-
-      // Update answered state
-      host.updateAnsweredState(committed, questionIndex);
-    }
-
-    if (combinedSelections.length === 0) {
-      host.updateAnsweredState([], host.getFallbackQuestionIndex());
-    }
-
-    host.selectedOption = combinedSelections;
-    host.selectedOptionSig.set(combinedSelections);
-    host.isOptionSelectedSig.set(combinedSelections.length > 0);
-  }
-
   // ── setSelectedOptionsForQuestion ───────────────────────────
 
   setSelectedOptionsForQuestion(
@@ -535,15 +464,6 @@ export class SelectionCrudService {
   }
 
   // ── setSelectionsForQuestion ────────────────────────────────
-
-  setSelectionsForQuestion(
-    host: Host,
-    qIndex: number,
-    selections: SelectedOption[]
-  ): void {
-    const committed = host.commitSelections(qIndex, selections);
-    host.selectedOptionSig.set(committed);
-  }
 
   // ── selectOption ────────────────────────────────────────────
 
@@ -718,79 +638,7 @@ export class SelectionCrudService {
 
   // ── addSelection ────────────────────────────────────────────
 
-  // Add (and persist) one option for a question
-  public addSelection(
-    host: Host,
-    questionIndex: number,
-    option: SelectedOption
-  ): void {
-    // Get or initialize the list for this question
-    const list = this.idResolver.canonicalizeSelectionsForQuestion(
-      questionIndex,
-      host.selectedOptionsMap.get(questionIndex) || []
-    );
-    const canonicalOption = this.idResolver.canonicalizeOptionForQuestion(
-      questionIndex,
-      option
-    );
-
-    if (
-      canonicalOption?.optionId === undefined ||
-      canonicalOption.optionId === null
-    )
-      return;
-
-    // If this optionId is already in the list, skip
-    if (list.some((sel) => sel.optionId === canonicalOption.optionId)) return;
-
-    // Enrich the option object with flags
-    const enriched: SelectedOption = {
-      ...canonicalOption,
-      selected: true,
-      showIcon: true,
-      highlight: true,
-      questionIndex
-    };
-
-    // Append and persist
-    list.push(enriched);
-    host.commitSelections(questionIndex, list);
-  }
-
   // ── updateSelectionState ────────────────────────────────────
-
-  // Method to add or remove a selected option for a question
-  public updateSelectionState(
-    host: Host,
-    questionIndex: number,
-    selectedOption: SelectedOption,
-    isMultiSelect: boolean
-  ): void {
-    let idx = Number(questionIndex);
-    if (!Number.isFinite(idx) || idx < 0) idx = 0; // pure numeric key
-
-    const prevSelections = host.ensureBucket(idx).map((o: any) => ({ ...o })); // clone
-    const canonicalSelected = this.idResolver.canonicalizeOptionForQuestion(
-      idx,
-      selectedOption
-    );
-
-    if (canonicalSelected?.optionId == null) return;
-
-    let updatedSelections: SelectedOption[];
-    if (isMultiSelect) {
-      const already = prevSelections.find(
-        (opt: any) => opt.optionId === canonicalSelected.optionId
-      );
-      updatedSelections = already
-        ? prevSelections
-        : [...prevSelections, { ...canonicalSelected }];
-    } else {
-      updatedSelections = [{ ...canonicalSelected }]; // single-answer: replace
-    }
-
-    host.commitSelections(idx, updatedSelections);
-  }
 
   // ── updateSelectedOptions ───────────────────────────────────
 

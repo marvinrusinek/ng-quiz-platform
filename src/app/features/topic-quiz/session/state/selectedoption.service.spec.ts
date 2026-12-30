@@ -89,14 +89,10 @@ describe('SelectedOptionService', () => {
     addOption: jest.fn(),
     removeOption: jest.fn(),
     setSelectedOption: jest.fn(),
-    setSelectedOptions: jest.fn(),
     setSelectedOptionsForQuestion: jest.fn(),
-    setSelectionsForQuestion: jest.fn(),
     selectOption: jest.fn(),
     addSelectedOptionIndex: jest.fn(),
     removeSelectedOptionIndex: jest.fn(),
-    addSelection: jest.fn(),
-    updateSelectionState: jest.fn(),
     updateSelectedOptions: jest.fn()
   };
 

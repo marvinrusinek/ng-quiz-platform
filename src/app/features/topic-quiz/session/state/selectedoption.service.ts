@@ -6,7 +6,6 @@ import { distinctUntilChanged } from 'rxjs/operators';
 import {
   Option,
   QuestionType,
-  QuizQuestion,
   SelectedOption
 } from '@shared/models';
 
@@ -303,10 +302,6 @@ export class SelectedOptionService {
     );
   }
 
-  setSelectedOptions(options: SelectedOption[]): void {
-    this.selectionCrud.setSelectedOptions(this, options);
-  }
-
   setSelectedOptionsForQuestion(
     questionIndex: number,
     newSelections: SelectedOption[]
@@ -316,10 +311,6 @@ export class SelectedOptionService {
       questionIndex,
       newSelections
     );
-  }
-
-  setSelectionsForQuestion(qIndex: number, selections: SelectedOption[]): void {
-    this.selectionCrud.setSelectionsForQuestion(this, qIndex, selections);
   }
 
   getSelectedOptions(): SelectedOption[] {
@@ -484,25 +475,6 @@ export class SelectedOptionService {
       this,
       questionIndex,
       optionIndex
-    );
-  }
-
-  // Add (and persist) one option for a question
-  public addSelection(questionIndex: number, option: SelectedOption): void {
-    this.selectionCrud.addSelection(this, questionIndex, option);
-  }
-
-  // Method to add or remove a selected option for a question
-  public updateSelectionState(
-    questionIndex: number,
-    selectedOption: SelectedOption,
-    isMultiSelect: boolean
-  ): void {
-    this.selectionCrud.updateSelectionState(
-      this,
-      questionIndex,
-      selectedOption,
-      isMultiSelect
     );
   }
 

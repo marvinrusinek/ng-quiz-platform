@@ -85,9 +85,9 @@ function build() {
     overlaySelectedByIdentity: jest.fn((c: any[]) => c)
   };
   const crud = {
-    syncSelectionState: jest.fn(), addOption: jest.fn(), removeOption: jest.fn(), setSelectedOption: jest.fn(), setSelectedOptions: jest.fn(),
-    setSelectedOptionsForQuestion: jest.fn(), setSelectionsForQuestion: jest.fn(), selectOption: jest.fn(), addSelectedOptionIndex: jest.fn(),
-    removeSelectedOptionIndex: jest.fn(), addSelection: jest.fn(), updateSelectionState: jest.fn(), updateSelectedOptions: jest.fn()
+    syncSelectionState: jest.fn(), addOption: jest.fn(), removeOption: jest.fn(), setSelectedOption: jest.fn(),
+    setSelectedOptionsForQuestion: jest.fn(), selectOption: jest.fn(), addSelectedOptionIndex: jest.fn(),
+    removeSelectedOptionIndex: jest.fn(), updateSelectedOptions: jest.fn()
   };
   const evaluation = {
     areAllCorrectAnswersSelected: jest.fn(() => true),
@@ -678,7 +678,6 @@ describe('SelectedOptionService characterization: public API surface', () => {
     '_selectionHistory',
     'addOption',
     'addSelectedOptionIndex',
-    'addSelection',
     'addToSelectionHistory',
     'buildCanonicalSelectionSnapshot',
     'captureRevisitDisplay',
@@ -725,16 +724,13 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'setAnsweredState',
     'setOptionSelected',
     'setSelectedOption',
-    'setSelectedOptions',
     'setSelectedOptionsForQuestion',
-    'setSelectionsForQuestion',
     'setUiSelectedTextsForQuestion',
     'syncFeedbackForQuestion',
     'syncSelectionState',
     'uiSelectedTextsForQuestion',
     'updateAnsweredState',
     'updateSelectedOptions',
-    'updateSelectionState',
     'wasOptionSelectedForQuestion',
     'wasTextSelectedOnLastVisit'
   ];
