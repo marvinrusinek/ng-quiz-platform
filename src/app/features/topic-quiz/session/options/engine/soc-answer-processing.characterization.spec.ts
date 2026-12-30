@@ -308,3 +308,8 @@ describe('SocAnswerProcessingService characterization', () => {
     expect(out).toEqual(golden[name]);
   });
 });
+
+// Compile-time guard: the real component must satisfy the narrow host interface the service now declares.
+import type { SharedOptionComponent } from '@features/topic-quiz/session/components/question/answer/shared-option-component/shared-option.component';
+import type { AnswerProcessingHost } from './answer-processing/answer-processing-host';
+export const _hostIsSatisfiedByTheComponent: (c: SharedOptionComponent) => AnswerProcessingHost = (c) => c;

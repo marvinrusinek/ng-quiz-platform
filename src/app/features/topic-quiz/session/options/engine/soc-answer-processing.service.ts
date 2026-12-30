@@ -21,6 +21,7 @@ import {
 } from '@shared/utils/question-type-authority';
 import type { QuestionVerdictState } from '@features/topic-quiz/session/services/verdict/question-verdict.types';
 import { allCorrectSelectedFromVerdict, selectedVerdictFor, authorizedOptionCorrectness, authorizedCorrectTextsFor } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
+import type { AnswerProcessingHost } from './answer-processing/answer-processing-host';
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
@@ -95,7 +96,7 @@ export class SocAnswerProcessingService {
    * component-path backup emit. Extracted verbatim from processMultiAnswerClick.
    */
   private emitMultiAnswerFetOnAllCorrect(
-    comp: any,
+    comp: AnswerProcessingHost,
     qIdx: number,
     displayIdx: number,
     effectiveCorrectIndices: number[],
@@ -168,7 +169,7 @@ export class SocAnswerProcessingService {
    * the authority.
    */
   private isSingleAnswerClickCorrect(
-    comp: any,
+    comp: AnswerProcessingHost,
     index: number,
     qIdx: number,
     displayIdx: number,
@@ -237,7 +238,7 @@ export class SocAnswerProcessingService {
    * explanation service (falling back to the component path). Extracted verbatim.
    */
   private emitSingleAnswerFet(
-    comp: any,
+    comp: AnswerProcessingHost,
     displayIdx: number,
     singleFetQuestion: any
   ): void {
@@ -297,7 +298,7 @@ export class SocAnswerProcessingService {
    * history), and persist the selections. Extracted verbatim.
    */
   private applySingleAnswerCorrectBindings(
-    comp: any,
+    comp: AnswerProcessingHost,
     index: number,
     qIdx: number,
     correctSet: Set<number>
@@ -387,7 +388,7 @@ export class SocAnswerProcessingService {
   }
 
   private scoreAndOpenFet(
-    comp: any,
+    comp: AnswerProcessingHost,
     qIdx: number,
     displayIdx: number,
     isMulti: boolean
@@ -414,7 +415,7 @@ export class SocAnswerProcessingService {
    * the show-explanation change. Identical in both process*AnswerClick paths.
    */
   private markPerfectAndUnlockFet(
-    comp: any,
+    comp: AnswerProcessingHost,
     displayIdx: number,
     isMulti: boolean
   ): void {
@@ -434,7 +435,7 @@ export class SocAnswerProcessingService {
   }
 
   /** Ensure the per-question disabled set exists and return it. Shared pattern. */
-  private ensureDisabledSet(comp: any, qIdx: number): Set<number> {
+  private ensureDisabledSet(comp: AnswerProcessingHost, qIdx: number): Set<number> {
     if (!comp.disabledOptionsPerQuestion.has(qIdx)) {
       comp.disabledOptionsPerQuestion.set(qIdx, new Set<number>());
     }
@@ -488,7 +489,7 @@ export class SocAnswerProcessingService {
    * when the question isn't fully answered yet (Q2/Q4 guard). Verbatim.
    */
   private applyMultiAnswerBindingUpdates(
-    comp: any,
+    comp: AnswerProcessingHost,
     bindingUpdates: any[],
     suppressDisableForUnselected: boolean,
     durableSet: Set<number>
@@ -525,7 +526,7 @@ export class SocAnswerProcessingService {
    * the source of truth). Sets comp._feedbackDisplay. Verbatim.
    */
   private buildMultiAnswerFeedbackDisplay(
-    comp: any,
+    comp: AnswerProcessingHost,
     index: number,
     binding: any,
     effectiveCorrectIndices: number[],
@@ -575,7 +576,7 @@ export class SocAnswerProcessingService {
   }
 
   /** The recorded verdict for the question the component is showing, if any. */
-  private resolveVerdictStateForComp(comp: any): QuestionVerdictState | null {
+  private resolveVerdictStateForComp(comp: AnswerProcessingHost): QuestionVerdictState | null {
     try {
       const quizId = (this.quizService as any)?.quizId as string | undefined;
       const questionText = comp?.currentQuestion?.()?.questionText as
@@ -590,7 +591,7 @@ export class SocAnswerProcessingService {
 
   /** Push the multi-answer selection message (built from pristine correctness). Verbatim. */
   private pushMultiAnswerSelectionMessage(
-    comp: any,
+    comp: AnswerProcessingHost,
     qIdx: number,
     effectiveCorrectIndices: number[],
     durableSet: Set<number>
@@ -617,7 +618,7 @@ export class SocAnswerProcessingService {
    * question at qIdx. Shared by the multi-answer pristine helpers.
    */
   private resolveLiveQuestion(
-    comp: any,
+    comp: AnswerProcessingHost,
     primaryIdx: number,
     qIdx: number
   ): any {
@@ -636,7 +637,7 @@ export class SocAnswerProcessingService {
    * `0fde8ed1` (see `durable-perfect-authority.spec.ts`, which pins this).
    */
   private computeAllCorrectInDurable(
-    comp: any,
+    comp: AnswerProcessingHost,
     qIdx: number,
     displayIdx: number,
     durableSet: Set<number>,
@@ -734,7 +735,7 @@ export class SocAnswerProcessingService {
    * any reordering of the display cannot misplace the repaint.
    */
   private respreadBindingsOnAllCorrect(
-    comp: any,
+    comp: AnswerProcessingHost,
     correctTexts: ReadonlySet<string>
   ): void {
     queueMicrotask(() => {
@@ -769,7 +770,7 @@ export class SocAnswerProcessingService {
    * been and gone — subscribing alone would wait for something that will never
    * come again.
    */
-  private scheduleTerminalRespread(comp: any): void {
+  private scheduleTerminalRespread(comp: AnswerProcessingHost): void {
     const quizId = (this.quizService as any)?.quizId as string | undefined;
     const questionText = comp?.currentQuestion?.()?.questionText as
       | string
@@ -829,7 +830,7 @@ export class SocAnswerProcessingService {
 
   /** Repaint, unless the component has moved on to another question. */
   private respreadFromVerdict(
-    comp: any,
+    comp: AnswerProcessingHost,
     questionText: string,
     state: QuestionVerdictState
   ): void {
@@ -858,7 +859,7 @@ export class SocAnswerProcessingService {
    * had (avoid pathological text-match failures), else the input. Verbatim.
    */
   private recomputeEffectiveCorrectIndices(
-    comp: any,
+    comp: AnswerProcessingHost,
     qIdx: number,
     effectiveCorrectIndices: number[]
   ): number[] {
@@ -910,7 +911,7 @@ export class SocAnswerProcessingService {
    * this guard has always taken.
    */
   private computeSuppressDisableForUnselected(
-    comp: any,
+    comp: AnswerProcessingHost,
     qIdx: number,
     displayIdx: number,
     _durableSet: Set<number>
@@ -935,7 +936,7 @@ export class SocAnswerProcessingService {
   }
 
   processMultiAnswerClick(params: {
-    comp: any;
+    comp: AnswerProcessingHost;
     index: number;
     binding: any;
     qIdx: number;
@@ -1046,7 +1047,7 @@ export class SocAnswerProcessingService {
    * firing on the same clicks as before.
    */
   private applyMultiAnswerDisableState(
-    comp: any,
+    comp: AnswerProcessingHost,
     index: number,
     qIdx: number,
     displayIdx: number,
@@ -1232,7 +1233,7 @@ export class SocAnswerProcessingService {
   }
 
   /** Restore _feedbackDisplay after the synchronous CD pass clears it (microtask). */
-  private restoreFeedbackDisplayAfterCD(comp: any): void {
+  private restoreFeedbackDisplayAfterCD(comp: AnswerProcessingHost): void {
     const savedFeedback = comp._feedbackDisplay;
     queueMicrotask(() => {
       comp._feedbackDisplay = savedFeedback;
@@ -1245,7 +1246,7 @@ export class SocAnswerProcessingService {
    * FET emission, timer stop, option disable/highlight, session persistence.
    */
   processSingleAnswerClick(params: {
-    comp: any;
+    comp: AnswerProcessingHost;
     index: number;
     qIdx: number;
     displayIdx: number;
@@ -1296,7 +1297,7 @@ export class SocAnswerProcessingService {
    * correct are selected) and return true. Verbatim from the single-answer guard.
    */
   private routeToMultiIfPristineMulti(params: {
-    comp: any;
+    comp: AnswerProcessingHost;
     index: number;
     qIdx: number;
     displayIdx: number;
@@ -1368,7 +1369,7 @@ export class SocAnswerProcessingService {
    * emit the FET, apply the correct-bindings, and run CD. Extracted verbatim.
    */
   private handleSingleAnswerCorrect(
-    comp: any,
+    comp: AnswerProcessingHost,
     index: number,
     qIdx: number,
     displayIdx: number,
@@ -1397,7 +1398,7 @@ export class SocAnswerProcessingService {
    * processMultiAnswerClick to share a single auto-reveal implementation.
    */
   private triggerAllIncorrectsExhaustedAutoReveal(
-    comp: any,
+    comp: AnswerProcessingHost,
     index: number,
     qIdx: number,
     displayIdx: number
@@ -1531,7 +1532,7 @@ export class SocAnswerProcessingService {
    * condition), or null to bail out. Extracted verbatim.
    */
   private computeAutoRevealContext(
-    comp: any,
+    comp: AnswerProcessingHost,
     index: number,
     qIdx: number
   ): {
@@ -1703,7 +1704,7 @@ export class SocAnswerProcessingService {
    * bindings. Extracted verbatim.
    */
   private enterAutoRevealState(
-    comp: any,
+    comp: AnswerProcessingHost,
     index: number,
     qIdx: number,
     displayIdx: number,
@@ -1780,7 +1781,7 @@ export class SocAnswerProcessingService {
    * as the "Options X and Y..." form. Extracted verbatim.
    */
   private resolveAutoRevealFetText(
-    comp: any,
+    comp: AnswerProcessingHost,
     displayIdx: number,
     correctIdxsAR: number[],
     isMultiModeAR: boolean,
@@ -1839,7 +1840,7 @@ export class SocAnswerProcessingService {
    * MULTI-ANSWER TAKES A DIFFERENT SHAPE — see applyMultiAnswerLockBindings.
    */
   private applyAutoRevealBindings(
-    comp: any,
+    comp: AnswerProcessingHost,
     bindingsAR: any[],
     correctSetAR: Set<number>,
     historySetAR: Set<number>,
@@ -1932,7 +1933,7 @@ export class SocAnswerProcessingService {
    * from here, and is the case the CONTROL e2e covers.
    */
   private applyMultiAnswerLockBindings(
-    comp: any,
+    comp: AnswerProcessingHost,
     bindingsAR: any[],
     correctSetAR: Set<number>,
     historySetAR: Set<number>,
