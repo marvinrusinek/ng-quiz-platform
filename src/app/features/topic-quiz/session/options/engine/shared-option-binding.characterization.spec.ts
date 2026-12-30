@@ -411,3 +411,8 @@ describe('SharedOptionBindingService characterization', () => {
     expect(out).toEqual(golden[name]);
   });
 });
+
+// Compile-time guard: the real component must satisfy the host roles the service now declares.
+import type { SharedOptionComponent } from '@features/topic-quiz/session/components/question/answer/shared-option-component/shared-option.component';
+import type { BindingHost } from './binding/binding-host';
+export const _hostIsSatisfiedByTheComponent: (c: SharedOptionComponent) => BindingHost = (c) => c;
