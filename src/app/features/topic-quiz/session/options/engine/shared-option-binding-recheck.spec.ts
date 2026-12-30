@@ -1,4 +1,4 @@
-import { SharedOptionBindingService } from './shared-option-binding.service';
+import { BindingRehydrationService } from './binding/binding-rehydration.service';
 
 /**
  * TODO #76 follow-up: after a refresh the page re-checks the restored answer, and while that /check is in flight the verdict is in the `checking` phase (it still carries
@@ -8,7 +8,7 @@ import { SharedOptionBindingService } from './shared-option-binding.service';
 describe('SharedOptionBindingService single-answer restore while the re-check is pending (TODO #76 follow-up)', () => {
   const TEXT = 'Config';
   function build(phase: string, pick: boolean, resolvedCorrect: boolean | null) {
-    const svc = Object.create(SharedOptionBindingService.prototype) as any;
+    const svc = Object.create(BindingRehydrationService.prototype) as any;
     svc.quizService = { quizId: 'forms', getQuestionsInDisplayOrder: () => [{ questionText: 'Q' }] };
     svc.verdicts = {
       verdictFor: () => ({ phase, selectedVerdicts: new Map([[TEXT, pick]]), selectedOptionTexts: [], isResolvedCorrect: resolvedCorrect })

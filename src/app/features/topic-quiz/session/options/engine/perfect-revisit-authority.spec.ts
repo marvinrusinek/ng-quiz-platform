@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
 import { SharedOptionBindingService } from './shared-option-binding.service';
+import { BindingRehydrationService } from './binding/binding-rehydration.service';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import type { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
@@ -58,7 +59,7 @@ const applyResolved = (
   b: OptionBindings,
   match: any,
   authorized: ReadonlySet<string> | null
-) => (service as any).applyResolvedBindingState(b, match, authorized);
+) => (TestBed.inject(BindingRehydrationService) as any).applyResolvedBindingState(b, match, authorized);
 
 const binding = (text: string, correct?: boolean): OptionBindings =>
   ({

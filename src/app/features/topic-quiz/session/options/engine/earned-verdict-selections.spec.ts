@@ -1,4 +1,4 @@
-import { SharedOptionBindingService } from './shared-option-binding.service';
+import { BindingRehydrationService } from './binding/binding-rehydration.service';
 
 /**
  * Selections rebuilt from the persisted earned verdict after a page refresh (the pre-load reset leaves nothing else to restore):
@@ -26,17 +26,17 @@ function rebuild(
       hasRevisitDisplay: () => !!opts.revisitDisplay,
       getRevisitDisplayTexts: () => undefined
     },
-    revisitSnapshotIsThesePicks: (SharedOptionBindingService.prototype as any)
+    revisitSnapshotIsThesePicks: (BindingRehydrationService.prototype as any)
       .revisitSnapshotIsThesePicks,
     singleAnswerSelectionFromVerdict: (
-      SharedOptionBindingService.prototype as any
+      BindingRehydrationService.prototype as any
     ).singleAnswerSelectionFromVerdict
   };
   const comp = opts.comp ?? {
     optionBindings: () => ['a', 'b', 'c', 'd'].map(option)
   };
   return (
-    SharedOptionBindingService.prototype as any
+    BindingRehydrationService.prototype as any
   ).selectionsFromEarnedVerdict.call(fake, QIDX, comp);
 }
 
@@ -148,7 +148,7 @@ describe('selection message after a partial question is restored', () => {
       selectionMessageService: { emitFromClick, setOptionsSnapshot },
       quizService: { totalQuestions: () => 8 }
     };
-    (SharedOptionBindingService.prototype as any).refreshSelectionMessage.call(
+    (BindingRehydrationService.prototype as any).refreshSelectionMessage.call(
       fake,
       comp,
       qIndex
@@ -206,11 +206,11 @@ describe('a partial question and the revisit snapshot the restore seeds', () => 
         hasRevisitDisplay: () => snapshot !== undefined,
         getRevisitDisplayTexts: () => (snapshot ? new Set(snapshot) : undefined)
       },
-      revisitSnapshotIsThesePicks: (SharedOptionBindingService.prototype as any)
+      revisitSnapshotIsThesePicks: (BindingRehydrationService.prototype as any)
         .revisitSnapshotIsThesePicks
     };
     return (
-      SharedOptionBindingService.prototype as any
+      BindingRehydrationService.prototype as any
     ).selectionsFromEarnedVerdict.call(fake, 2, {
       optionBindings: () =>
         ['a', 'b', 'c'].map((text) => ({ option: { text } }))

@@ -17,6 +17,8 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 
 import { SharedOptionBindingService } from './shared-option-binding.service';
+import { BindingRehydrationService } from './binding/binding-rehydration.service';
+import { findSavedSelectionMatch } from './binding/shared-option-config';
 
 /**
  * Unit coverage for SharedOptionBindingService (added 2026-06-27 per the
@@ -350,7 +352,7 @@ describe('SharedOptionBindingService', () => {
 
     describe('findSavedSelectionMatch', () => {
       const find = (qIndex: number, b: OptionBindings, i: number) =>
-        (service as any).findSavedSelectionMatch(qIndex, b, i);
+        findSavedSelectionMatch({ selectedOptionService } as any, qIndex, b, i);
 
       it('matches a saved entry by text (shuffle-immune)', () => {
         store[SK_SEL_Q + 0] = JSON.stringify([{ text: 'Beta' }]);
@@ -373,7 +375,7 @@ describe('SharedOptionBindingService', () => {
 
     describe('resolveSavedBindingPosition', () => {
       const resolve = (comp: any, s: any, sText: string) =>
-        (service as any).resolveSavedBindingPosition(comp, s, sText);
+        (TestBed.inject(BindingRehydrationService) as any).resolveSavedBindingPosition(comp, s, sText);
 
       it('resolves a position by normalized text', () => {
         const comp = makeComp({
