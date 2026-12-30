@@ -12,6 +12,7 @@ import { SharedOptionExplanationService } from '@features/topic-quiz/session/ser
 import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
+import { AnswerEvaluationService } from '@features/topic-quiz/session/state/answer-evaluation.service';
 
 /**
  * FET PAIR — CARDINALITY IS NO LONGER THE TYPE ORACLE FOR FET BRANCHING.
@@ -315,6 +316,8 @@ describe('shared-option checkResolution: completion comes from the verdict', () 
         }
       ]
     });
+    // the resolution status is asked of the evaluation service; the per-case stub assigned to `selected.getResolutionStatus` still decides it
+    jest.spyOn(TestBed.inject(AnswerEvaluationService), 'getResolutionStatus').mockImplementation(((...args: unknown[]) => (selected as any).getResolutionStatus(...args)) as any);
     service = TestBed.inject(SharedOptionExplanationService);
   });
 

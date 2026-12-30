@@ -19,6 +19,7 @@ import { TimerService } from '@features/topic-quiz/session/services/timer/timer.
 import { delay } from '@shared/utils/delay';
 import { norm } from '@shared/utils/text-norm';
 import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
+import { OptionIdResolverService } from '@features/topic-quiz/session/state/option-id-resolver.service';
 
 /**
  * Handles timer expiry, lock, and disable logic for QQC.
@@ -33,6 +34,7 @@ export class QqcTimerEffectService {
   private readonly verdicts = inject(QuestionVerdictService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
+  private readonly idResolver = inject(OptionIdResolverService);
   private readonly lockState = inject(OptionLockStateService);
   private readonly selectionMessageService = inject(SelectionMessageService);
   private readonly sound = inject(SoundPlayerService);
@@ -471,7 +473,7 @@ export class QqcTimerEffectService {
     const ui = (params.optionsToDisplay ?? []).map((o: Option) => ({ ...o }));
 
     // Overlay UI.selected → canonical by identity
-    const snapshot = this.selectedOptionService.overlaySelectedByIdentity(
+    const snapshot = this.idResolver.overlaySelectedByIdentity(
       canonical,
       ui
     );

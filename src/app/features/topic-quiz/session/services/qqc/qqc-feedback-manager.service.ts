@@ -13,6 +13,7 @@ import { SelectedOptionService } from '@features/topic-quiz/session/state/select
 import { SelectionMessageService } from '@features/topic-quiz/session/services/selection-message/selection-message.service';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
+import { AnswerEvaluationService } from '@features/topic-quiz/session/state/answer-evaluation.service';
 
 /**
  * Manages feedback display, option highlighting, and disable logic for QQC.
@@ -29,6 +30,7 @@ export class QqcFeedbackManagerService {
   private readonly quizService = inject(QuizService);
   private readonly verdicts = inject(QuestionVerdictService);
   private readonly selectedOptionService = inject(SelectedOptionService);
+  private readonly answerEval = inject(AnswerEvaluationService);
   private readonly selectionMessageService = inject(SelectionMessageService);
 
   /**
@@ -77,7 +79,7 @@ export class QqcFeedbackManagerService {
     if (!currentQuestion || !Array.isArray(currentQuestion.options)) return;
 
     const allCorrectSelected =
-      this.selectedOptionService.areAllCorrectAnswersSelected(
+      this.answerEval.areAllCorrectAnswersSelected(
         currentQuestion,
         selectedIndices
       );

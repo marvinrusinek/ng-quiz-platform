@@ -21,6 +21,7 @@ import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { QuestionType } from '@shared/models';
 import type { QuizQuestion } from '@shared/models';
 import { answerStateStub } from '@features/topic-quiz/session/testing/answer-state-stub';
+import { AnswerEvaluationService } from '@features/topic-quiz/session/state/answer-evaluation.service';
 
 /**
  * FET CONTENT IS AUTHORIZED, NOT LOCAL.
@@ -139,6 +140,8 @@ beforeEach(() => {
     ]
   });
 
+  // the resolution status is asked of the evaluation service (it used to be a pass-through on the selection service)
+  jest.spyOn(TestBed.inject(AnswerEvaluationService), 'getResolutionStatus').mockReturnValue({ resolved: true, evaluated: true } as any);
   service = TestBed.inject(SharedOptionExplanationService);
 });
 

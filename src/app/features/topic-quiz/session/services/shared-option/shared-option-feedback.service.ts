@@ -13,6 +13,7 @@ import { feedbackAnchorMatches } from '@shared/utils/feedback-anchor';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { isValidOption } from '@shared/utils/option-utils';
+import { AnswerEvaluationService } from '@features/topic-quiz/session/state/answer-evaluation.service';
 
 /**
  * Context object carrying the component state needed by SharedOptionFeedbackService.
@@ -81,6 +82,7 @@ export class SharedOptionFeedbackService {
   private feedbackService = inject(FeedbackService);
   private quizService = inject(QuizService);
   private selectedOptionService = inject(SelectedOptionService);
+  private readonly answerEval = inject(AnswerEvaluationService);
   private clickHandler = inject(OptionClickHandlerService);
   private optionService = inject(OptionService);
 
@@ -463,7 +465,7 @@ export class SharedOptionFeedbackService {
 
     let isResolved = false;
     if (questionForResolution) {
-      isResolved = this.selectedOptionService.isQuestionResolvedCorrectly(
+      isResolved = this.answerEval.isQuestionResolvedCorrectly(
         questionForResolution,
         selectedForResolution as any
       );

@@ -17,6 +17,7 @@ import { SelectionMessageService } from '@features/topic-quiz/session/services/s
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 import { verdictStateForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
+import { OptionFeedbackStateService } from '@features/topic-quiz/session/state/option-feedback-state.service';
 
 /** The per-question reset state the component should apply. */
 export interface ResetPerQuestionResult {
@@ -50,6 +51,7 @@ export class QqcResetManagerService {
   private readonly quizService = inject(QuizService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
+  private readonly feedbackState = inject(OptionFeedbackStateService);
   private readonly selectionMessageService = inject(SelectionMessageService);
   private readonly timerService = inject(TimerService);
   private readonly verdicts = inject(QuestionVerdictService);
@@ -111,7 +113,7 @@ export class QqcResetManagerService {
     // Build showFeedbackForOption from existing selections
     let showFeedbackForOption: { [optionId: number]: boolean } = {};
     if (hasSelections) {
-      const feedbackMap = this.selectedOptionService.getFeedbackForQuestion(i0);
+      const feedbackMap = this.feedbackState.getFeedbackForQuestion(i0);
       showFeedbackForOption = { ...feedbackMap };
     }
 

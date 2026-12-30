@@ -21,6 +21,7 @@ import { SelectedOptionService } from '@features/topic-quiz/session/state/select
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
+import { AnswerEvaluationService } from '@features/topic-quiz/session/state/answer-evaluation.service';
 
 /**
  * Context passed from the component for explanation resolution.
@@ -53,6 +54,7 @@ export class SharedOptionExplanationService {
   private readonly dataLoader = inject(QuizDataLoaderService);
   private quizStateService = inject(QuizStateService);
   private selectedOptionService = inject(SelectedOptionService);
+  private readonly answerEval = inject(AnswerEvaluationService);
 
   // ═══════════════════════════════════════════════════════════════════════
   // Main Explanation Emission
@@ -219,7 +221,7 @@ export class SharedOptionExplanationService {
     // idle/checking/error report zero because nothing is KNOWN, not because
     // nothing was correct, and reading `resolved` alone would treat "not
     // answered yet" as "answered wrongly".
-    const status = this.selectedOptionService.getResolutionStatus(
+    const status = this.answerEval.getResolutionStatus(
       question!,
       selectedFromService as any,
       false

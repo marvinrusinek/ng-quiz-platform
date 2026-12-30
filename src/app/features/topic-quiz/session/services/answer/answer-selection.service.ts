@@ -20,6 +20,7 @@ import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
 import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
+import { AnswerEvaluationService } from '@features/topic-quiz/session/state/answer-evaluation.service';
 
 @Service()
 export class AnswerSelectionService {
@@ -29,6 +30,7 @@ export class AnswerSelectionService {
   private readonly resolutionState = inject(QuestionResolutionStateService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
+  private readonly answerEval = inject(AnswerEvaluationService);
 
   buildEnrichedSelectedOption(
     payload: OptionClickedPayload,
@@ -126,7 +128,7 @@ export class AnswerSelectionService {
     const allSelected =
       this.selectedOptionService.getSelectedOptionsForQuestion(questionIndex);
 
-    return this.selectedOptionService.isQuestionComplete(question, allSelected);
+    return this.answerEval.isQuestionComplete(question, allSelected);
   }
 
   updateScoringAndAnswerSelectedState(

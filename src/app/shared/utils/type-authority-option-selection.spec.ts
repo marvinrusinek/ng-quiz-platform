@@ -13,6 +13,7 @@ import { SelectedOptionService } from '@features/topic-quiz/session/state/select
 import { ExplanationTextService } from '@features/topic-quiz/session/services/explanation/explanation-text.service';
 import { API_BASE_URL } from '@core/tokens/api-base-url.token';
 import { answerStateStub } from '@features/topic-quiz/session/testing/answer-state-stub';
+import { OptionIdResolverService } from '@features/topic-quiz/session/state/option-id-resolver.service';
 
 /**
  * QQC OPTION SELECTION — THE FET EMISSION GATE IS A TYPE DECISION.
@@ -136,6 +137,8 @@ describe('qqc option selection: FET emission branch follows the DECLARED type', 
         }
       ]
     });
+    // overlaying the UI selection by identity is asked of the id resolver (it used to be a pass-through on the selection service)
+    jest.spyOn(TestBed.inject(OptionIdResolverService), 'overlaySelectedByIdentity').mockImplementation(((_c: Option[], ui: Option[]) => ui) as any);
     service = TestBed.inject(QqcOptionSelectionService);
 
     // Capture FET emission without touching content supply.

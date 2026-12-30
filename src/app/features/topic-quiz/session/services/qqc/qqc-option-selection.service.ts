@@ -17,6 +17,8 @@ import { SelectionMessageService } from '@features/topic-quiz/session/services/s
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
+import { AnswerEvaluationService } from '@features/topic-quiz/session/state/answer-evaluation.service';
+import { OptionIdResolverService } from '@features/topic-quiz/session/state/option-id-resolver.service';
 
 /**
  * Manages option selection logic, state transitions, and correctness evaluation for QQC.
@@ -31,6 +33,8 @@ export class QqcOptionSelectionService {
   private readonly quizOptions = inject(QuizOptionsService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
+  private readonly idResolver = inject(OptionIdResolverService);
+  private readonly answerEval = inject(AnswerEvaluationService);
   private readonly selectionMessageService = inject(SelectionMessageService);
   private readonly timerService = inject(TimerService);
 
@@ -144,7 +148,7 @@ export class QqcOptionSelectionService {
         if (!currentQuestion || !Array.isArray(currentQuestion.options)) return;
 
         const allCorrectSelected =
-          this.selectedOptionService.areAllCorrectAnswersSelected(
+          this.answerEval.areAllCorrectAnswersSelected(
             currentQuestion,
             selectedIndices
           );
@@ -362,7 +366,7 @@ export class QqcOptionSelectionService {
     );
     const ui = (optionsToDisplay ?? []).map((o: Option) => ({ ...o }));
     const snapshot: Option[] =
-      this.selectedOptionService.overlaySelectedByIdentity?.(canonical, ui) ??
+      this.idResolver.overlaySelectedByIdentity?.(canonical, ui) ??
       ui ??
       canonical;
 

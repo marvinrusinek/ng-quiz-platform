@@ -343,16 +343,6 @@ export class SelectedOptionService {
     });
   }
 
-  public areAllCorrectAnswersSelected(
-    question: QuizQuestion,
-    selectedOptionIds: Set<number>
-  ): boolean {
-    return this.answerEval.areAllCorrectAnswersSelected(
-      question,
-      selectedOptionIds
-    );
-  }
-
   clearSelectionsForQuestion(
     questionIndex: number,
     preserveHistory = false
@@ -404,10 +394,6 @@ export class SelectedOptionService {
     if (this.quizService.questionCorrectness?.get?.(numericIndex) !== true) {
       this.resolutionState.clearAnswerStateAt(numericIndex);
     }
-  }
-
-  getFeedbackForQuestion(questionIndex: number): Record<string, boolean> {
-    return this.feedbackState.getFeedbackForQuestion(questionIndex);
   }
 
   republishFeedbackForQuestion(questionIndex: number): void {
@@ -815,13 +801,6 @@ export class SelectedOptionService {
     this.lockState.resetLocksForQuestion(qIndex);
   }
 
-  public overlaySelectedByIdentity(
-    canonical: Option[],
-    ui: Option[]
-  ): Option[] {
-    return this.idResolver.overlaySelectedByIdentity(canonical, ui);
-  }
-
   ensureBucket(questionIndex: number): SelectedOption[] {
     if (!Number.isFinite(questionIndex) || questionIndex < 0) questionIndex = 0;
     if (!this.selectedOptionsMap.has(questionIndex))
@@ -832,28 +811,6 @@ export class SelectedOptionService {
   public reapplySelectionForQuestion(option: Option, _index: number): void {
     option.selected = true; // mark as selected again
     this.setAnswered(true); // mark question as answered
-  }
-
-  public isQuestionComplete(
-    question: QuizQuestion,
-    selected: SelectedOption[]
-  ): boolean {
-    return this.answerEval.isQuestionComplete(question, selected);
-  }
-
-  public isQuestionResolvedCorrectly(
-    question: QuizQuestion,
-    selected: Array<SelectedOption | Option> | null
-  ): boolean {
-    return this.answerEval.isQuestionResolvedCorrectly(question, selected);
-  }
-
-  public getResolutionStatus(
-    question: QuizQuestion,
-    selected: Option[],
-    strict: boolean = false
-  ) {
-    return this.answerEval.getResolutionStatus(question, selected, strict);
   }
 
   clearAllSelectionsForQuiz(quizId: string): void {
