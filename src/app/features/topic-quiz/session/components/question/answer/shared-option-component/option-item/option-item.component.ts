@@ -26,8 +26,9 @@ import { SelectedOptionService } from '@features/topic-quiz/session/state/select
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
 
 import { OptionItemFacts, type OptionItemState } from './helpers/option-item-facts';
+import { getOptionIcon, shouldShowIcon } from './helpers/option-item-icon';
 import { getOptionBackgroundColor } from './helpers/option-item-color';
-import { getExpiredRevealClasses, getOptionClasses } from './helpers/option-item-classes';
+import { getOptionClasses } from './helpers/option-item-classes';
 import { isSelectedForCurrentQuestion as isSelForCurrentQ } from './helpers/option-item-selection-matcher';
 
 import { norm } from '@shared/utils/text-norm';
@@ -236,46 +237,6 @@ export class OptionItemComponent implements OnInit {
       this.binding().option,
       this.displayIndex()
     );
-  }
-
-  getOptionIcon(): string {
-    // Interview Mode: never reveal correct/incorrect icons during the interview.
-    if (this.ports.feedbackPolicy.isDeferred()) {
-      return '';
-    }
-    // AUTO-REVEAL backup: persistent custom flag wins over any state that
-    // might wipe option.showIcon (mirrors the backup in
-    // getOptionBackgroundColor that paints the green background).
-    if (
-      this.binding()?._autoRevealedCorrect === true ||
-      this.binding()?.option?._autoRevealedCorrect === true
-    ) {
-      return 'check';
-    }
-    // An expired question shows its icons from the authorized verdict too (check on every authorized correct option, cross on the player's own wrong picks).
-    const expiredClasses = getExpiredRevealClasses(this.facts(), {});
-    if (expiredClasses?.['correct-option']) return 'check';
-    if (expiredClasses?.['incorrect-option']) return 'close';
-    if (this.isTimerStamped()) {
-      return this.isStampedCorrect() ? 'check' : 'close';
-    }
-    if (this.shouldShowFeedback() || this.shouldShowCorrectOnTimeout()) {
-      // SAME COLLAPSE AS THE BACKGROUND. `shouldShowFeedback()` is true from the
-      // moment the option is highlighted — the click, not the verdict — so a
-      // two-state read stamped the ✗ on a correct pick for the whole pending
-      // window. Unknown shows no verdict icon and falls through below.
-      //
-      // NOT redundant with binding().optionIcon, which now uses the same
-      // authority: that snapshot is written by updateBindingSnapshots, and
-      // verdict ARRIVAL does not call it — repaintOnVerdictArrival only
-      // re-spreads binding refs. So the snapshot still reads empty from the
-      // pending pass, and this live read is what actually shows the ✓ once the
-      // verdict lands. Deleting it would mean no icon ever appears.
-      const iconCorrectness = this.currentOptionCorrectness();
-      if (iconCorrectness === true) return 'check';
-      if (iconCorrectness === false) return 'close';
-    }
-    return this.binding().optionIcon || '';
   }
 
   /** TODO #76 follow-up: this option was repainted by the post-refresh restore (set only by that restore, never once the player clicks again). */
@@ -593,81 +554,6 @@ export class OptionItemComponent implements OnInit {
     return this.hasAuthorizedCorrectSelection(qIdx);
   }
 
-  shouldShowIcon(): boolean {
-    // Interview Mode: no correctness icons during the interview.
-    if (this.ports.feedbackPolicy.isDeferred()) {
-      return false;
-    }
-    // AUTO-REVEAL backup: persistent custom flag wins over downstream
-    // pipelines that wipe option.showIcon back to false (mirrors the
-    // backup in getOptionBackgroundColor that paints the green background).
-    if (
-      this.binding()?._autoRevealedCorrect === true ||
-      this.binding()?.option?._autoRevealedCorrect === true
-    ) {
-      return true;
-    }
-    // An expired question shows its icons from the authorized verdict (every authorized correct option, and the player's own wrong picks), live or on a revisit.
-    const expiredClasses = getExpiredRevealClasses(this.facts(), {});
-    if (expiredClasses?.['correct-option'] || expiredClasses?.['incorrect-option'])
-      return true;
-    if (this.isTimerStamped()) {
-      if (this.isStampedCorrect()) return true;
-      return !!this.binding()?.isSelected || this.state.wasSelected;
-    }
-    if (this.isTimerExpiredForThisQuestion()) {
-      // Show icon for correct options AND for any option the user
-      // actually selected (so a selected wrong answer keeps its X).
-      if (this.shouldShowCorrectOnTimeout()) return true;
-      return (
-        this.binding()?.isSelected ||
-        !!this.binding()?.option?.highlight ||
-        this.state.wasSelected ||
-        this.isSelectedForCurrentQuestion()
-      );
-    }
-
-    // Hard Guard: On refresh (user hasn't clicked), ONLY trust the
-    // authoritative saved selection state. The binding flags
-    // (highlight, showIcon, isSelected) can be transiently set by
-    // processOptionBindings / synchronizeOptionBindings before
-    // rehydrate clears them, causing a flash. _wasSelected is only
-    // true after a live user click, so it's safe.
-    if (!this.state.userHasClicked && !this.state.wasSelected) {
-      // During LIVE interaction (user clicked a sibling, not this option),
-      // the click pipeline (OIS/OUS/SOC backstop) authoritatively sets
-      // b.option.showIcon=false on non-clicked, non-history options.
-      // Trust that flag to prevent service-level false positives from
-      // effectiveId collisions or stale entries.
-      // On refresh/initial-load, showIcon is typically undefined (not
-      // explicitly false), so the service check below still runs.
-      if (this.binding()?.option?.showIcon === false) return false;
-
-      // No live click this session → only show icon if a saved
-      // selection actually matches this exact binding position.
-      return this.isSelectedForCurrentQuestion();
-    }
-
-    const hasAnyPerBindingSignal =
-      this.binding()?.option?.showIcon === true ||
-      this.binding()?.isSelected === true ||
-      !!this.binding()?.option?.highlight ||
-      this.state.wasSelected;
-    if (!hasAnyPerBindingSignal) {
-      if (this.binding()?.disabled === true) return false;
-      if (!this.isSelectedForCurrentQuestion()) return false;
-    }
-
-    return this.shouldHighlightOption();
-  }
-
-  shouldShowFeedback(): boolean {
-    // Interview Mode: correctness feedback is deferred until submission.
-    if (this.ports.feedbackPolicy.isDeferred()) return false;
-    if (this.isTimerStamped()) return true;
-    return this.shouldHighlightOption() || this.shouldShowCorrectOnTimeout();
-  }
-
   onChanged(event: any): void {
     this.state.userHasClicked = true;
     // Latch _wasSelected immediately so shouldHighlightOption() returns
@@ -856,6 +742,14 @@ export class OptionItemComponent implements OnInit {
     return getOptionBackgroundColor(this.facts());
   }
 
+  getOptionIcon(): string {
+    return getOptionIcon(this.facts());
+  }
+
+  shouldShowIcon(): boolean {
+    return shouldShowIcon(this.facts());
+  }
+
   // ── the shared facts (see OptionItemFacts): thin delegates until the decision cascades move out of this class ──────────────────────────────────────────────
 
   /** A fresh, short-lived snapshot for ONE decision pass: nothing is cached between calls. */
@@ -891,16 +785,8 @@ export class OptionItemComponent implements OnInit {
     return this.facts().isTimerStamped();
   }
 
-  private isStampedCorrect(): boolean {
-    return this.facts().isStampedCorrect();
-  }
-
   shouldShowCorrectOnTimeout(): boolean {
     return this.facts().shouldShowCorrectOnTimeout();
-  }
-
-  private currentOptionCorrectness(): boolean | undefined {
-    return this.facts().currentOptionCorrectness();
   }
 
   private isCurrentOptionCorrect(): boolean {
