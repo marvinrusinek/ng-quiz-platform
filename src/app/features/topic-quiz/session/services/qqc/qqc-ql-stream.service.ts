@@ -30,6 +30,7 @@ import { declaredIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { delay } from '@shared/utils/delay';
 import { swallow } from '@shared/utils/error-logging';
+import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
 
 /**
  * Manages reactive streams, DOM freeze/thaw, and legacy question-loading pipeline.
@@ -48,6 +49,7 @@ export class QqcQlStreamService {
   private readonly resetBackgroundService = inject(ResetBackgroundService);
   private readonly resetStateService = inject(ResetStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
+  private readonly lockState = inject(OptionLockStateService);
   private readonly selectionMessageService = inject(SelectionMessageService);
   private readonly questionTimingService = inject(QuestionTimingService);
   private readonly timerService = inject(TimerService);
@@ -782,7 +784,7 @@ export class QqcQlStreamService {
     this.selectionMessageService['_multiAnswerInProgressLock'].delete(index);
     this.selectionMessageService['_multiAnswerCompletionLock'].delete(index);
     this.selectionMessageService['_multiAnswerPreLock']?.delete(index);
-    this.selectedOptionService.unlockAllOptionsForQuestion?.(index);
+    this.lockState.unlockAllOptionsForQuestion?.(index);
   }
 
   private seedSelectionBaseline(index: number | null | undefined): void {

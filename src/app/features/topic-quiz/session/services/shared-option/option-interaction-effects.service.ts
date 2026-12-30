@@ -5,6 +5,7 @@ import { questionTextForDisplayIndex } from '@features/topic-quiz/session/servic
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
 
 import type { SharedOptionHost } from './shared-option-host.types';
+import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
 
 type Host = SharedOptionHost;
 
@@ -28,6 +29,7 @@ export class OptionInteractionEffectsService {
   // the closure variable it replaces was per-component-instance.
   private readonly lastQIdxByHost = new WeakMap<Host, number>();
   private readonly verdicts = inject(QuestionVerdictService);
+  private readonly lockState = inject(OptionLockStateService);
 
   registerQuestionTransitionCleanup(host: Host): void {
     const h = host as any;
@@ -176,7 +178,7 @@ export class OptionInteractionEffectsService {
     const _isResolved =
       this.hasServerVerdict(h, v) ||
       (_res.scoredCorrect && (!_res.isCanonMulti || _res.multiPerfect)) ||
-      h.selectedOptionService.isQuestionLocked?.(v) === true ||
+      this.lockState.isQuestionLocked(v) === true ||
       _res.multiPerfect ||
       (!_res.isCanonMulti && _confirmedCorrect);
     if (!_isResolved) {

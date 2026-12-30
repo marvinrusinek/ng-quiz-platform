@@ -23,6 +23,7 @@ import {
 } from '@shared/utils/question-type-authority';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
+import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
 
 /**
  * Manages option click orchestration: canonical option building, multi-answer
@@ -39,6 +40,7 @@ export class QqcOptionClickOrchestratorService {
   private readonly quizShuffleService = inject(QuizShuffleService);
   private readonly quizStateService = inject(QuizStateService);
   private readonly selectedOptionService = inject(SelectedOptionService);
+  private readonly lockState = inject(OptionLockStateService);
   private readonly selectionMessageService = inject(SelectionMessageService);
 
   // ── remaining variables ─────────────────────────────────────────
@@ -284,7 +286,7 @@ export class QqcOptionClickOrchestratorService {
 
       if (Number.isFinite(clickedIdNum)) {
         if (!isMultiAnswer || !evtOpt?.correct) {
-          this.selectedOptionService.lockOption(questionIndex, clickedIdNum);
+          this.lockState.lockOption(questionIndex, clickedIdNum);
         }
       }
       // Stage 10 (Chokepoint #1 audit): a branch previously locked ALL options
@@ -390,7 +392,7 @@ export class QqcOptionClickOrchestratorService {
       const lockIdNum = Number(optionId);
       if (
         Number.isFinite(lockIdNum) &&
-        this.selectedOptionService.isOptionLocked(questionIndex, lockIdNum)
+        this.lockState.isOptionLocked(questionIndex, lockIdNum)
       ) {
         return true;
       }
@@ -737,7 +739,7 @@ export class QqcOptionClickOrchestratorService {
   ): void {
     let effectiveEnableNext = enableNext;
     try {
-      if (this.selectedOptionService.isQuestionLocked?.(questionIndex)) {
+      if (this.lockState.isQuestionLocked?.(questionIndex)) {
         effectiveEnableNext = true;
       }
     } catch {

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
 import { signal } from '@angular/core';
 
 import { Option } from '@shared/models';
@@ -30,6 +31,7 @@ import { SharedOptionBindingService } from './shared-option-binding.service';
 describe('SharedOptionBindingService', () => {
   let service: SharedOptionBindingService;
   let selectedOptionService: any;
+  let lockState: any;
 
   // jsdom (this jest env) lacks structuredClone, which the service uses for
   // option deep-clones; a JSON clone is sufficient for plain option data.
@@ -61,10 +63,9 @@ describe('SharedOptionBindingService', () => {
 
   beforeEach(() => {
     selectedOptionService = {
-      getSelectedOptionsForQuestion: jest.fn(() => []),
-      unlockQuestion: jest.fn(),
-      unlockAllOptionsForQuestion: jest.fn()
+      getSelectedOptionsForQuestion: jest.fn(() => [])
     };
+    lockState = { unlockQuestion: jest.fn(), unlockAllOptionsForQuestion: jest.fn() };
 
     TestBed.configureTestingModule({
       providers: [
@@ -105,7 +106,8 @@ describe('SharedOptionBindingService', () => {
             multipleAnswer: false
           }
         },
-        { provide: SelectedOptionService, useValue: selectedOptionService }
+        { provide: SelectedOptionService, useValue: selectedOptionService },
+        { provide: OptionLockStateService, useValue: lockState }
       ]
     });
     service = TestBed.inject(SharedOptionBindingService);
@@ -326,7 +328,7 @@ describe('SharedOptionBindingService', () => {
       expect(forceDisableAll.set).toHaveBeenCalledWith(false);
       expect(bindings[0].option.active).toBe(true);
       expect(optionsToDisplay[0].active).toBe(true);
-      expect(selectedOptionService.unlockQuestion).toHaveBeenCalledWith(2);
+      expect(lockState.unlockQuestion).toHaveBeenCalledWith(2);
     });
   });
 

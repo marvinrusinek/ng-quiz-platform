@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
 import { signal } from '@angular/core';
 
 import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
@@ -30,7 +31,9 @@ describe('OptionInteractionEffectsService scrub on a question change', () => {
     _autoRevealedCorrect: false
   });
 
+  let locked = false; // what OptionLockStateService reports for the question
   function makeHost(over: { scoredCorrect?: boolean; locked?: boolean } = {}) {
+    locked = !!over.locked;
     const bindings = [binding('a', true), binding('b', false)];
     const optionBindings = signal<any[]>(bindings);
     const setSpy = jest.spyOn(optionBindings, 'set');
@@ -50,8 +53,7 @@ describe('OptionInteractionEffectsService scrub on a question change', () => {
         })
       },
       selectedOptionService: {
-        clickConfirmedDotStatus: new Map(),
-        isQuestionLocked: () => !!over.locked
+        clickConfirmedDotStatus: new Map()
       }
     };
     return { host, bindings, setSpy };
@@ -66,6 +68,7 @@ describe('OptionInteractionEffectsService scrub on a question change', () => {
     phases = new Map();
     TestBed.configureTestingModule({
       providers: [
+        { provide: OptionLockStateService, useValue: { isQuestionLocked: () => locked } },
         {
           provide: QuestionVerdictService,
           useValue: {

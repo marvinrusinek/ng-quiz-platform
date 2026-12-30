@@ -12,6 +12,7 @@ import {
   verdictStateForDisplayIndex
 } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 import { declaredIsMultiAnswer } from '@shared/utils/question-type-authority';
+import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
 
 type Host = QqcHost;
 
@@ -21,6 +22,8 @@ type Host = QqcHost;
  */
 @Service()
 export class QqcOrchClickService {
+  private readonly lockState = inject(OptionLockStateService);
+
   private readonly verdicts = inject(QuestionVerdictService);
 
   async runOnOptionClicked(
@@ -158,7 +161,7 @@ export class QqcOrchClickService {
       const lockIdNum = Number(evtOpt?.optionId);
       if (
         Number.isFinite(lockIdNum) &&
-        host.selectedOptionService.isOptionLocked(idx, lockIdNum)
+        this.lockState.isOptionLocked(idx, lockIdNum)
       ) {
         return true;
       }

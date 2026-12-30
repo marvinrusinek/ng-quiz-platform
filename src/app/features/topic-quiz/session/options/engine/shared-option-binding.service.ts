@@ -27,6 +27,7 @@ import { feedbackAnchorMatches } from '@shared/utils/feedback-anchor';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
+import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
 
 @Service()
 export class SharedOptionBindingService {
@@ -40,6 +41,7 @@ export class SharedOptionBindingService {
   private questionResolution = inject(QuestionResolutionService);
   private quizService = inject(QuizService);
   private selectedOptionService = inject(SelectedOptionService);
+  private readonly lockState = inject(OptionLockStateService);
   private selectionMessageService = inject(SelectionMessageService);
   private verdicts = inject(QuestionVerdictService);
 
@@ -1153,8 +1155,8 @@ export class SharedOptionBindingService {
    */
   private unlockQuestionOptions(qIndex: number): void {
     try {
-      this.selectedOptionService.unlockAllOptionsForQuestion?.(qIndex);
-      this.selectedOptionService.unlockQuestion?.(qIndex);
+      this.lockState.unlockAllOptionsForQuestion?.(qIndex);
+      this.lockState.unlockQuestion?.(qIndex);
     } catch {
       /* ignore */
     }
@@ -1770,7 +1772,7 @@ export class SharedOptionBindingService {
 
     try {
       const qIndex = comp.currentQuestionIndex;
-      this.selectedOptionService.unlockQuestion(qIndex);
+      this.lockState.unlockQuestion(qIndex);
     } catch (err: unknown) {
       console.error(
         'SharedOptionBindingService.clearForceDisableAllOptions unlockQuestion failed:',

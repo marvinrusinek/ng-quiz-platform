@@ -811,38 +811,6 @@ export class SelectedOptionService {
     });
   }
 
-  isOptionLocked(qIndex: number, optId: string | number): boolean {
-    return this.lockState.isOptionLocked(qIndex, optId);
-  }
-
-  lockOption(qIndex: number, optId: string | number): void {
-    this.lockState.lockOption(qIndex, optId);
-  }
-
-  unlockOption(qIndex: number, optId: string | number): void {
-    this.lockState.unlockOption(qIndex, optId);
-  }
-
-  unlockAllOptionsForQuestion(qIndex: number): void {
-    this.lockState.unlockAllOptionsForQuestion(qIndex);
-  }
-
-  lockMany(qIndex: number, optIds: (string | number)[]): void {
-    this.lockState.lockMany(qIndex, optIds);
-  }
-
-  lockQuestion(qIndex: number): void {
-    this.lockState.lockQuestion(qIndex);
-  }
-
-  unlockQuestion(qIndex: number): void {
-    this.lockState.unlockQuestion(qIndex);
-  }
-
-  isQuestionLocked(qIndex: number): boolean {
-    return this.lockState.isQuestionLocked(qIndex);
-  }
-
   resetLocksForQuestion(qIndex: number): void {
     this.lockState.resetLocksForQuestion(qIndex);
   }

@@ -27,6 +27,7 @@ import {
 } from '@shared/utils/question-type-authority';
 import { norm } from '@shared/utils/text-norm';
 import { swallow } from '@shared/utils/error-logging';
+import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
 
 export interface OptionUiSyncContext {
   form: any;
@@ -73,6 +74,7 @@ export class OptionUiSyncService {
   private quizService = inject(QuizService);
   private readonly resolutionState = inject(QuestionResolutionStateService);
   private selectedOptionService = inject(SelectedOptionService);
+  private readonly lockState = inject(OptionLockStateService);
   private selectionMessageService = inject(SelectionMessageService);
 
   // ── public methods ──────────────────────────────────────────────
@@ -410,9 +412,9 @@ export class OptionUiSyncService {
           ? b.option.optionId
           : i;
       if (b.disabled) {
-        this.selectedOptionService.lockOption(qIdx, lockId);
+        this.lockState.lockOption(qIdx, lockId);
       } else {
-        this.selectedOptionService.unlockOption(qIdx, lockId);
+        this.lockState.unlockOption(qIdx, lockId);
       }
     }
 

@@ -17,6 +17,7 @@ import {
   resolveIsMultiAnswer
 } from '@shared/utils/question-type-authority';
 import { norm } from '@shared/utils/text-norm';
+import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
 
 /**
  * Result of resolving correct indices for a question.
@@ -99,6 +100,7 @@ export class OptionClickHandlerService {
   private quizService = inject(QuizService);
   private readonly resolutionState = inject(QuestionResolutionStateService);
   private selectedOptionService = inject(SelectedOptionService);
+  private readonly lockState = inject(OptionLockStateService);
   private verdicts = inject(QuestionVerdictService);
 
   // ── public methods ──────────────────────────────────────────────
@@ -616,7 +618,7 @@ export class OptionClickHandlerService {
 
     let questionLocked = false;
     try {
-      questionLocked = this.selectedOptionService.isQuestionLocked(qIndex);
+      questionLocked = this.lockState.isQuestionLocked(qIndex);
     } catch (err: unknown) {
       console.error(
         'OptionClickHandlerService.computeDisabledState questionLocked check failed:',
@@ -627,8 +629,8 @@ export class OptionClickHandlerService {
     let optionLocked = false;
     try {
       optionLocked =
-        this.selectedOptionService.isOptionLocked(qIndex, index) ||
-        this.selectedOptionService.isOptionLocked(qIndex, lockId);
+        this.lockState.isOptionLocked(qIndex, index) ||
+        this.lockState.isOptionLocked(qIndex, lockId);
     } catch (err: unknown) {
       console.error(
         'OptionClickHandlerService.computeDisabledState optionLocked check failed:',

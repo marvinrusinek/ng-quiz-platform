@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { OptionLockStateService } from '@features/topic-quiz/session/state/option-lock-state.service';
 
 import { QqcOptionClickOrchestratorService } from './qqc-option-click-orchestrator.service';
 import { NextButtonStateService } from '@features/topic-quiz/session/state/next-button-state.service';
@@ -36,6 +37,7 @@ import { QuestionType, QuizQuestion, SelectedOption } from '@shared/models';
 describe('QqcOptionClickOrchestratorService — dead evtOpt.correct branches (Stage 10)', () => {
   let service: QqcOptionClickOrchestratorService;
   let selectedOptionService: any;
+  let lockState: any;
   let selectionMessageService: any;
 
   const makeQuestion = (type: QuestionType): QuizQuestion =>
@@ -51,11 +53,9 @@ describe('QqcOptionClickOrchestratorService — dead evtOpt.correct branches (St
 
   beforeEach(() => {
     selectedOptionService = {
-      selectedOptionsMap: new Map(),
-      lockOption: jest.fn(),
-      lockMany: jest.fn(),
-      isOptionLocked: jest.fn().mockReturnValue(false)
+      selectedOptionsMap: new Map()
     };
+    lockState = { lockOption: jest.fn(), lockMany: jest.fn(), isOptionLocked: jest.fn().mockReturnValue(false) };
     selectionMessageService = {
       stableKey: (opt: any, idx?: number) => String(opt?.optionId ?? idx ?? 0),
       _singleAnswerCorrectLock: new Set<number>(),
@@ -71,6 +71,7 @@ describe('QqcOptionClickOrchestratorService — dead evtOpt.correct branches (St
         { provide: QuizShuffleService, useValue: {} },
         { provide: QuizStateService, useValue: {} },
         { provide: SelectedOptionService, useValue: selectedOptionService },
+        { provide: OptionLockStateService, useValue: lockState },
         { provide: SelectionMessageService, useValue: selectionMessageService }
       ]
     });
@@ -160,8 +161,8 @@ describe('QqcOptionClickOrchestratorService — dead evtOpt.correct branches (St
         optionsToDisplay: question.options as any
       });
 
-      expect(selectedOptionService.lockOption).toHaveBeenCalledWith(0, 2);
-      expect(selectedOptionService.lockMany).not.toHaveBeenCalled();
+      expect(lockState.lockOption).toHaveBeenCalledWith(0, 2);
+      expect(lockState.lockMany).not.toHaveBeenCalled();
     });
 
     it('single-answer, a synthetic .correct:true payload: still never calls lockMany (verdict-authoritative lock-all lives in option-lock-policy.service.ts)', () => {
@@ -179,7 +180,7 @@ describe('QqcOptionClickOrchestratorService — dead evtOpt.correct branches (St
         optionsToDisplay: question.options as any
       });
 
-      expect(selectedOptionService.lockMany).not.toHaveBeenCalled();
+      expect(lockState.lockMany).not.toHaveBeenCalled();
     });
 
     it('multi-answer click locks only the clicked option', () => {
@@ -196,8 +197,8 @@ describe('QqcOptionClickOrchestratorService — dead evtOpt.correct branches (St
         optionsToDisplay: question.options as any
       });
 
-      expect(selectedOptionService.lockOption).toHaveBeenCalledWith(0, 1);
-      expect(selectedOptionService.lockMany).not.toHaveBeenCalled();
+      expect(lockState.lockOption).toHaveBeenCalledWith(0, 1);
+      expect(lockState.lockMany).not.toHaveBeenCalled();
     });
   });
 });
