@@ -436,44 +436,8 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
     this.orchestrator.runOnVisibilityChange(this);
   }
 
-  initializeQuestionIndex(): void {
-    this.orchestrator.runInitializeQuestionIndex(this);
-  }
-
-  resetStateForNewQuestion(): void {
-    this.initService.resetStateForNewQuestion(this);
-  }
-
-  subscribeToTimerExpiration(): void {
-    this.initService.subscribeToTimerExpiration(this);
-  }
-
-  setupFallbackRendering(): void {
-    this.initService.setupFallbackRendering(this);
-  }
-
-  initializeConfiguration(): void {
-    this.initService.initializeConfiguration(this);
-  }
-
-  initializeOptionDisplayWithFeedback(): void {
-    this.initService.initializeOptionDisplayWithFeedback(this);
-  }
-
-  setupSubscriptions(): void {
-    this.initService.setupSubscriptions(this);
-  }
-
-  subscribeToSelectionChanges(): void {
-    this.initService.subscribeToSelectionChanges(this);
-  }
-
   public rehydrateUiFromState(reason: string): void {
     this.bindingService.rehydrateUiFromState(this, reason);
-  }
-
-  setupRehydrateTriggers(): void {
-    this.initService.setupRehydrateTriggers(this);
   }
 
   rebuildShowFeedbackMapFromBindings(): void {
@@ -597,10 +561,6 @@ export class SharedOptionComponent implements OnInit, DoCheck, AfterViewInit {
 
   public shouldShowIcon(option: Option, i: number): boolean {
     return this.orchestrator.runShouldShowIcon(this, option, i);
-  }
-
-  public canDisplayOptions(): boolean {
-    return this.orchestrator.runCanDisplayOptions(this);
   }
 
   public markRenderReady(reason: string = ''): void {

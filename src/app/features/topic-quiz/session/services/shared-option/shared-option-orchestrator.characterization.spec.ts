@@ -14,7 +14,7 @@ import { OptionLockService } from '@features/topic-quiz/session/options/policy/o
  * component calls it today; the later phases move the pure parts (question index, multi mode, disabled state, explanation emission) out of this service, and these same
  * stubs and expectations are then pointed at their new homes.
  */
-const svc = new SharedOptionOrchestratorService();
+const svc: any = Object.create(SharedOptionOrchestratorService.prototype); // the init steps are injected: tests set `svc.init`
 const lock: OptionLockService = Object.create(OptionLockService.prototype); // the two decisions read no injected service
 const sig = <T>(v: T) => signal<T>(v);
 
@@ -212,7 +212,6 @@ describe('render readiness', () => {
   const bindings = [{ option: { optionId: 1 } }, { option: { optionId: 2 } }] as any[];
   const host = (over: any = {}) => {
     const h: any = { form: {}, renderReady: sig(true), showOptions: sig(true), optionBindings: () => bindings, optionsToDisplay: [{}], renderReadyChange: { emit: jest.fn() }, ...over };
-    h.canDisplayOptions = () => svc.runCanDisplayOptions(h);
     return h;
   };
 
@@ -245,18 +244,24 @@ describe('render readiness', () => {
 });
 
 describe('lifecycle sequencing and resets', () => {
-  it('runOnInit calls the eight init steps in this order', () => {
+  it('runOnInit calls the eight init steps in this order (the question-index step runs on the orchestrator itself)', () => {
     const calls: string[] = [];
-    const names = ['initializeQuestionIndex', 'resetStateForNewQuestion', 'subscribeToTimerExpiration', 'setupFallbackRendering', 'initializeConfiguration', 'initializeOptionDisplayWithFeedback', 'setupSubscriptions', 'subscribeToSelectionChanges'];
-    const host: any = Object.fromEntries(names.map((n) => [n, () => calls.push(n)]));
-    svc.runOnInit(host);
-    expect(calls).toEqual(names);
+    const initNames = ['resetStateForNewQuestion', 'subscribeToTimerExpiration', 'setupFallbackRendering', 'initializeConfiguration', 'initializeOptionDisplayWithFeedback', 'setupSubscriptions', 'subscribeToSelectionChanges'];
+    const host: any = {};
+    const local: any = Object.create(SharedOptionOrchestratorService.prototype);
+    local.init = Object.fromEntries(initNames.map((n) => [n, (h: any) => { expect(h).toBe(host); calls.push(n); }]));
+    local.runInitializeQuestionIndex = () => calls.push('initializeQuestionIndex');
+    local.runOnInit(host);
+    expect(calls).toEqual(['initializeQuestionIndex', ...initNames]);
   });
 
   it('runAfterViewInit marks the view ready, wires the rehydrate triggers, and builds bindings only when there are options but no bindings', () => {
     const run = (bindings: any[], options: any[]) => {
-      const host: any = { viewReady: sig(false), setupRehydrateTriggers: jest.fn(), optionBindings: () => bindings, optionsToDisplay: options, generateOptionBindings: jest.fn() };
-      svc.runAfterViewInit(host);
+      const host: any = { viewReady: sig(false), optionBindings: () => bindings, optionsToDisplay: options, generateOptionBindings: jest.fn() };
+      const local: any = Object.create(SharedOptionOrchestratorService.prototype);
+      local.init = { setupRehydrateTriggers: jest.fn() };
+      local.runAfterViewInit(host);
+      host.setupRehydrateTriggers = local.init.setupRehydrateTriggers;
       return host;
     };
     const a = run([], [{}]);

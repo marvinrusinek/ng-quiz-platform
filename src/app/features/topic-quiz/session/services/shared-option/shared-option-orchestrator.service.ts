@@ -1,29 +1,32 @@
-import { Service } from '@angular/core';
+import { Service, inject } from '@angular/core';
 
 import { Option, SelectedOption } from '@shared/models';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
+import { SharedOptionInitService, type SharedOptionInitHost } from '@features/topic-quiz/session/options/engine/shared-option-init.service';
 import type { SharedOptionHost } from './shared-option-host.types';
 
 type Host = SharedOptionHost;
 
 @Service()
 export class SharedOptionOrchestratorService {
+  private readonly init = inject(SharedOptionInitService);
+
   // ===== Lifecycle =====
-  runOnInit(host: Host): void {
-    host.initializeQuestionIndex();
-    host.resetStateForNewQuestion();
-    host.subscribeToTimerExpiration();
-    host.setupFallbackRendering();
-    host.initializeConfiguration();
-    host.initializeOptionDisplayWithFeedback();
-    host.setupSubscriptions();
-    host.subscribeToSelectionChanges();
+  runOnInit(host: Host & SharedOptionInitHost): void {
+    this.runInitializeQuestionIndex(host);
+    this.init.resetStateForNewQuestion(host);
+    this.init.subscribeToTimerExpiration(host);
+    this.init.setupFallbackRendering(host);
+    this.init.initializeConfiguration(host);
+    this.init.initializeOptionDisplayWithFeedback(host);
+    this.init.setupSubscriptions(host);
+    this.init.subscribeToSelectionChanges(host);
   }
 
-  runAfterViewInit(host: Host): void {
+  runAfterViewInit(host: Host & SharedOptionInitHost): void {
     host.viewReady.set(true);
-    host.setupRehydrateTriggers();
+    this.init.setupRehydrateTriggers(host);
 
     if (!host.optionBindings()?.length && host.optionsToDisplay?.length) {
       host.generateOptionBindings();
@@ -161,7 +164,7 @@ export class SharedOptionOrchestratorService {
   runCanShowOptions(host: Host): boolean {
     const hasBindings = (host.optionBindings()?.length ?? 0) > 0;
     // Primary path: strict gating
-    if (hasBindings && host.canDisplayOptions() && host.renderReady())
+    if (hasBindings && this.runCanDisplayOptions(host) && host.renderReady())
       return true;
     // Resilience fallback: form + every binding has an option resolved
     const bindings = host.optionBindings();
