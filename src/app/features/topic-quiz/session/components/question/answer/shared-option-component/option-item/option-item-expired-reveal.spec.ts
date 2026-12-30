@@ -1,4 +1,5 @@
 import { OptionItemComponent } from './option-item.component';
+import { wireItem } from './helpers/option-item-test-kit';
 
 /**
  * An EXPIRED question (the authoritative verdict's phase is 'expired') keeps its expiry reveal wherever it is shown (live, after a refresh, on Next / Previous):
@@ -13,21 +14,19 @@ function make(
 ) {
   const c = Object.create(OptionItemComponent.prototype) as any;
   c.binding = () => ({ option: { text: optionText }, cssClasses: { 'locked-option': true }, optionIcon: '' });
-  c.feedbackPolicy = { isDeferred: () => false };
   c.currentQuestionIndex = () => 0;
-  c.resolveQuestionIndex = () => 0;
-  c._userHasClicked = false;
-  c.quizService = {
+  const quizService = {
     quizId: 'quiz',
     currentQuestionIndex: 0,
     getQuestionsInDisplayOrder: () => [{ questionText: 'Question one?' }],
-    questions: [{ questionText: 'Question one?' }]
+    questions: [{ questionText: 'Question one?' }],
+    resolveActiveQuestionIndex: () => 0
   };
-  c.verdicts = {
+  const verdicts = {
     verdictFor: () => ({ phase: opts.phase, correctOptionTexts: opts.correct, selectedVerdicts: new Map() }),
     verdictForOption: (_q: string, _t: string, text: string) => opts.own?.[text] ?? null
   };
-  c.questionResolution = {
+  const questionResolution = {
     resolveQuestionState: () => ({
       fullyResolvedCorrect: false,
       fullyResolvedWrong: true,
@@ -38,9 +37,13 @@ function make(
     }),
     isEarlierWrongSinglePick: () => false
   };
-  c.selectedOptionService = { hasRevisitDisplay: () => false };
-  c.timerState = { isStamped: () => false, isStampedCorrect: () => false }; // a revisit: the stamp is NOT trusted
-  return c;
+  return wireItem(c, {
+    quizService,
+    verdicts,
+    questionResolution,
+    selectedOptionService: { hasRevisitDisplay: () => false },
+    timerState: { isStamped: () => false, isStampedCorrect: () => false, isExpiredForQuestion: () => false } // a revisit: the stamp is NOT trusted
+  });
 }
 const on = (o: Record<string, boolean>) => Object.entries(o).filter(([, v]) => v).map(([k]) => k).sort();
 

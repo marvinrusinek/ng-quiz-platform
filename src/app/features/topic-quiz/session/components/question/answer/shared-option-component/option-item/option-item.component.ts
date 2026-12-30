@@ -18,41 +18,26 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatIconModule } from '@angular/material/icon';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { FeedbackProps, Option, SelectedOption, SharedOptionConfig } from '@shared/models';
+import { SelectedOption, SharedOptionConfig } from '@shared/models';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
-import { OptionService } from '@features/topic-quiz/session/options/view/option.service';
-import { QuestionResolutionService } from '@features/topic-quiz/session/options/engine/question-resolution.service';
-import { QuizService } from '@features/topic-quiz/session/data/quiz.service';
-import { QuestionResolutionStateService } from '@features/topic-quiz/session/state/question-resolution-state.service';
+import { OptionItemFactsService } from '@features/topic-quiz/session/options/view/option-item-facts.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { TimerService } from '@features/topic-quiz/session/services/timer/timer.service';
-import { FeedbackPolicyService } from '@core/feedback/feedback-policy.service';
 
-import { OptionItemTimerStateService } from '@features/topic-quiz/session/options/view/option-item-timer-state.service';
-
-import {
-  hasAuthorizedCorrectSelection as hasAuthCorrectSelection,
-  currentOptionCorrectness as optCorrectness,
-  isCurrentOptionCorrect as isOptCorrect,
-  isTimeoutRevealAuthorized
-} from './helpers/option-item-correctness';
-import { TopicQuizTypeRegistry } from '@features/topic-quiz/session/services/api/topic-quiz-type-registry.service';
-import { QuestionVerdictService } from '@features/topic-quiz/session/services/verdict/question-verdict.service';
+import { OptionItemFacts, type OptionItemState } from './helpers/option-item-facts';
+import { getOptionIcon, shouldShowIcon } from './helpers/option-item-icon';
+import { getOptionBackgroundColor } from './helpers/option-item-color';
+import { getOptionClasses } from './helpers/option-item-classes';
 import { isSelectedForCurrentQuestion as isSelForCurrentQ } from './helpers/option-item-selection-matcher';
 
 import { norm } from '@shared/utils/text-norm';
-import { questionTextForDisplayIndex } from '@features/topic-quiz/session/services/verdict/authorized-correctness';
 
 import { correctAnswerAnim } from '@features/topic-quiz/animations/animations';
 import { HighlightOptionDirective } from '../../../../../directives/highlight-option.directive';
 import { SharedOptionConfigDirective } from '../../../../../directives/shared-option-config.directive';
 
 // Option background colors — matches SCSS variables in _variables.scss
-const CORRECT_COLOR = '#43e756';
-const INCORRECT_COLOR = '#ff0000';
-const DISABLED_COLOR = '#a0a0a0';
-
 export type OptionUIEventKind = 'change' | 'interaction' | 'contentClick';
 
 export interface OptionUIEvent {
@@ -84,18 +69,12 @@ export interface OptionUIEvent {
 })
 export class OptionItemComponent implements OnInit {
   // ── injects ─────────────────────────────────────────────────────
-  private readonly optionService = inject(OptionService);
-  private readonly questionResolution = inject(QuestionResolutionService);
-  private readonly quizService = inject(QuizService);
-  private readonly resolutionState = inject(QuestionResolutionStateService);
   /** Declared question type (single vs multi) — NOT derived from the answer key. */
-  private readonly typeRegistry = inject(TopicQuizTypeRegistry);
   /** Correctness authority for per-option highlighting. */
-  private readonly verdicts = inject(QuestionVerdictService);
+  private readonly factsService = inject(OptionItemFactsService);
+  private readonly ports = this.factsService.ports;
   private readonly selectedOptionService = inject(SelectedOptionService);
   private readonly timerService = inject(TimerService);
-  private readonly timerState = inject(OptionItemTimerStateService);
-  private readonly feedbackPolicy = inject(FeedbackPolicyService);
   private readonly cdRef = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -114,7 +93,6 @@ export class OptionItemComponent implements OnInit {
    */
   readonly lockedIncorrect = input(false);
   readonly shouldResetBackground = input(false);
-  readonly feedbackConfig = input<FeedbackProps>();
   readonly sharedOptionConfig = input.required<SharedOptionConfig>();
   readonly currentQuestionIndex = input(0);
   readonly timerExpired = input(false);
@@ -134,22 +112,26 @@ export class OptionItemComponent implements OnInit {
   // fail to appear/clear on click. Methods re-evaluate every CD pass.
 
   // ── remaining variables ─────────────────────────────────────────
-  private _wasSelected = false;
-  private _lastQuestionIndex = -1;
   // Tracks whether this component instance has seen a real user click.
   // Used to gate destructive visual-state clears in the question-change
   // effect below: on refresh the parent may briefly emit
   // currentQuestionIndex=0 before the real index resolves, and the second
   // run would wipe the refresh-restored state if we cleared unconditionally.
-  private _userHasClicked = false;
   // Tracks whether the timer expired for the current question. Used to
   // clear timer-expiry highlighting on question change even when the
   // user never clicked an option (_userHasClicked is false).
-  private _wasTimerExpired = false;
   // Direct timer expiry flag — set by subscribing to timerService.expired$
   // directly, bypassing the parent OnPush binding chain.
-  private _directTimerExpired = false;
-  private _directTimerExpiredForIndex = -1;
+
+  /** The per-instance state of this option item. One holder, shared BY REFERENCE with every facts snapshot (a decision may change it mid-cascade). */
+  readonly state: OptionItemState = {
+    wasSelected: false,
+    userHasClicked: false,
+    wasTimerExpired: false,
+    directTimerExpired: false,
+    directTimerExpiredForIndex: -1,
+    lastQuestionIndex: -1
+  };
 
   constructor() {
     // Question-change cleanup. Replaces the prior ngOnChanges
@@ -160,23 +142,23 @@ export class OptionItemComponent implements OnInit {
       const nextQuestionIndex = Number(this.currentQuestionIndex() ?? -1);
       if (
         !Number.isFinite(nextQuestionIndex) ||
-        nextQuestionIndex === this._lastQuestionIndex
+        nextQuestionIndex === this.state.lastQuestionIndex
       )
         return;
       // Always clear the _wasSelected latch on question change.
       // _wasSelected is per-visit click evidence; carrying it across
       // questions (including restart) wrongly persists highlights.
-      this._wasSelected = false;
+      this.state.wasSelected = false;
       // Clear additional stale state when navigating AWAY from a question
       // the user actually interacted with. Gated separately so we don't
       // wipe binding flags on a fresh first-visit.
       if (
-        this._lastQuestionIndex !== -1 &&
-        (this._userHasClicked || this._wasTimerExpired)
+        this.state.lastQuestionIndex !== -1 &&
+        (this.state.userHasClicked || this.state.wasTimerExpired)
       ) {
-        this._wasTimerExpired = false;
-        this._directTimerExpired = false;
-        this._directTimerExpiredForIndex = -1;
+        this.state.wasTimerExpired = false;
+        this.state.directTimerExpired = false;
+        this.state.directTimerExpiredForIndex = -1;
         const b = this.binding();
         if (b) {
           b.isSelected = false;
@@ -188,14 +170,14 @@ export class OptionItemComponent implements OnInit {
             b.option.showIcon = false;
           }
         }
-        this._userHasClicked = false;
+        this.state.userHasClicked = false;
       }
-      this._lastQuestionIndex = nextQuestionIndex;
+      this.state.lastQuestionIndex = nextQuestionIndex;
     });
 
     // shouldResetBackground reset. Truthy → clear sticky highlight latch.
     effect(() => {
-      if (this.shouldResetBackground()) this._wasSelected = false;
+      if (this.shouldResetBackground()) this.state.wasSelected = false;
     });
 
     // Latch timer expiry so the question-change effect's cleanup branch
@@ -204,8 +186,8 @@ export class OptionItemComponent implements OnInit {
     effect(() => {
       // Touch the timerExpired input so this effect re-runs on changes.
       this.timerExpired();
-      if (this.isTimerExpiredForThisQuestion() && !this._wasTimerExpired) {
-        this._wasTimerExpired = true;
+      if (this.isTimerExpiredForThisQuestion() && !this.state.wasTimerExpired) {
+        this.state.wasTimerExpired = true;
       }
     });
 
@@ -215,8 +197,8 @@ export class OptionItemComponent implements OnInit {
     // transient init paths (processOptionBindings, generateOptionBindings)
     // from latching highlights on options the user never clicked.
     effect(() => {
-      if (this.binding()?.isSelected && this._userHasClicked) {
-        this._wasSelected = true;
+      if (this.binding()?.isSelected && this.state.userHasClicked) {
+        this.state.wasSelected = true;
       }
     });
 
@@ -235,15 +217,15 @@ export class OptionItemComponent implements OnInit {
     this.timerService.expired$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        this._directTimerExpired = true;
-        this._directTimerExpiredForIndex =
+        this.state.directTimerExpired = true;
+        this.state.directTimerExpiredForIndex =
           this.timerService.expiredForQuestionIndexSig();
         this.cdRef.markForCheck();
       });
   }
 
   getOptionDisplayText(): string {
-    return this.optionService.getOptionDisplayText(
+    return this.ports.optionService.getOptionDisplayText(
       this.binding().option,
       this.displayIndex()
     );
@@ -251,114 +233,18 @@ export class OptionItemComponent implements OnInit {
 
   /** The accessible name of the control: the display text, with a symbol-only option spelled out (":" -> "1. colon"). */
   getOptionAccessibleName(): string {
-    return this.optionService.getOptionAccessibleName(
+    return this.ports.optionService.getOptionAccessibleName(
       this.binding().option,
       this.displayIndex()
     );
-  }
-
-  getOptionIcon(_option?: any, _i?: number): string {
-    // Interview Mode: never reveal correct/incorrect icons during the interview.
-    if (this.feedbackPolicy.isDeferred()) {
-      return '';
-    }
-    // AUTO-REVEAL backup: persistent custom flag wins over any state that
-    // might wipe option.showIcon (mirrors the backup in
-    // getOptionBackgroundColor that paints the green background).
-    if (
-      this.binding()?._autoRevealedCorrect === true ||
-      this.binding()?.option?._autoRevealedCorrect === true
-    ) {
-      return 'check';
-    }
-    // An expired question shows its icons from the authorized verdict too (check on every authorized correct option, cross on the player's own wrong picks).
-    const expiredClasses = this.getExpiredRevealClasses({});
-    if (expiredClasses?.['correct-option']) return 'check';
-    if (expiredClasses?.['incorrect-option']) return 'close';
-    if (this.isTimerStamped()) {
-      return this.isStampedCorrect() ? 'check' : 'close';
-    }
-    if (this.shouldShowFeedback() || this.shouldShowCorrectOnTimeout()) {
-      // SAME COLLAPSE AS THE BACKGROUND. `shouldShowFeedback()` is true from the
-      // moment the option is highlighted — the click, not the verdict — so a
-      // two-state read stamped the ✗ on a correct pick for the whole pending
-      // window. Unknown shows no verdict icon and falls through below.
-      //
-      // NOT redundant with binding().optionIcon, which now uses the same
-      // authority: that snapshot is written by updateBindingSnapshots, and
-      // verdict ARRIVAL does not call it — repaintOnVerdictArrival only
-      // re-spreads binding refs. So the snapshot still reads empty from the
-      // pending pass, and this live read is what actually shows the ✓ once the
-      // verdict lands. Deleting it would mean no icon ever appears.
-      const iconCorrectness = this.currentOptionCorrectness();
-      if (iconCorrectness === true) return 'check';
-      if (iconCorrectness === false) return 'close';
-    }
-    return this.binding().optionIcon || '';
   }
 
   /** TODO #76 follow-up: this option was repainted by the post-refresh restore (set only by that restore, never once the player clicks again). */
   isRestoredFromVerdict(): boolean {
     return (
       !!(this.binding()?.option as { _restoredFromVerdict?: string } | undefined)
-        ?._restoredFromVerdict && !this._userHasClicked
+        ?._restoredFromVerdict && !this.state.userHasClicked
     );
-  }
-
-  getOptionClasses(): { [key: string]: boolean } {
-    const classes = { ...this.binding().cssClasses };
-
-    // Interview Mode: suppress all correctness classes AND any stale highlight/
-    // selection classes carried over from a prior question, then show only a
-    // NEUTRAL "selected" marker for THIS question's saved selection (authoritative
-    // per current index — never the possibly-stale binding flag). No right/wrong
-    // signal (colors, icons, correct/incorrect classes all off).
-    if (this.feedbackPolicy.isDeferred()) {
-      return {
-        ...classes,
-        'correct-option': false,
-        'incorrect-option': false,
-        'selected-option': false,
-        highlighted: false,
-        selected: false,
-        'interview-selected': this.isSelectedForCurrentQuestion()
-      };
-    }
-
-    // AUTO-REVEAL WINS, exactly as it does in getOptionBackgroundColor().
-    //
-    // Only the COLOR path honoured `_autoRevealedCorrect`; the class path fell
-    // through to the verdict and stamped `incorrect-option` whenever the
-    // verdict had not authorized this option — and `.incorrect-option` carries
-    // `background-color: red !important`, which beats the inline green the
-    // reveal had just set. The two paths have to agree or the more specific
-    // one silently wins: on Directives Q8 that painted the user's own correct
-    // picks red on top of their green.
-    if (
-      this.binding()?._autoRevealedCorrect === true ||
-      this.binding()?.option?._autoRevealedCorrect === true
-    ) {
-      return { ...classes, 'correct-option': true, 'incorrect-option': false };
-    }
-
-    const earlierWrongClasses = this.getEarlierWrongPickClasses(classes);
-    if (earlierWrongClasses) return earlierWrongClasses;
-
-    // An EXPIRED question (the authoritative verdict says so) keeps its expiry reveal whenever it is shown: live, after a refresh, and on Next / Previous. This reads the
-    // verdict itself, not the binding stamp, because the stamp is (rightly) not trusted on a revisit.
-    const expiredClasses = this.getExpiredRevealClasses(classes);
-    if (expiredClasses) return expiredClasses;
-
-    const revisitClasses = this.getRevisitOptionClasses(classes);
-    if (revisitClasses) return revisitClasses;
-
-    if (this.isTimerStamped()) return classes;
-
-    if (this.isTimerExpiredForThisQuestion()) {
-      return this.getTimerExpiredOptionClasses(classes);
-    }
-
-    return this.getDefaultOptionClasses(classes);
   }
 
   /**
@@ -446,275 +332,8 @@ export class OptionItemComponent implements OnInit {
         classes['incorrect-option']
       ) ||
       !!this.binding().isSelected ||
-      this._wasSelected
+      this.state.wasSelected
     );
-  }
-
-  private getTimerExpiredOptionClasses(classes: { [key: string]: boolean }): {
-    [key: string]: boolean;
-  } {
-    const wasSelected =
-      this.binding()?.isSelected ||
-      !!this.binding()?.option?.highlight ||
-      this._wasSelected ||
-      this.isSelectedForCurrentQuestion();
-
-    const showCorrect = this.shouldShowCorrectOnTimeout();
-
-    // RED ONLY ON AN AUTHORIZED FALSE.
-    //
-    // This negated a two-state boolean, so an option whose correctness nothing
-    // had authorized yet counted as wrong.
-    return {
-      ...classes,
-      'correct-option': showCorrect,
-      'incorrect-option':
-        wasSelected && this.currentOptionCorrectness() === false
-    };
-  }
-
-  private getDefaultOptionClasses(classes: { [key: string]: boolean }): {
-    [key: string]: boolean;
-  } {
-    // Tri-state: undefined until something is authorized.
-    const correctness = this.currentOptionCorrectness();
-    const shouldHighlight = this.shouldHighlightOption();
-
-    if (!shouldHighlight) {
-      return this.clearHighlightClasses(classes);
-    }
-
-    // RED REQUIRES THE USER'S OWN PICK — same guard the timer-expiry branch
-    // above already applies via `wasSelected`.
-    //
-    // `isCurrentOptionCorrect()` returns a plain boolean and collapses "not
-    // authorized yet" to false, so `!isCorrect` was true for BOTH an authorized
-    // wrong answer and an option nothing is known about. On a terminal verdict
-    // that painted untouched options red alongside the one the user actually
-    // clicked — and disclosed the correctness of options they never chose,
-    // which unselected-disclosure.spec.ts forbids for disabled state.
-    //
-    // Green may still appear on an unselected option: that is the reveal.
-    const wasSelected =
-      this.binding()?.isSelected === true ||
-      this._wasSelected === true ||
-      this.isSelectedForCurrentQuestion();
-
-    // NEITHER CLASS WHILE UNKNOWN.
-    //
-    // `!isCorrect` was true both for an authorized wrong answer and for an
-    // option nothing had ruled on. The click renders while /check is still in
-    // flight, so a CORRECT pick carried incorrect-option for the whole pending
-    // window — and `.incorrect-option` wins on !important, which is the red
-    // flash. Requiring an explicit false leaves the pending window neutral.
-    return {
-      ...classes,
-      'correct-option': correctness === true,
-      'incorrect-option': wasSelected && correctness === false
-    };
-  }
-
-  private clearHighlightClasses(classes: { [key: string]: boolean }): {
-    [key: string]: boolean;
-  } {
-    return {
-      ...classes,
-      'correct-option': false,
-      'incorrect-option': false,
-      highlighted: false,
-      selected: false,
-      'selected-option': false
-    };
-  }
-
-  /**
-   * The expiry reveal, from the AUTHORIZED verdict (phase 'expired'): every authorized correct option is green, the player's own wrong picks are red, every other option stays
-   * neutral (locked by the question's own lock). null when the verdict is not expired (or has not arrived: time running out alone authorizes nothing), so every other
-   * state keeps its existing rules. Correctness for a picked option is its own verdict; for an unpicked one it is membership in the authorized correct set.
-   */
-  private getExpiredRevealClasses(classes: {
-    [key: string]: boolean;
-  }): { [key: string]: boolean } | null {
-    try {
-      const option = this.binding()?.option;
-      if (!option?.text) return null;
-      const qIdx = this.resolveQuestionIndex();
-      if (!isTimeoutRevealAuthorized(this.quizService, qIdx, this.verdicts))
-        return null;
-      const quizId = (this.quizService as any)?.quizId as string | undefined;
-      const questionText = questionTextForDisplayIndex(this.quizService, qIdx);
-      if (!quizId || !questionText) return null;
-      const own = this.verdicts.verdictForOption(quizId, questionText, option.text);
-      const picked = own !== null;
-      const correct = this.currentOptionCorrectness() === true;
-      return {
-        ...classes,
-        selected: picked,
-        'selected-option': picked,
-        highlighted: picked,
-        'correct-option': correct,
-        'incorrect-option': own === false
-      };
-    } catch {
-      return null;
-    }
-  }
-
-  // A single-answer pick that was judged wrong and later REPLACED by another pick stays red, as it does on first visit. Driven by the
-  // verdict service's display history (not by the current selection), so it also holds after a revisit and after a later correct
-  // answer. Never for multi-answer questions.
-  private getEarlierWrongPickClasses(classes: {
-    [key: string]: boolean;
-  }): { [key: string]: boolean } | null {
-    try {
-      const option = this.binding()?.option;
-      if (!option?.text) return null;
-      const { earlierPickVerdicts, isMultiAnswer } =
-        this.questionResolution.resolveQuestionState(
-          this.resolveQuestionIndex(),
-          { includeWrongDetection: true }
-        );
-      if (
-        !this.questionResolution.isEarlierWrongSinglePick(
-          option,
-          isMultiAnswer,
-          earlierPickVerdicts
-        )
-      )
-        return null;
-      return {
-        ...classes,
-        selected: true,
-        'selected-option': true,
-        'correct-option': false,
-        'incorrect-option': true,
-        highlighted: true
-      };
-    } catch {
-      return null;
-    }
-  }
-
-  private getRestoredFromVerdictClasses(
-    classes: { [key: string]: boolean },
-    judgment: 'correct' | 'incorrect' | 'unselected' | 'open',
-    bindingDisabled = false
-  ): { [key: string]: boolean } {
-    if (judgment === 'open') {
-      // A question that is still open (partial, or a wrong single-answer pick): an option not picked yet stays open until the question
-      // itself locks it (its own `disabled` state), e.g. once the retry completes the question.
-      return {
-        ...classes,
-        selected: false,
-        'selected-option': false,
-        'correct-option': false,
-        'incorrect-option': false,
-        highlighted: false,
-        'disabled-option': bindingDisabled
-      };
-    }
-    if (judgment === 'unselected') {
-      return {
-        ...classes,
-        selected: false,
-        'selected-option': false,
-        'correct-option': false,
-        'incorrect-option': false,
-        highlighted: false,
-        'disabled-option': true
-      };
-    }
-    const correct = judgment === 'correct';
-    return {
-      ...classes,
-      selected: true,
-      'selected-option': true,
-      'correct-option': correct,
-      'incorrect-option': !correct,
-      highlighted: true,
-      'disabled-option': false
-    };
-  }
-
-  private getRevisitOptionClasses(classes: {
-    [key: string]: boolean;
-  }): { [key: string]: boolean } | null {
-    // Defensive: a throw here must fall through to the timer/default class
-    // logic (return null), never break the option render. Mirrors the
-    // try/catch the original inline getOptionClasses() had around this block.
-    try {
-      // A RESOLVED question restored after a page refresh from its earned verdict, with a wrong pick among its picks: each pick is
-      // painted from the server's judgment of THAT pick (green / red), every other option is locked out. Set only by that restore, and
-      // never once the player clicks again.
-      const restoredFromVerdict = (this.binding()?.option as any)
-        ?._restoredFromVerdict as
-        | 'correct'
-        | 'incorrect'
-        | 'unselected'
-        | 'open'
-        | undefined;
-      if (restoredFromVerdict && !this._userHasClicked) {
-        return this.getRestoredFromVerdictClasses(
-          classes,
-          restoredFromVerdict,
-          !!this.binding()?.disabled
-        );
-      }
-
-      const questionIndex = this.resolveQuestionIndex();
-
-      const {
-        fullyResolvedCorrect,
-        fullyResolvedWrong,
-        revealedCorrectOptionTexts,
-        selectedVerdicts
-      } = this.questionResolution.resolveQuestionState(questionIndex, {
-        includeWrongDetection: true
-      });
-
-      const option = this.binding()?.option;
-
-      if (fullyResolvedCorrect) {
-        return this.getFullyResolvedCorrectClasses(
-          classes,
-          option,
-          revealedCorrectOptionTexts,
-          questionIndex
-        );
-      }
-
-      // Engaged-but-partial question on revisit: repaint the first-visit colors
-      // from the display-only snapshot (green selected-correct, red selected-
-      // wrong, neutral untouched). Gated on !_userHasClicked so a fresh click
-      // re-engages live interaction. This snapshot never feeds the auto-reveal,
-      // so restoring it can't trigger the "all incorrects selected" reveal.
-      if (
-        !this._userHasClicked &&
-        this.selectedOptionService.hasRevisitDisplay(questionIndex)
-      ) {
-        return this.getPartialRevisitClasses(
-          classes,
-          option,
-          selectedVerdicts,
-          questionIndex
-        );
-      }
-
-      // A LIVE expiry is a reveal, not a revisit: isTimerStamped() is true only while the question expires under the player's eyes (a revisit or arrival does not trust the
-      // stamp), and the stamp has already given the correct option its correct-option class. Clearing it here removed that green from the option the player never clicked.
-      if (
-        fullyResolvedWrong &&
-        !this._userHasClicked &&
-        !this.isTimerStamped()
-      ) {
-        return this.clearRevisitClasses(classes);
-      }
-
-      return null;
-    } catch (err: unknown) {
-      console.error('getRevisitOptionClasses failed:', err);
-      return null;
-    }
   }
 
   /**
@@ -724,49 +343,6 @@ export class OptionItemComponent implements OnInit {
    * has been authorized and naming the correct options discloses nothing new.
 
    */
-
-  private getFullyResolvedCorrectClasses(
-    classes: { [key: string]: boolean },
-
-    option: Option | undefined,
-
-    revealedCorrectOptionTexts: ReadonlySet<string>,
-
-    questionIndex: number
-  ): { [key: string]: boolean } {
-    const isCanonCorrectHere =
-      this.questionResolution.isOptionInRevealedCorrectSet(
-        option,
-        revealedCorrectOptionTexts
-      );
-
-    if (isCanonCorrectHere) {
-      return {
-        ...classes,
-        selected: true,
-        'selected-option': true,
-        'correct-option': true,
-        'incorrect-option': false,
-        highlighted: true,
-        'disabled-option': false
-      };
-    }
-
-    const wasClickedIncorrect = this.wasClickedIncorrectOnRevisit(
-      option,
-      questionIndex
-    );
-
-    return {
-      ...classes,
-      selected: false,
-      'selected-option': false,
-      'correct-option': false,
-      'incorrect-option': wasClickedIncorrect,
-      highlighted: false,
-      'disabled-option': !wasClickedIncorrect
-    };
-  }
 
   // Repaint an engaged-but-partial question on revisit to match how the user
   // left it: each option that was selected shows green (if canon-correct) or red
@@ -804,76 +380,6 @@ export class OptionItemComponent implements OnInit {
 
    */
 
-  private getPartialRevisitClasses(
-    classes: { [key: string]: boolean },
-
-    option: Option | undefined,
-
-    selectedVerdicts: ReadonlyMap<string, boolean>,
-
-    questionIndex: number
-  ): { [key: string]: boolean } {
-    const wasSelected = this.selectedOptionService.wasTextSelectedOnLastVisit(
-      questionIndex,
-      option?.text ?? ''
-    );
-
-    if (!wasSelected) {
-      // Untouched on the last visit → neutral, still clickable on revisit.
-
-      return this.clearRevisitClasses(classes);
-    }
-
-    const verdict = this.questionResolution.selectedVerdictForOption(
-      option,
-      selectedVerdicts
-    );
-
-    if (verdict === undefined) return this.clearRevisitClasses(classes);
-
-    return {
-      ...classes,
-
-      selected: true,
-
-      'selected-option': true,
-
-      'correct-option': verdict === true,
-
-      'incorrect-option': verdict === false,
-      highlighted: true,
-      'disabled-option': false
-    };
-  }
-
-  private wasClickedIncorrectOnRevisit(
-    option: Option | undefined,
-    questionIndex: number
-  ): boolean {
-    if (
-      this._wasSelected ||
-      this._userHasClicked ||
-      !!this.binding()?.option?.showIcon ||
-      !!this.binding()?.option?.highlight
-    ) {
-      return true;
-    }
-
-    const optionText = norm(option?.text);
-    if (!optionText) return false;
-
-    return this.selectedOptionService.wasOptionSelectedForQuestion(
-      questionIndex,
-      optionText
-    );
-  }
-
-  private clearRevisitClasses(classes: { [key: string]: boolean }): {
-    [key: string]: boolean;
-  } {
-    return { ...this.clearHighlightClasses(classes), 'disabled-option': false };
-  }
-
   getOptionCursor(): string {
     return this.binding().optionCursor || 'default';
   }
@@ -896,7 +402,7 @@ export class OptionItemComponent implements OnInit {
     }
 
     const _qIdx =
-      this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
+      this.activeQuestionIndex();
 
     // A genuinely expired question stays LOCKED for the rest of the session,
     // live or revisited — the reveal (colors) is momentary, but "the clock
@@ -904,7 +410,7 @@ export class OptionItemComponent implements OnInit {
     // Previous round trip back to an expired-but-unanswered question left it
     // fully interactive again: clicking submitted a fresh, late pick against
     // a question that had already timed out.
-    if (this.timerState.hasQuestionEverExpired(_qIdx)) {
+    if (this.ports.timerState.hasQuestionEverExpired(_qIdx)) {
       return true;
     }
 
@@ -941,10 +447,10 @@ export class OptionItemComponent implements OnInit {
     try {
       const _qIdxRev = this.resolveQuestionIndex();
 
-      const res = this.questionResolution.resolveQuestionState(_qIdxRev);
+      const res = this.ports.questionResolution.resolveQuestionState(_qIdxRev);
       if (res.fullyResolvedCorrect) {
         const isCanonCorrectHere =
-          this.questionResolution.isOptionInRevealedCorrectSet(
+          this.ports.questionResolution.isOptionInRevealedCorrectSet(
             this.binding()?.option,
             res.revealedCorrectOptionTexts
           );
@@ -972,24 +478,10 @@ export class OptionItemComponent implements OnInit {
     const _type = this.type();
     if (_type === 'multiple' || !this.binding()?.option?.text) return _type;
 
-    const declared = this.typeRegistry.isMultiAnswer(
+    const declared = this.ports.typeRegistry.isMultiAnswer(
       this.questionTextAt(_qIdx)
     );
     return declared === true ? 'multiple' : _type;
-  }
-
-  /** The question text at a display index, shuffle-safe. */
-  private questionTextAt(qIdx: number): string | undefined {
-    return (
-      (this.quizService as any)?.getQuestionsInDisplayOrder?.()?.[qIdx]
-        ?.questionText ??
-      (this.quizService as any)?.questions?.[qIdx]?.questionText
-    );
-  }
-
-  /** @see hasAuthorizedCorrectSelection — the single-answer lock authority. */
-  private hasAuthorizedCorrectSelection(qIdx: number): boolean {
-    return hasAuthCorrectSelection(this.quizService, qIdx, this.verdicts);
   }
 
   // For MULTIPLE mode, disable purely by data: when the user has
@@ -1003,7 +495,7 @@ export class OptionItemComponent implements OnInit {
       return true;
     }
 
-    if (this.resolutionState.isMultiAnswerComplete(_qIdx)) {
+    if (this.ports.resolutionState.isMultiAnswerComplete(_qIdx)) {
       // Read both signals directly — registers template dependencies so this
       // OnPush component re-renders when selections change.
       const selectionsMap = this.selectedOptionService.selectedOptionsMapSig();
@@ -1029,7 +521,7 @@ export class OptionItemComponent implements OnInit {
     // Fallback to the legacy flag path if pristine resolution failed
     // (no quizInitialState match, etc.).
     if (
-      this.resolutionState.isQuestionResolved(_qIdx) &&
+      this.ports.resolutionState.isQuestionResolved(_qIdx) &&
       this.binding()?.disabled === true
     ) {
       return true;
@@ -1046,7 +538,7 @@ export class OptionItemComponent implements OnInit {
     if (this.binding()?.isSelected) return false;
 
     const qIdx =
-      this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
+      this.activeQuestionIndex();
     // Read signal directly — OnPush auto-tracks selection mutations.
     const selectionsMapSig = this.selectedOptionService.selectedOptionsMapSig();
     const selections = selectionsMapSig.get(qIdx) ?? [];
@@ -1062,389 +554,12 @@ export class OptionItemComponent implements OnInit {
     return this.hasAuthorizedCorrectSelection(qIdx);
   }
 
-  shouldShowIcon(_option?: any, _i?: number): boolean {
-    // Interview Mode: no correctness icons during the interview.
-    if (this.feedbackPolicy.isDeferred()) {
-      return false;
-    }
-    // AUTO-REVEAL backup: persistent custom flag wins over downstream
-    // pipelines that wipe option.showIcon back to false (mirrors the
-    // backup in getOptionBackgroundColor that paints the green background).
-    if (
-      this.binding()?._autoRevealedCorrect === true ||
-      this.binding()?.option?._autoRevealedCorrect === true
-    ) {
-      return true;
-    }
-    // An expired question shows its icons from the authorized verdict (every authorized correct option, and the player's own wrong picks), live or on a revisit.
-    const expiredClasses = this.getExpiredRevealClasses({});
-    if (expiredClasses?.['correct-option'] || expiredClasses?.['incorrect-option'])
-      return true;
-    if (this.isTimerStamped()) {
-      if (this.isStampedCorrect()) return true;
-      return !!this.binding()?.isSelected || this._wasSelected;
-    }
-    if (this.isTimerExpiredForThisQuestion()) {
-      // Show icon for correct options AND for any option the user
-      // actually selected (so a selected wrong answer keeps its X).
-      if (this.shouldShowCorrectOnTimeout()) return true;
-      return (
-        this.binding()?.isSelected ||
-        !!this.binding()?.option?.highlight ||
-        this._wasSelected ||
-        this.isSelectedForCurrentQuestion()
-      );
-    }
-
-    // Hard Guard: On refresh (user hasn't clicked), ONLY trust the
-    // authoritative saved selection state. The binding flags
-    // (highlight, showIcon, isSelected) can be transiently set by
-    // processOptionBindings / synchronizeOptionBindings before
-    // rehydrate clears them, causing a flash. _wasSelected is only
-    // true after a live user click, so it's safe.
-    if (!this._userHasClicked && !this._wasSelected) {
-      // During LIVE interaction (user clicked a sibling, not this option),
-      // the click pipeline (OIS/OUS/SOC backstop) authoritatively sets
-      // b.option.showIcon=false on non-clicked, non-history options.
-      // Trust that flag to prevent service-level false positives from
-      // effectiveId collisions or stale entries.
-      // On refresh/initial-load, showIcon is typically undefined (not
-      // explicitly false), so the service check below still runs.
-      if (this.binding()?.option?.showIcon === false) return false;
-
-      // No live click this session → only show icon if a saved
-      // selection actually matches this exact binding position.
-      return this.isSelectedForCurrentQuestion();
-    }
-
-    const hasAnyPerBindingSignal =
-      this.binding()?.option?.showIcon === true ||
-      this.binding()?.isSelected === true ||
-      !!this.binding()?.option?.highlight ||
-      this._wasSelected;
-    if (!hasAnyPerBindingSignal) {
-      if (this.binding()?.disabled === true) return false;
-      if (!this.isSelectedForCurrentQuestion()) return false;
-    }
-
-    return this.shouldHighlightOption();
-  }
-
-  shouldShowCorrectOnTimeout(): boolean {
-    if (!this.isTimerExpiredForThisQuestion()) return false;
-
-    // TIME RUNNING OUT DOES NOT AUTHORIZE A REVEAL. The expiry flag is set
-    // locally and instantly; the answers come from the server. Between those
-    // two moments this must paint nothing, or it would be inventing
-    // correctness — which is exactly what the old `.correct` fallback did.
-    if (!this.isTimeoutRevealAuthorized()) return false;
-
-    // Authorized: reveal ALL correct answers, including options the user never
-    // selected and never flagged.
-    return this.isCurrentOptionCorrect();
-  }
-
-  /** Has the expired verdict for THIS question arrived? */
-  private isTimeoutRevealAuthorized(): boolean {
-    const qIdx =
-      this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-    return isTimeoutRevealAuthorized(this.quizService, qIdx, this.verdicts);
-  }
-
-  getOptionBackgroundColor(): string | null {
-    // Interview Mode: no correctness background color during the interview
-    // (neutral selection is conveyed by the 'interview-selected' class instead).
-    if (this.feedbackPolicy.isDeferred()) {
-      return null;
-    }
-    const auto = this.autoRevealColor();
-    if (auto !== undefined) return auto;
-
-    const fullyResolved = this.fullyResolvedRevisitColor();
-    if (fullyResolved !== undefined) return fullyResolved;
-
-    const partial = this.partialMultiSuppressColor();
-    if (partial !== undefined) return partial;
-
-    const timer = this.timerColor();
-    if (timer !== undefined) return timer;
-
-    const correctPerfect = this.correctPerfectColor();
-    if (correctPerfect !== undefined) return correctPerfect;
-
-    if (!this.shouldHighlightOption()) {
-      return this.suppressedHighlightColor();
-    }
-
-    // GREEN when the verdict authorized this option correct — including one the
-    // user never picked, which is the terminal reveal.
-    // TRI-STATE, because the negative branch below paints RED. 130eb7a1 fixed
-    // the two CSS-class branches and left this one on the two-state view, so
-    // the flash simply moved from a class to the inline background: measured
-    // live, the row swept to #ff0000 by ~1691ms and only reached green at
-    // ~1908ms, with NO incorrect-option class ever applied — which is why
-    // class-based assertions could not see it.
-    const correctness = this.currentOptionCorrectness();
-    if (correctness === true) return CORRECT_COLOR;
-
-    // RED IS ONLY EVER THE USER'S OWN WRONG PICK.
-    //
-    // This used to fall straight through to INCORRECT_COLOR. Because
-    // `isCurrentOptionCorrect()` returns a plain boolean and collapses "no
-    // authorized verdict yet" into false, EVERY highlighted option that was not
-    // yet known-correct painted red — untouched options included. Selecting one
-    // correct answer then one wrong one turned the two remaining, never-clicked
-    // options red.
-    //
-    // Painting nothing is the correct render for "not known": it neither
-    // invents correctness nor discloses the standing of an option the user
-    // never chose.
-    const wasSelected =
-      this.binding()?.isSelected === true ||
-      this._wasSelected === true ||
-      this.isSelectedForCurrentQuestion();
-
-    // An explicit false, never a pending one. `wasSelected` is true the instant
-    // the user clicks, so gating red on anything weaker paints their correct
-    // pick red for the entire round trip.
-    return wasSelected && correctness === false ? INCORRECT_COLOR : null;
-  }
-
-  // AUTO-REVEAL: persistent flag wins over all other guards.
-  // Must be checked FIRST — the revisit guard below would return null
-  // for unclicked correct options on unresolved multi-answer questions,
-  // suppressing the green highlight that auto-reveal set.
-  private autoRevealColor(): string | undefined {
-    if (
-      this.binding()?._autoRevealedCorrect === true ||
-      this.binding()?.option?._autoRevealedCorrect === true
-    ) {
-      return CORRECT_COLOR;
-    }
-    return undefined;
-  }
-
-  // Previous-revisit: on a fully-resolved correct question, correct
-  // options must be green and incorrect must be dark gray.
-  private fullyResolvedRevisitColor(): string | undefined {
-    try {
-      const _qIdxFR = this.resolveQuestionIndex();
-      const resFR = this.questionResolution.resolveQuestionState(_qIdxFR, {
-        includeDot: false
-      });
-      if (resFR.fullyResolvedCorrect) {
-        const isCanonCorrect =
-          this.questionResolution.isOptionInRevealedCorrectSet(
-            this.binding()?.option,
-            resFR.revealedCorrectOptionTexts
-          );
-        return isCanonCorrect ? CORRECT_COLOR : DISABLED_COLOR;
-      }
-    } catch (err: unknown) {
-      console.error(
-        'getOptionBackgroundColor fullyResolved check failed:',
-        err
-      );
-    }
-    return undefined;
-  }
-
-  // Imperfect-revisit / partial-multi guard: suppress green for unpicked
-  // correct options on partial multi-answer states.
-  private partialMultiSuppressColor(): null | undefined {
-    try {
-      if (!this._userHasClicked && !this.binding()?.isSelected) {
-        // If this option is already LOCKED (disabled because every correct answer
-        // is now selected — including the "completed a partial M-A on revisit"
-        // case), the question is effectively complete: let it gray via the
-        // disabled path rather than suppressing the color.
-        if (this.isDisabled()) return undefined;
-
-        const _qIdxRev = this.resolveQuestionIndex();
-
-        const res = this.questionResolution.resolveQuestionState(_qIdxRev, {
-          includeDot: false
-        });
-        if (!res.fullyResolvedCorrect && res.isMultiAnswer) {
-          return null;
-        }
-      }
-    } catch (err: unknown) {
-      console.error('getOptionBackgroundColor revisit-guard failed:', err);
-    }
-    return undefined;
-  }
-
-  // Timer-expiry handler stamped this binding — use stamped classes for color
-  private timerColor(): string | null | undefined {
-    if (this.isTimerStamped()) {
-      if (this.isStampedCorrect()) return CORRECT_COLOR;
-      const wasSelected = this.binding()?.isSelected || this._wasSelected;
-      return wasSelected && !this.isStampedCorrect() ? INCORRECT_COLOR : null;
-    }
-    if (this.isTimerExpiredForThisQuestion()) {
-      if (this.shouldShowCorrectOnTimeout()) return CORRECT_COLOR;
-      // Keep the user's wrong selection red on timer expiry — but only once the
-      // expired reveal has actually ARRIVED. This reads the same collapsed
-      // source as the background path: the expiry flag is local and instant
-      // while the reveal is a round trip, so a two-state read painted the pick
-      // red in the gap between them.
-      const wasSelected =
-        this.binding()?.isSelected ||
-        !!this.binding()?.option?.highlight ||
-        this._wasSelected ||
-        this.isSelectedForCurrentQuestion();
-      return wasSelected && this.currentOptionCorrectness() === false
-        ? INCORRECT_COLOR
-        : null;
-    }
-    return undefined;
-  }
-
-  private correctPerfectColor(): string | undefined {
-    if (this.isCurrentOptionCorrect()) {
-      const _qIdxARBg =
-        this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-      if (
-        this.resolutionState.isQuestionResolved(_qIdxARBg) ||
-        this.binding()?.cssClasses?.['correct-option'] === true
-      ) {
-        return CORRECT_COLOR;
-      }
-    }
-    return undefined;
-  }
-
-  // Color when shouldHighlightOption() is false (suppressed-highlight path).
-  private suppressedHighlightColor(): string | null {
-    const saSuppress = this.singleAnswerNoCorrectSuppress();
-    if (saSuppress !== undefined) return saSuppress;
-
-    const saIncorrect = this.singleAnswerIncorrectRed();
-    if (saIncorrect !== undefined) return saIncorrect;
-
-    // Dark gray for disabled unselected options (e.g. remaining
-    // incorrect after all correct answers selected in multi-answer).
-    // Gate on isDisabled() (authoritative) instead of the raw
-    // binding.disabled flag — the flag can linger as true from a
-    // prior question's timer-expiry stamping while isDisabled()
-    // correctly returns false, producing a gray-but-enabled option.
-    if (this.isDisabled() && !this.binding()?.isSelected) return DISABLED_COLOR;
-
-    const maGray = this.multiAnswerGray();
-    if (maGray !== undefined) return maGray;
-
-    return null;
-  }
-
-  // Single-answer suppression: while no correct option has been selected
-  // for this question, never gray any non-selected option. Upstream
-  // pipelines occasionally leak b.disabled=true onto previously-clicked
-  // and never-clicked single-answer bindings, which would otherwise
-  // paint them gray after the user picks a 2nd incorrect option. The
-  // user must remain free to keep trying with a clear visual state.
-  private singleAnswerNoCorrectSuppress(): null | undefined {
-    const _qIdxSA =
-      this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-    if (this.type() === 'single' && !this.binding()?.isSelected) {
-      // Suppress the grey while no pick has been AUTHORIZED correct.
-      //
-      // The pristine lookup this replaces did two jobs: confirming the question
-      // was single-answer (its correct set had exactly one member), and testing
-      // the user's selections against the answer key. `type()` already answers
-      // the first — registry-backed via resolveEffectiveDisabledType — and the
-      // verdict answers the second, about the user's own picks only.
-      if (!this.hasAuthorizedCorrectSelection(_qIdxSA)) return null;
-    }
-    return undefined;
-  }
-
-  // Single-answer: previously-clicked incorrect options should show
-  // red (not gray) once the correct answer has been found. Check
-  // binding flags first, then fall back to _selectionHistory
-  // (accumulative — unlike selectedOptionsMapSig which only keeps
-  // the latest pick for single-answer questions).
-  private singleAnswerIncorrectRed(): string | undefined {
-    if (
-      this.type() === 'single' &&
-      !this.binding()?.isSelected &&
-      !this.isCurrentOptionCorrect()
-    ) {
-      const b = this.binding();
-      const wasClickedByFlags =
-        b?.option?.showIcon || b?.option?.highlight || b?.highlightIncorrect;
-      if (wasClickedByFlags) {
-        return INCORRECT_COLOR;
-      }
-      // Fallback: check accumulative selection history
-      const _qIdxHist =
-        this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-      const selHistory =
-        this.selectedOptionService._selectionHistory.get(_qIdxHist) ?? [];
-      const optText = norm(b?.option?.text);
-      if (
-        optText &&
-        selHistory.some((s: SelectedOption) => norm(s?.text) === optText)
-      ) {
-        return INCORRECT_COLOR;
-      }
-    }
-    return undefined;
-  }
-
-  // Multi-answer data-driven gray: when the user has selected every
-  // pristine-correct option for this question, every unselected
-  // (incorrect) option goes gray. Mirrors the isDisabled() check so
-  // visuals stay in lockstep without depending on the resolved-state map
-  // or b.disabled flags being set in sync.
-  private multiAnswerGray(): string | undefined {
-    if (this.type() === 'multiple' && !this.binding()?.isSelected) {
-      const _qIdx =
-        this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-      if (this.resolutionState.isMultiAnswerComplete(_qIdx)) {
-        // Read the signal directly so OnPush auto-tracks selection changes.
-        const selectionsMapBg =
-          this.selectedOptionService.selectedOptionsMapSig();
-        const selectionsBg = selectionsMapBg.get(_qIdx) ?? [];
-        const selectedTextsBg = new Set(
-          selectionsBg
-            .map((s: SelectedOption) => norm(s?.text))
-            .filter((t: string) => !!t)
-        );
-        for (const t of this.selectedOptionService.uiSelectedTextsForQuestion(
-          _qIdx
-        )) {
-          selectedTextsBg.add(t);
-        }
-        const myTextBg = norm(this.binding()?.option?.text);
-        if (!selectedTextsBg.has(myTextBg)) {
-          return DISABLED_COLOR;
-        }
-      }
-      // Legacy flag fallback
-      if (
-        this.resolutionState.isQuestionResolved(_qIdx) &&
-        !this.isCurrentOptionCorrect()
-      ) {
-        return DISABLED_COLOR;
-      }
-    }
-    return undefined;
-  }
-
-  shouldShowFeedback(): boolean {
-    // Interview Mode: correctness feedback is deferred until submission.
-    if (this.feedbackPolicy.isDeferred()) return false;
-    if (this.isTimerStamped()) return true;
-    return this.shouldHighlightOption() || this.shouldShowCorrectOnTimeout();
-  }
-
   onChanged(event: any): void {
-    this._userHasClicked = true;
+    this.state.userHasClicked = true;
     // Latch _wasSelected immediately so shouldHighlightOption() returns
     // true on this CD pass — without this, the parent's async binding
     // update can race the render and the highlight misses intermittently.
-    this._wasSelected = true;
+    this.state.wasSelected = true;
     this.cdRef.markForCheck();
     this.optionUI.emit({
       optionId: this.optionId(),
@@ -1457,8 +572,8 @@ export class OptionItemComponent implements OnInit {
 
   onContentClick(event: MouseEvent): void {
     event.stopPropagation();
-    this._userHasClicked = true;
-    this._wasSelected = true;
+    this.state.userHasClicked = true;
+    this.state.wasSelected = true;
     this.cdRef.markForCheck();
     this.optionUI.emit({
       optionId: this.optionId(),
@@ -1477,9 +592,9 @@ export class OptionItemComponent implements OnInit {
     // binding's selection is confirmed by authoritative saved state.
     // Without the guard, transient b.isSelected from stale option.selected
     // data latches _wasSelected and bypasses the refresh guard below.
-    if (this.binding()?.isSelected && !this._wasSelected) {
-      if (this._userHasClicked || this.isSelectedForCurrentQuestion()) {
-        this._wasSelected = true;
+    if (this.binding()?.isSelected && !this.state.wasSelected) {
+      if (this.state.userHasClicked || this.isSelectedForCurrentQuestion()) {
+        this.state.wasSelected = true;
       }
     }
 
@@ -1506,15 +621,15 @@ export class OptionItemComponent implements OnInit {
     // by the {...b} spread but wiped by updateBindingSnapshots.
     if (this.isCurrentOptionCorrect()) {
       const _qIdxAR =
-        this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-      if (this.resolutionState.isQuestionResolved(_qIdxAR)) return true;
+        this.activeQuestionIndex();
+      if (this.ports.resolutionState.isQuestionResolved(_qIdxAR)) return true;
       if (this.binding()?.cssClasses?.['correct-option'] === true) return true;
     }
 
     // On refresh (no live click), ONLY trust authoritative saved
     // selection state — not binding flags which can be transiently
     // stale from processOptionBindings / hydrateOptions / setOptionBindingsIfChanged.
-    if (!this._userHasClicked && !this._wasSelected) {
+    if (!this.state.userHasClicked && !this.state.wasSelected) {
       // During live interaction, trust the binding's highlight flag
       // when explicitly false — prevents service-level false positives.
       if (this.binding()?.option?.highlight === false) return false;
@@ -1535,13 +650,13 @@ export class OptionItemComponent implements OnInit {
       return (
         this.isOptionIndividuallySelected() ||
         !!this.binding().option?.highlight ||
-        this._wasSelected
+        this.state.wasSelected
       );
     }
     return (
       this.binding().isSelected ||
       !!this.binding().option?.highlight ||
-      this._wasSelected ||
+      this.state.wasSelected ||
       this.isSelectedForCurrentQuestion()
     );
   }
@@ -1555,12 +670,12 @@ export class OptionItemComponent implements OnInit {
     try {
       if (!this.binding()?.option) return;
       const _qIdx =
-        this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
+        this.activeQuestionIndex();
 
       const liveQT =
-        (this.quizService as any)?.getQuestionsInDisplayOrder?.()?.[_qIdx]
+        (this.ports.quizService as any)?.getQuestionsInDisplayOrder?.()?.[_qIdx]
           ?.questionText ??
-        (this.quizService as any)?.questions?.[_qIdx]?.questionText;
+        (this.ports.quizService as any)?.questions?.[_qIdx]?.questionText;
 
       // AUTHORIZED COMPLETION, NOT A LOCAL ANSWER-KEY COMPARISON (S5-pre).
       //
@@ -1573,8 +688,8 @@ export class OptionItemComponent implements OnInit {
       // completion is the verdict's own SUPERSET decision. Both `false` and
       // `null` (unknown) leave the options alone, so nothing greys out on a
       // guess.
-      if (this.typeRegistry.isMultiAnswer(liveQT) !== true) return;
-      if (!this.resolutionState.isMultiAnswerComplete(_qIdx)) return;
+      if (this.ports.typeRegistry.isMultiAnswer(liveQT) !== true) return;
+      if (!this.ports.resolutionState.isMultiAnswerComplete(_qIdx)) return;
 
       const selectionsMap = this.selectedOptionService.selectedOptionsMapSig();
       const selections = selectionsMap.get(_qIdx) ?? [];
@@ -1595,56 +710,8 @@ export class OptionItemComponent implements OnInit {
     }
   }
 
-  private isTimerExpiredForThisQuestion(): boolean {
-    return this.timerState.isExpiredForQuestion(
-      this.currentQuestionIndex(),
-      this._directTimerExpired,
-      this._directTimerExpiredForIndex
-    );
-  }
-
   private get inputType(): 'radio' | 'checkbox' {
     return this.type() === 'multiple' ? 'checkbox' : 'radio';
-  }
-
-  /**
-   * Tri-state correctness for the PAINTING decisions.
-   *
-   * `undefined` while nothing is authorized. Only an explicit `false` may paint
-   * red; `isCurrentOptionCorrect()` below stays the two-state view for the
-   * callers that only ever ask "green or not".
-   */
-  private currentOptionCorrectness(): boolean | undefined {
-    const qIdx =
-      this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-    return optCorrectness(
-      this.binding(),
-      this.quizService,
-      qIdx,
-      this.verdicts
-    );
-  }
-
-  private isCurrentOptionCorrect(): boolean {
-    const qIdx =
-      this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
-    // The verdict service is the correctness authority; the helper falls back
-    // to the local bank only for paths not yet migrated (see STAGE 9D).
-    return isOptCorrect(this.binding(), this.quizService, qIdx, this.verdicts);
-  }
-
-  private isTimerStamped(): boolean {
-    return this.timerState.isStamped(
-      this.binding(),
-      this.currentQuestionIndex()
-    );
-  }
-
-  private isStampedCorrect(): boolean {
-    return this.timerState.isStampedCorrect(
-      this.binding(),
-      this.currentQuestionIndex()
-    );
   }
 
   private isOptionIndividuallySelected(): boolean {
@@ -1658,7 +725,7 @@ export class OptionItemComponent implements OnInit {
 
   private isSelectedForCurrentQuestion(): boolean {
     const qIdx =
-      this.quizService.currentQuestionIndex ?? this.currentQuestionIndex();
+      this.activeQuestionIndex();
     return isSelForCurrentQ(
       this.selectedOptionService,
       this.binding(),
@@ -1667,12 +734,67 @@ export class OptionItemComponent implements OnInit {
     );
   }
 
-  /** Resolve the active question index. Delegates to the canonical
-   *  helper on QuizService so all callers share identical semantics
-   *  (input-first; service fallback; 0 when neither resolves). */
-  private resolveQuestionIndex(): number {
-    return this.quizService.resolveActiveQuestionIndex(
-      this.currentQuestionIndex()
+  getOptionClasses(): { [key: string]: boolean } {
+    return getOptionClasses(this.facts());
+  }
+
+  getOptionBackgroundColor(): string | null {
+    return getOptionBackgroundColor(this.facts());
+  }
+
+  getOptionIcon(): string {
+    return getOptionIcon(this.facts());
+  }
+
+  shouldShowIcon(): boolean {
+    return shouldShowIcon(this.facts());
+  }
+
+  // ── the shared facts (see OptionItemFacts): thin delegates until the decision cascades move out of this class ──────────────────────────────────────────────
+
+  /** A fresh, short-lived snapshot for ONE decision pass: nothing is cached between calls. */
+  private facts(): OptionItemFacts {
+    return this.factsService.create(
+      { binding: this.binding(), type: this.type(), currentQuestionIndex: this.currentQuestionIndex() },
+      this.state,
+      {
+        shouldHighlightOption: () => this.shouldHighlightOption(),
+        isDisabled: () => this.isDisabled(),
+        isSelectedForCurrentQuestion: () => this.isSelectedForCurrentQuestion()
+      }
     );
   }
+
+  private activeQuestionIndex(): number {
+    return this.facts().activeQuestionIndex();
+  }
+
+  private resolveQuestionIndex(): number {
+    return this.facts().resolveQuestionIndex();
+  }
+
+  private questionTextAt(qIdx: number): string | undefined {
+    return this.facts().questionTextAt(qIdx);
+  }
+
+  private isTimerExpiredForThisQuestion(): boolean {
+    return this.facts().isTimerExpiredForThisQuestion();
+  }
+
+  private isTimerStamped(): boolean {
+    return this.facts().isTimerStamped();
+  }
+
+  shouldShowCorrectOnTimeout(): boolean {
+    return this.facts().shouldShowCorrectOnTimeout();
+  }
+
+  private isCurrentOptionCorrect(): boolean {
+    return this.facts().isCurrentOptionCorrect();
+  }
+
+  private hasAuthorizedCorrectSelection(qIdx: number): boolean {
+    return this.facts().hasAuthorizedCorrectSelection(qIdx);
+  }
+
 }

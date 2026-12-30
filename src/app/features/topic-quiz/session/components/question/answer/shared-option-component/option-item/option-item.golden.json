@@ -1,0 +1,9894 @@
+{
+ "pristine single right": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "pristine single wrong": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "pristine multiple right": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "live correct click (single)": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "live wrong click (single)": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "earlier wrong pick, now another option selected": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "locked incorrect option": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "auto-revealed correct": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "live timer expiry, unselected correct": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "live timer expiry, selected wrong": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "expiry on arrival (authorized reveal), correct": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "expiry on arrival (authorized reveal), picked wrong": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "timer stamped correct": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "timer stamped wrong, selected": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "revisit fully resolved correct: the right option": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "revisit fully resolved correct: a wrong option never clicked": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "revisit fully resolved correct: a wrong option clicked earlier": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "revisit fully resolved wrong": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "revisit partial multiple: picked correct": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "revisit partial multiple: picked wrong": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "restored correct": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "restored incorrect": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "restored unselected": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "restored open": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "multi-answer complete: an unselected option is disabled": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "multi-answer complete: a selected option stays enabled": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "single answered correct: the other options are disabled": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "single question resolved": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "feedback deferred (interview mode)": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "interview-selected"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "interview-selected"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "declared multiple but input type single": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "multiple, unselected, multi-answer complete: grey": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "multiple, unselected, multi-answer complete, my text IS in the selection: not grey": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "multiple, unselected, question resolved, wrong option: grey": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "single, not selected, wrong, clicked earlier by flags: red": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "single, not selected, wrong, clicked earlier by history: red": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "single, not selected, wrong, disabled: grey": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "single, not selected, wrong, an authorized correct pick elsewhere, clicked earlier by flags: red": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "single, not selected, wrong, an authorized correct pick elsewhere, clicked earlier by history: red": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "single, not selected, wrong, an authorized correct pick elsewhere, never clicked: grey (disabled)": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "single, not selected, nothing authorized yet: neutral": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "single, not selected, an authorized correct pick exists elsewhere": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-000": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-001": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-002": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-003": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-004": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-005": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-006": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-007": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-008": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-009": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-010": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-011": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-012": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-013": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-014": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-015": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-016": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-017": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-018": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-019": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-020": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-021": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-022": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-023": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-024": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-025": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-026": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-027": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-028": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-029": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-030": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-031": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-032": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-033": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-034": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-035": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-036": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-037": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-038": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-039": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-040": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-041": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "interview-selected",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "interview-selected",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-042": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-043": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-044": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-045": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-046": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-047": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-048": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-049": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-050": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-051": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-052": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-053": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-054": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-055": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-056": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-057": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-058": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-059": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-060": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-061": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-062": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-063": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-064": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-065": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-066": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-067": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-068": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-069": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-070": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-071": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-072": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-073": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-074": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-075": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "interview-selected"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "interview-selected"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-076": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-077": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-078": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-079": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-080": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-081": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-082": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-083": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-084": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-085": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-086": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-087": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-088": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-089": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-090": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-091": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-092": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-093": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-094": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-095": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-096": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-097": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-098": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-099": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-100": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-101": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-102": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-103": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-104": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-105": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-106": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-107": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-108": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-109": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-110": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-111": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-112": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-113": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-114": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-115": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-116": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-117": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-118": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-119": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-120": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-121": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-122": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-123": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-124": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-125": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-126": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-127": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-128": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-129": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-130": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-131": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-132": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-133": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-134": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-135": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-136": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-137": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-138": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-139": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-140": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-141": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-142": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-143": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-144": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-145": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-146": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-147": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-148": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-149": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-150": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-151": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-152": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-153": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-154": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-155": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-156": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-157": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-158": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-159": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-160": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option",
+    "interview-selected"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option",
+    "interview-selected"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-161": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-162": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-163": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-164": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-165": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-166": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-167": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-168": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-169": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-170": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-171": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-172": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-173": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-174": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-175": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-176": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-177": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-178": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-179": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-180": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-181": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-182": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-183": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-184": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-185": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-186": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-187": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-188": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-189": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-190": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "interview-selected",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "interview-selected",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-191": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-192": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-193": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-194": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-195": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-196": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-197": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-198": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-199": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-200": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-201": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-202": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-203": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-204": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-205": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "interview-selected",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "interview-selected",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-206": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-207": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-208": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-209": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-210": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-211": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-212": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-213": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-214": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-215": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-216": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-217": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-218": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-219": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-220": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-221": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-222": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-223": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-224": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-225": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-226": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-227": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-228": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-229": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-230": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-231": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-232": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-233": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "interview-selected"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "interview-selected"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-234": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-235": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-236": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-237": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-238": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-239": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-240": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-241": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-242": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-243": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-244": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-245": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-246": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-247": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-248": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-249": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-250": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-251": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-252": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-253": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-254": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-255": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-256": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-257": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "interview-selected"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "interview-selected"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-258": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-259": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-260": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-261": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-262": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-263": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-264": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-265": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-266": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-267": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-268": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-269": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-270": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-271": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-272": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-273": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-274": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-275": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-276": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-277": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-278": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-279": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-280": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-281": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-282": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-283": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-284": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-285": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "incorrect-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-286": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-287": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-288": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-289": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-290": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-291": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-292": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-293": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-294": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-295": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": true,
+   "color": "#ff0000",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-296": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "interview-selected"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "interview-selected"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-297": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-298": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-299": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "disabled-option",
+    "highlighted",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-300": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-301": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-302": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-303": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-304": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-305": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "correct-option"
+   ],
+   "restoredInstant": false,
+   "color": "#43e756",
+   "disabled": false,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-306": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-307": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-308": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-309": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-310": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-311": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": false,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-312": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "disabled-option",
+    "locked-option"
+   ],
+   "restoredInstant": false,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-313": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "interview-selected",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [
+    "interview-selected",
+    "locked-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-314": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-315": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#a0a0a0",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ },
+ "sample-316": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": true,
+   "color": "#43e756",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "check"
+  }
+ },
+ "sample-317": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": false,
+   "classes": [],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": false,
+   "icon": null
+  }
+ },
+ "sample-318": {
+  "pass1": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  },
+  "pass2": {
+   "cursorNotAllowed": false,
+   "checked": true,
+   "classes": [
+    "highlighted",
+    "incorrect-option",
+    "locked-option",
+    "selected",
+    "selected-option"
+   ],
+   "restoredInstant": false,
+   "color": null,
+   "disabled": true,
+   "showIcon": true,
+   "icon": "base-icon"
+  }
+ },
+ "sample-319": {
+  "pass1": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  },
+  "pass2": {
+   "cursorNotAllowed": true,
+   "checked": true,
+   "classes": [
+    "disabled-option",
+    "incorrect-option"
+   ],
+   "restoredInstant": false,
+   "color": "#ff0000",
+   "disabled": true,
+   "showIcon": true,
+   "icon": "close"
+  }
+ }
+}
