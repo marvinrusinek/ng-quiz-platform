@@ -1,4 +1,4 @@
-import { SharedOptionBindingService } from './shared-option-binding.service';
+import { BindingRehydrationService } from './binding/binding-rehydration.service';
 
 /**
  * REGRESSION: after a browser refresh a fully answered multiple-answer question showed no highlight, no checked boxes and no lock,
@@ -25,7 +25,7 @@ describe('SharedOptionBindingService — selections rebuilt from the earned verd
   }) {
     const self: any = {
       singleAnswerSelectionFromVerdict: (
-        SharedOptionBindingService.prototype as any
+        BindingRehydrationService.prototype as any
       ).singleAnswerSelectionFromVerdict,
       quizService: {
         quizId: 'quiz-1',
@@ -50,7 +50,7 @@ describe('SharedOptionBindingService — selections rebuilt from the earned verd
         ? undefined
         : { optionBindings: () => options.map((option) => ({ option })) };
     return (
-      SharedOptionBindingService.prototype as any
+      BindingRehydrationService.prototype as any
     ).selectionsFromEarnedVerdict.call(self, QIDX, comp) as any[];
   }
 
