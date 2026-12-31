@@ -18,6 +18,7 @@ import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.s
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
 import { norm } from '@shared/utils/text-norm';
+import { normalizeQuestionIndex } from './shared-option-indexing';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { AnswerEvaluationService } from '@features/topic-quiz/session/state/answer-evaluation.service';
 
@@ -82,14 +83,12 @@ export class SharedOptionExplanationService {
       getQuestionAtDisplayIndex
     } = params;
 
-    const resolvedIndex = Number.isFinite(activeQuestionIndex)
-      ? Math.max(0, Math.trunc(activeQuestionIndex))
-      : Number.isFinite(questionIndex)
-        ? Math.max(0, Math.trunc(questionIndex))
-        : this.resolveExplanationQuestionIndex(
-            questionIndex,
-            activeQuestionIndex
-          );
+    // The active index wins, then the question index, then the quiz service's current index, then 0 (non-finite values are skipped at every step).
+    const resolvedIndex =
+      normalizeQuestionIndex(activeQuestionIndex) ??
+      normalizeQuestionIndex(questionIndex) ??
+      normalizeQuestionIndex(this.quizService?.getCurrentQuestionIndex?.() ?? this.quizService?.currentQuestionIndex) ??
+      0;
 
     const question =
       getQuestionAtDisplayIndex(resolvedIndex) ??
@@ -486,35 +485,6 @@ export class SharedOptionExplanationService {
 
   clearPendingExplanation(): void {
     this.pendingExplanationIndex = -1;
-  }
-
-  /**
-   * Resolves a question index for explanation emission using a fallback chain:
-   *   1. The provided questionIndex (if finite)
-   *   2. The active question index from the component
-   *   3. The service-level current question index
-   *   4. Emergency fallback: 0
-   */
-  resolveExplanationQuestionIndex(
-    questionIndex: number,
-    activeQuestionIndex: number
-  ): number {
-    if (Number.isFinite(questionIndex)) {
-      return Math.max(0, Math.trunc(questionIndex));
-    }
-
-    if (Number.isFinite(activeQuestionIndex)) {
-      return Math.max(0, Math.trunc(activeQuestionIndex));
-    }
-
-    const svcIndex =
-      this.quizService?.getCurrentQuestionIndex?.() ??
-      this.quizService?.currentQuestionIndex;
-    if (typeof svcIndex === 'number' && Number.isFinite(svcIndex)) {
-      return Math.max(0, Math.trunc(svcIndex));
-    }
-
-    return 0;
   }
 
   // ═══════════════════════════════════════════════════════════════════════
