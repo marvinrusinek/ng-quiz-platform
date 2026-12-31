@@ -17,7 +17,7 @@ import { QuizDataLoaderService } from '@features/topic-quiz/session/data/quiz-da
 import { QuizStateService } from '@features/topic-quiz/session/state/quizstate.service';
 import { SelectedOptionService } from '@features/topic-quiz/session/state/selectedoption.service';
 import { isOptionCorrect } from '@shared/utils/is-option-correct';
-import { norm } from '@shared/utils/text-norm';
+import { correctOptionIndices, normalizeExplanationText } from './explanation-correct-indices';
 import { normalizeQuestionIndex } from './shared-option-indexing';
 import { resolveIsMultiAnswer } from '@shared/utils/question-type-authority';
 import { AnswerEvaluationService } from '@features/topic-quiz/session/state/answer-evaluation.service';
@@ -313,7 +313,7 @@ export class SharedOptionExplanationService {
   }
 
   private isResolutionSelectionCorrect(sel: any, question: any): boolean {
-    const selText = this.normalize(sel?.text);
+    const selText = normalizeExplanationText(sel?.text);
     if (isOptionCorrect(sel)) return true;
 
     const selId = sel?.optionId;
@@ -328,7 +328,7 @@ export class SharedOptionExplanationService {
 
     const byText = question!.options.find(
       (o: any) =>
-        this.normalize(o?.text) !== '' && this.normalize(o?.text) === selText
+        normalizeExplanationText(o?.text) !== '' && normalizeExplanationText(o?.text) === selText
     );
     if (byText) return isOptionCorrect(byText);
 
@@ -532,7 +532,7 @@ export class SharedOptionExplanationService {
         ?.questionText ?? ctx.question?.questionText;
     if (!quizId || !questionText) return;
 
-    const key = `${quizId} ${this.normalize(questionText)}`;
+    const key = `${quizId} ${normalizeExplanationText(questionText)}`;
     if (this.pendingFetEmits.has(key)) return;
 
     const sub = this.verdicts.terminalVerdicts$
@@ -540,8 +540,8 @@ export class SharedOptionExplanationService {
         filter(
           (arrival) =>
             arrival.quizId === quizId &&
-            this.normalize(arrival.questionText) ===
-              this.normalize(questionText)
+            normalizeExplanationText(arrival.questionText) ===
+              normalizeExplanationText(questionText)
         ),
         take(1)
       )
@@ -556,7 +556,7 @@ export class SharedOptionExplanationService {
             ?.questionText;
         if (
           !showing ||
-          this.normalize(showing) !== this.normalize(questionText)
+          normalizeExplanationText(showing) !== normalizeExplanationText(questionText)
         )
           return;
 
@@ -621,74 +621,18 @@ export class SharedOptionExplanationService {
     // 2. Identify the authoritative canonical question
     const allCanonical =
       this.dataLoader.getCanonicalQuestions(quizId) || [];
-    const currentQText = this.normalize(effectiveQuestion?.questionText);
+    const currentQText = normalizeExplanationText(effectiveQuestion?.questionText);
 
     let authQ = allCanonical.find(
-      (q) => this.normalize(q.questionText) === currentQText
+      (q) => normalizeExplanationText(q.questionText) === currentQText
     );
     authQ = authQ || (effectiveQuestion as QuizQuestion);
 
     if (!authQ) return this.resolveAuthorizedExplanation(displayIndex);
 
-    // 3. Build sets of correct identifiers from the authoritative source
-    const correctIds = new Set<number>();
-    const correctTexts = new Set<string>();
-
-    if (Array.isArray(authQ.answer)) {
-      for (const a of authQ.answer) {
-        if (!a) continue;
-        const id = Number(a.optionId);
-        if (!isNaN(id)) correctIds.add(id);
-        const t = this.normalize(a.text);
-        if (t) correctTexts.add(t);
-      }
-    }
-    if (correctIds.size === 0 && Array.isArray(authQ.options)) {
-      for (const o of authQ.options) {
-        if (!o || !o.correct) continue;
-        const id = Number(o.optionId);
-        if (!isNaN(id)) correctIds.add(id);
-        const t = this.normalize(o.text);
-        if (t) correctTexts.add(t);
-      }
-    }
-
-    // 4. Calculate indices based on VISUAL POSITIONS.
-    //
-    // AUTHORIZED IDENTITY FIRST. Steps 2–3 above build `correctIds`/
-    // `correctTexts` from the canonical question's `answer` array and `correct`
-    // flags — the local answer key, which API-sourced questions do not carry.
-    // With both sets empty every option scored false, so the composed prefix
-    // ("Option 1 is correct because …") lost its numbers and the FET rendered
-    // as a bare body.
-    //
-    // The verdict discloses `correctOptionTexts` once terminal, matched here
-    // against the options AS DISPLAYED so shuffle numbers what is on screen.
-    // Same helper and same rule the formatter uses; the local sets remain only
-    // for as long as a bank-sourced quiz still populates them.
-    const authorizedTexts = authorizedCorrectTexts(
-      this.quizService,
-      displayIndex,
-      this.verdicts
-    );
-
-    const correctIndices = displayOptions
-      .map((opt, i) => {
-        const text = this.normalize(opt.text);
-
-        if (authorizedTexts && authorizedTexts.size > 0) {
-          return authorizedTexts.has(norm(opt.text)) ? i + 1 : null;
-        }
-
-        const id = Number(opt.optionId);
-        const isCorrect =
-          (!isNaN(id) && correctIds.has(id)) ||
-          (text && correctTexts.has(text)) ||
-          !!opt.correct;
-
-        return isCorrect ? i + 1 : null;
-      })
-      .filter((n): n is number => n !== null);
+    // 3. Number the correct options by their VISUAL positions (the rule and its history live in explanation-correct-indices.ts).
+    const authorizedTexts = authorizedCorrectTexts(this.quizService, displayIndex, this.verdicts);
+    const correctIndices = correctOptionIndices(displayOptions, authQ, authorizedTexts);
 
     // 5. Format and Emit
     //
@@ -728,13 +672,4 @@ export class SharedOptionExplanationService {
   // Utilities
   // ═══════════════════════════════════════════════════════════════════════
 
-  private normalize(value: unknown): string {
-    return String(value ?? '')
-      .replace(/<[^>]*>/g, ' ')
-      .replace(/&nbsp;/gi, ' ')
-      .replace(/\u00A0/g, ' ')
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, ' ');
-  }
 }
