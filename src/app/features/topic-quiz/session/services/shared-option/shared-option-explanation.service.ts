@@ -3,8 +3,6 @@ import { QuizAnswerEvaluationService } from '@features/topic-quiz/session/data/q
 import { Subscription } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 
-import { SK_SEL_Q } from '@shared/constants/session-keys';
-
 import { Option, QuizQuestion } from '@shared/models';
 import { OptionBindings } from '@features/topic-quiz/session/models/OptionBindings.model';
 
@@ -227,8 +225,7 @@ export class SharedOptionExplanationService {
       false
     );
 
-    const { correctCount, pristineCorrectTexts, authQuestion } =
-      this.resolveCorrectCountAndTexts(ctx);
+    const { correctCount, authQuestion } = this.resolveCorrectCountAndTexts(ctx);
 
     // TYPE IS DECLARED, NOT COUNTED.
     //
@@ -251,35 +248,11 @@ export class SharedOptionExplanationService {
       status,
       isMultiAnswer,
       correctCount,
-      pristineCorrectTexts,
       question!
     );
 
+    // The pristine-key gate that used to run here (every pristine-correct text must be selected) was removed: its text set was never populated, so it could not run.
     let resolved = selectedFromUi.length > 0 ? uiResolved : status.resolved;
-
-    // PRISTINE GATE — COMPATIBILITY ONLY, while nothing is authorized.
-    //
-    // It requires every pristine-correct text to be among the selections, which
-    // is the answer key deciding completion. That is exactly what the verdict
-    // now answers, so once `evaluated` is true this must not run: it could only
-    // ever VETO an authorized completion, and it cannot answer at all once the
-    // bank stops shipping (no correct texts to match).
-    //
-    // An earlier attempt at this returned `status.resolved` before the gate and
-    // was reverted, blamed for the revisit FET-in-heading regression. That
-    // diagnosis was wrong: the causes were the timer expiring a question ON
-    // ARRIVAL and applyExplanationText marking a render as an interaction, both
-    // fixed in d3d13ee7. The heading's own revisit guard — not this gate — is
-    // what keeps the question text on screen.
-    if (!status.evaluated && isMultiAnswer && pristineCorrectTexts.size > 0) {
-      resolved = this.applyMultiAnswerPristineGate(
-        ctx,
-        selectedFromUi,
-        selectedFromService,
-        pristineCorrectTexts,
-        resolved
-      );
-    }
 
     // Single-answer only: let the service override the UI verdict (multi's
     // selectedOptionsMap can be contaminated by init paths).
@@ -292,7 +265,6 @@ export class SharedOptionExplanationService {
   // can have stale correct flags (e.g. after Restart Quiz) that inflate the count.
   private resolveCorrectCountAndTexts(ctx: ExplanationContext): {
     correctCount: number;
-    pristineCorrectTexts: Set<string>;
     authQuestion: QuizQuestion | null;
   } {
     const { resolvedIndex, question } = ctx;
@@ -301,20 +273,15 @@ export class SharedOptionExplanationService {
       this.quizService.getQuestionsInDisplayOrder?.()?.[resolvedIndex] ??
       this.quizService.questions?.[resolvedIndex] ??
       question;
-    let correctCount = 0;
-    const pristineCorrectTexts = new Set<string>();
-    if (correctCount === 0) {
-      correctCount = (authQuestion?.options ?? question!.options).filter(
-        (o: any) => isOptionCorrect(o)
-      ).length;
-    }
+    const correctCount = (authQuestion?.options ?? question!.options).filter(
+      (o: any) => isOptionCorrect(o)
+    ).length;
     // The question is returned alongside the counts so the caller can ask it
     // for its DECLARED type rather than inferring one from those counts. Same
     // object the counts came from, so type and count can never describe two
     // different questions.
     return {
       correctCount,
-      pristineCorrectTexts,
       authQuestion: authQuestion ?? null
     };
   }
@@ -346,15 +313,8 @@ export class SharedOptionExplanationService {
       .filter((opt: any) => opt != null);
   }
 
-  private isResolutionSelectionCorrect(
-    sel: any,
-    pristineCorrectTexts: Set<string>,
-    question: any
-  ): boolean {
+  private isResolutionSelectionCorrect(sel: any, question: any): boolean {
     const selText = this.normalize(sel?.text);
-    if (pristineCorrectTexts.size > 0 && selText) {
-      return pristineCorrectTexts.has(selText);
-    }
     if (isOptionCorrect(sel)) return true;
 
     const selId = sel?.optionId;
@@ -403,7 +363,6 @@ export class SharedOptionExplanationService {
     status: { resolved: boolean; evaluated: boolean },
     isMultiAnswer: boolean,
     correctCount: number,
-    pristineCorrectTexts: Set<string>,
     question: any
   ): boolean {
     if (selectedFromUi.length === 0) return false;
@@ -412,7 +371,7 @@ export class SharedOptionExplanationService {
 
     // ── TEMPORARY: NO AUTHORIZED VERDICT YET ──────────────────────────
     const correctSelected = selectedFromUi.filter((sel: any) =>
-      this.isResolutionSelectionCorrect(sel, pristineCorrectTexts, question)
+      this.isResolutionSelectionCorrect(sel, question)
     ).length;
 
     // The RULE is still chosen by the declared type — only the comparison is
@@ -421,54 +380,6 @@ export class SharedOptionExplanationService {
     return isMultiAnswer
       ? correctSelected >= correctCount
       : correctSelected >= 1;
-  }
-
-  private applyMultiAnswerPristineGate(
-    ctx: ExplanationContext,
-    selectedFromUi: any[],
-    selectedFromService: any[],
-    pristineCorrectTexts: Set<string>,
-    resolved: boolean
-  ): boolean {
-    const { resolvedIndex } = ctx;
-    const selectedTexts = new Set<string>();
-    for (const s of selectedFromUi) {
-      const t = this.normalize(s?.text);
-      if (t) selectedTexts.add(t);
-    }
-    for (const s of selectedFromService) {
-      if (s?.selected === false) continue;
-      const t = this.normalize((s as any)?.text);
-      if (t) selectedTexts.add(t);
-    }
-    try {
-      const idx = resolvedIndex;
-      const raw =
-        typeof sessionStorage !== 'undefined'
-          ? sessionStorage.getItem(SK_SEL_Q + idx)
-          : null;
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          for (const s of parsed) {
-            if (s?.selected !== true) continue;
-            const t = this.normalize(s?.text);
-            if (t) selectedTexts.add(t);
-          }
-        }
-      }
-    } catch {
-      /* ignore */
-    }
-    let allPresent = true;
-    for (const t of pristineCorrectTexts) {
-      if (!selectedTexts.has(t)) {
-        allPresent = false;
-        break;
-      }
-    }
-    if (!allPresent) resolved = false;
-    return resolved;
   }
 
   // ═══════════════════════════════════════════════════════════════════════
