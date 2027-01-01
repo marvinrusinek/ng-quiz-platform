@@ -24,6 +24,21 @@ export const loadScrollTrigger = (): Promise<ScrollTriggerPlugin | null> =>
   import('gsap/ScrollTrigger').then((m) => m.ScrollTrigger).catch(() => null);
 
 /**
+ * ScrollTrigger keeps a requestAnimationFrame loop (plus scroll listeners and an interval) alive for as long as it is enabled, whether or not any trigger exists; only
+ * `ScrollTrigger.disable()` stops it (measured: 60 frames a second and about 5 percent of a core on an otherwise idle desktop page). Reverting the tweens is not enough,
+ * so once the last trigger is gone the plugin is disabled, and it is enabled again (ScrollTrigger.enable(), the documented pairing) before the next use. The plugin is one
+ * shared module: this flag records that THIS file disabled it, so enable() is never called on a plugin that is already running (it would initialise a second time).
+ */
+let scrollTriggerDisabled = false;
+
+function releaseScrollTrigger(plugin: ScrollTriggerPlugin | null): void {
+  // a trigger that someone else created is still alive: leave the plugin running for it
+  if (!plugin || scrollTriggerDisabled || plugin.getAll().length > 0) return;
+  plugin.disable();
+  scrollTriggerDisabled = true;
+}
+
+/**
  * Subtle scroll-driven parallax for the Quiz Selection hero: the decorative layers (the dot grid, the soft ring and the laptop illustration: aria-hidden, no text, no controls) drift down by their own distance (see `layers`) while the hero scrolls up under the sticky header. GSAP ScrollTrigger scrubs `y` (a compositor transform) from scroll position 0 to the moment the hero's bottom reaches the
  * bottom of the sticky header (`topOffset`, its height), so the whole travel happens while the hero is still visible; nothing is pinned, and the hero's copy, statistics, laptop and
  * controls are never touched.
@@ -45,6 +60,7 @@ export function startHeroParallax(
   let disposed = false;
   let starting = false;
   let context: { revert(): void } | null = null;
+  let plugin: ScrollTriggerPlugin | null = null;
 
   const enable = async (): Promise<void> => {
     if (disposed || starting || context) return;
@@ -54,6 +70,11 @@ export function startHeroParallax(
       // the world may have changed while the chunks loaded: destroyed, or no longer eligible
       if (disposed || !query.matches || context || !gsap || !scrollTrigger) return;
       gsap.registerPlugin(scrollTrigger);
+      plugin = scrollTrigger;
+      if (scrollTriggerDisabled) {
+        scrollTrigger.enable(); // while it is disabled, new triggers are inert stubs
+        scrollTriggerDisabled = false;
+      }
       context = gsap.context(() => {
         const trigger = { trigger: hero, start: 0, end: () => `bottom top+=${Math.round(topOffset())}`, scrub: true, invalidateOnRefresh: true };
         for (const layer of layers) gsap.to(layer.el, { y: layer.travel, ease: 'none', scrollTrigger: { ...trigger } });
@@ -65,7 +86,9 @@ export function startHeroParallax(
 
   const disable = (): void => {
     context?.revert(); // kills the tweens and their ScrollTriggers and clears the inline styles they wrote
+    const hadContext = context !== null;
     context = null;
+    if (hadContext) releaseScrollTrigger(plugin); // nothing left to scrub: stop the plugin's idle loop
   };
 
   const onChange = (): void => {

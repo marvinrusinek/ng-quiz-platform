@@ -222,3 +222,116 @@ describe('hero parallax (TODO #66)', () => {
     expect(ScrollTrigger.getAll()).toHaveLength(0);
   });
 });
+
+/**
+ * ScrollTrigger keeps its own requestAnimationFrame loop (`_rafBugFix`) running for as long as it is ENABLED, with or without triggers; only ScrollTrigger.disable() stops it.
+ * Reverting the tweens used to leave it running on every later page of the session (measured: 60 frames a second, about 5 percent of a core, on an idle desktop page).
+ */
+describe('hero parallax: the plugin idle loop (TODO #66 follow-up)', () => {
+  const realMatchMedia = window.matchMedia;
+  let hero: HTMLElement;
+  let loadPlugin: jest.Mock;
+  let rafSpy: jest.SpyInstance;
+  let loopCalls = 0;
+  const layers = () =>
+    ['.dots', '.ring', '.laptop'].map((q, i) => ({ el: document.querySelector(q) as HTMLElement, travel: [DOT_TRAVEL_PX, RING_TRAVEL_PX, LAPTOP_TRAVEL_PX][i] }));
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  /** How many times ScrollTrigger's idle loop scheduled a frame during the next `ms`. */
+  const loopFrames = async (ms: number): Promise<number> => {
+    loopCalls = 0;
+    await sleep(ms);
+    return loopCalls;
+  };
+
+  beforeEach(() => {
+    document.body.innerHTML = '<section class="hero"><span class="dots"></span><span class="ring"></span><div class="laptop"></div></section>';
+    hero = document.querySelector('.hero') as HTMLElement;
+    loadPlugin = jest.fn(() => Promise.resolve(ScrollTrigger));
+    const realRaf = window.requestAnimationFrame.bind(window);
+    rafSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb: FrameRequestCallback) => {
+      if (cb.name === '_rafBugFix') loopCalls++;
+      return realRaf(cb);
+    });
+  });
+  afterEach(() => {
+    rafSpy.mockRestore();
+    jest.restoreAllMocks();
+    ScrollTrigger.getAll().forEach((t) => t.kill());
+    gsap.globalTimeline.clear();
+    window.matchMedia = realMatchMedia;
+    document.body.innerHTML = '';
+  });
+
+  it('while the parallax is active the plugin loop runs; after stop() it is gone (nothing keeps ticking on later pages)', async () => {
+    mockMedia(true);
+    const stop = startHeroParallax(hero, layers(), Promise.resolve(gsap), loadPlugin);
+    await settle();
+    expect(await loopFrames(120)).toBeGreaterThan(2);
+    stop();
+    await sleep(60); // the frame already queued when it stopped may still run
+    expect(await loopFrames(200)).toBe(0);
+    expect(ScrollTrigger.getAll()).toHaveLength(0);
+  });
+
+  it('re-entering (a new Quiz Selection visit) enables the plugin again, creates the three triggers and restarts the loop; repeated visits stay balanced', async () => {
+    mockMedia(true);
+    const enableSpy = jest.spyOn(ScrollTrigger, 'enable');
+    const disableSpy = jest.spyOn(ScrollTrigger, 'disable');
+    for (let visit = 1; visit <= 4; visit++) {
+      const stop = startHeroParallax(hero, layers(), Promise.resolve(gsap), loadPlugin);
+      await settle();
+      expect(ScrollTrigger.getAll()).toHaveLength(3);
+      expect(await loopFrames(100)).toBeGreaterThan(1);
+      stop();
+      await sleep(60);
+      expect(await loopFrames(100)).toBe(0);
+    }
+    expect(disableSpy).toHaveBeenCalledTimes(4); // once per visit
+    // each visit after a disable enables it again, and never when it is already running: 3 (the first visit's registerPlugin did it) or 4 (an earlier test had left it disabled)
+    expect(enableSpy.mock.calls.length).toBeGreaterThanOrEqual(3);
+    expect(enableSpy.mock.calls.length).toBeLessThanOrEqual(4);
+  });
+
+  it('leaving the eligible range (resize, reduced motion on) stops the loop, entering it again restarts it, and destroying afterwards leaves nothing running', async () => {
+    const media = mockMedia(true);
+    const stop = startHeroParallax(hero, layers(), Promise.resolve(gsap), loadPlugin);
+    await settle();
+    expect(await loopFrames(100)).toBeGreaterThan(1);
+    media.set(false);
+    await sleep(60);
+    expect(ScrollTrigger.getAll()).toHaveLength(0);
+    expect(await loopFrames(100)).toBe(0);
+    media.set(true);
+    await settle();
+    expect(ScrollTrigger.getAll()).toHaveLength(3);
+    expect(await loopFrames(100)).toBeGreaterThan(1);
+    stop();
+    await sleep(60);
+    expect(await loopFrames(100)).toBe(0);
+  });
+
+  it('a ScrollTrigger that something else created is left alone: the plugin is not disabled while it exists', async () => {
+    mockMedia(true);
+    const disableSpy = jest.spyOn(ScrollTrigger, 'disable');
+    const stop = startHeroParallax(hero, layers(), Promise.resolve(gsap), loadPlugin);
+    await settle();
+    const other = ScrollTrigger.create({ trigger: hero, start: 0, end: 100 });
+    stop();
+    await sleep(60);
+    expect(disableSpy).not.toHaveBeenCalled();
+    expect(ScrollTrigger.getAll()).toContain(other);
+    expect(await loopFrames(100)).toBeGreaterThan(1);
+  });
+
+  it('an ineligible viewport never loads, enables or disables anything', async () => {
+    mockMedia(false);
+    const enableSpy = jest.spyOn(ScrollTrigger, 'enable');
+    const disableSpy = jest.spyOn(ScrollTrigger, 'disable');
+    const stop = startHeroParallax(hero, layers(), Promise.resolve(gsap), loadPlugin);
+    await settle();
+    stop();
+    expect(loadPlugin).not.toHaveBeenCalled();
+    expect(enableSpy).not.toHaveBeenCalled();
+    expect(disableSpy).not.toHaveBeenCalled();
+  });
+});
