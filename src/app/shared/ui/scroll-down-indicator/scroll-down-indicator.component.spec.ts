@@ -345,3 +345,80 @@ describe('ScrollDownIndicatorComponent — default mode is unchanged', () => {
     jest.restoreAllMocks();
   });
 });
+
+/**
+ * Real scroll events go through a passive listener that coalesces them to one update per frame and re-reads the document height only occasionally (each
+ * read forces a style recalculation while GSAP is writing styles). onWindowScroll() keeps its immediate, full behaviour for direct calls.
+ */
+describe('ScrollDownIndicatorComponent: real scroll events', () => {
+  let fixture: ComponentFixture<ScrollDownIndicatorComponent>;
+  let component: ScrollDownIndicatorComponent;
+  let frames: FrameRequestCallback[];
+
+  const setY = (y: number) =>
+    Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+  const scrollTo = (y: number) => {
+    setY(y);
+    window.dispatchEvent(new Event('scroll'));
+    frames.splice(0).forEach((cb) => cb(0));
+  };
+
+  beforeEach(async () => {
+    frames = [];
+    jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      frames.push(cb);
+      return frames.length;
+    });
+    await TestBed.configureTestingModule({
+      imports: [ScrollDownIndicatorComponent]
+    }).compileComponents();
+    fixture = TestBed.createComponent(ScrollDownIndicatorComponent);
+    component = fixture.componentInstance;
+    Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+    Object.defineProperty(document.documentElement, 'scrollHeight', { value: 2000, configurable: true });
+    setY(0);
+    fixture.detectChanges(); // ngOnInit registers the listener
+    (component as any).recompute();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+    jest.restoreAllMocks();
+  });
+
+  it('coalesces a burst of scroll events into one update per frame, and the update counts as an interaction', () => {
+    const before = frames.length; // other code may have queued frames of its own
+    window.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('scroll'));
+    expect(frames.length - before).toBe(1);
+    expect(component.hasInteracted()).toBe(false);
+    frames.splice(0).forEach((cb) => cb(0));
+    expect(component.hasInteracted()).toBe(true);
+  });
+
+  it('follows the position without re-reading the document height on every frame', () => {
+    const reads = jest.fn(() => 2000);
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, get: reads });
+    for (const y of [100, 300, 600, 900]) scrollTo(y);
+    expect(component.direction()).toBe('down');
+    scrollTo(1200); // scrollHeight - innerHeight = 1200: the bottom
+    expect(component.direction()).toBe('up');
+    expect(reads).not.toHaveBeenCalled();
+  });
+
+  it('re-reads the document height when the position passes the last known extent (the page grew)', () => {
+    const reads = jest.fn(() => 3000);
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, get: reads });
+    scrollTo(1300); // beyond the known 1200
+    expect(reads).toHaveBeenCalledTimes(1);
+    expect(component.direction()).toBe('down'); // 1300 is not the bottom of a 3000 px page
+  });
+
+  it('removes its scroll listener and any pending frame on destroy', () => {
+    const remove = jest.spyOn(window, 'removeEventListener');
+    window.dispatchEvent(new Event('scroll'));
+    fixture.destroy();
+    expect(remove).toHaveBeenCalledWith('scroll', expect.any(Function));
+  });
+});
