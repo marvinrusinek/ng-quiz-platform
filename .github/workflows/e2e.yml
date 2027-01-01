@@ -8,7 +8,9 @@ name: E2E (Playwright, sharded)
 #   ref              commit SHA, branch or tag to test (default: main). The workflow file comes from the default branch, the application and the
 #                    specs come from `ref`, so any commit that exists on GitHub can be tested without merging it. `ref` is resolved ONCE, to an
 #                    exact SHA, by the plan job; every shard checks out that SHA, and the summary records it.
-#   scope            "subset" (default): six representative spec files on one runner. "full": the whole suite in four shards, one worker each.
+#   scope            "subset" (default): six representative spec files on one runner. "groups": the A/B/C verification groups (23 spec files) as three
+#                    parallel jobs, every spec exactly once. "full": the whole suite in four shards, one worker each.
+#                    subset and groups keep the trace of every FAILED test (--trace retain-on-failure); retries and timeouts are unchanged.
 #   baseline_run_id  optional numeric id of an earlier run of THIS workflow; the summary then separates NEW failures from EXISTING ones.
 #
 # The run is red unless every shard succeeded AND every expected shard produced its results file, so a failed, cancelled or missing shard can
@@ -23,10 +25,11 @@ on:
         required: false
         default: main
       scope:
-        description: "subset = six representative specs on one runner; full = whole suite in four shards"
+        description: "subset = six representative specs on one runner; groups = the A/B/C verification groups as three parallel jobs; full = whole suite in four shards"
         type: choice
         options:
           - subset
+          - groups
           - full
         default: subset
       baseline_run_id:
@@ -52,6 +55,7 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       scope: ${{ steps.plan.outputs.scope }}
       shards: ${{ steps.plan.outputs.shards }}
+      expected_specs: ${{ steps.plan.outputs.expected_specs }}
       baseline: ${{ steps.plan.outputs.baseline }}
       sha: ${{ steps.sha.outputs.sha }}
     steps:
@@ -73,7 +77,17 @@ jobs:
             echo "::error::baseline_run_id must be a number"
             exit 1
           fi
-          if [ "${INPUT_SCOPE:-subset}" = "full" ]; then
+          expected_specs=""
+          if [ "${INPUT_SCOPE:-subset}" = "groups" ]; then
+            # The three verification groups used for the refactoring releases; each spec file appears in exactly one group.
+            GA="e2e/answer-state-refresh.spec.ts e2e/reload-restores-earned-state.spec.ts e2e/dot-status-direct-url.spec.ts e2e/ma-revisit-completion.spec.ts e2e/expired-revisit-option-state.spec.ts e2e/revisit-disable.spec.ts e2e/quiz-reentry-presentation-reset.spec.ts"
+            GB="e2e/verdict-sound-restore.spec.ts e2e/locked-incorrect-reselect.spec.ts e2e/wrong-then-correct.spec.ts e2e/multi-answer-score.spec.ts e2e/multi-answer-incremental-highlight.spec.ts e2e/multi-answer-remaining-count.spec.ts e2e/selection-message.spec.ts e2e/timeout-fet-refresh-restore.spec.ts"
+            GC="e2e/a11y-topic-quiz-live-regions.spec.ts e2e/quiz-progress-percentage-exposed.spec.ts e2e/restart-quiz-lifecycle.spec.ts e2e/timeout-fet-revisit.spec.ts e2e/verdict-check-recovery.spec.ts e2e/dot-jump-redirect.spec.ts e2e/fet-visibility-restore.spec.ts e2e/navigation.spec.ts"
+            scope=groups
+            shards=3
+            matrix="$(jq -nc --arg a "$GA" --arg b "$GB" --arg c "$GC" '{include:[{shard:1,total:3,group:"A",specs:$a},{shard:2,total:3,group:"B",specs:$b},{shard:3,total:3,group:"C",specs:$c}]}')"
+            expected_specs="$GA $GB $GC"
+          elif [ "${INPUT_SCOPE:-subset}" = "full" ]; then
             scope=full
             shards=4
             matrix='{"include":[{"shard":1,"total":4},{"shard":2,"total":4},{"shard":3,"total":4},{"shard":4,"total":4}]}'
@@ -87,6 +101,7 @@ jobs:
             echo "shards=$shards"
             echo "baseline=$baseline"
             echo "matrix=$matrix"
+            echo "expected_specs=$expected_specs"
           } >> "$GITHUB_OUTPUT"
 
       - name: Check out the ref to resolve it
@@ -106,7 +121,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
-    name: E2E shard ${{ matrix.shard }}/${{ matrix.total }}
+    name: E2E shard ${{ matrix.shard }}/${{ matrix.total }}${{ matrix.group && format(' (group {0})', matrix.group) || '' }}
     needs: plan
     runs-on: ubuntu-latest
     # The last documented full run took about 1.6 hours on one worker; four shards should need well under an hour each.
@@ -202,16 +217,21 @@ jobs:
           SHARD: ${{ matrix.shard }}
           TOTAL: ${{ matrix.total }}
           COMMIT: ${{ needs.plan.outputs.sha }}
+          GROUP_SPECS: ${{ matrix.specs }}
           PLAYWRIGHT_JSON_OUTPUT_NAME: results/e2e-shard-${{ matrix.shard }}.json
         run: |
           mkdir -p results
           echo "$COMMIT" > results/commit.txt
           if [ "$SCOPE" = "full" ]; then
             npx playwright test --workers=1 --reporter=list,json,html "--shard=${SHARD}/${TOTAL}"
+          elif [ "$SCOPE" = "groups" ]; then
+            # GROUP_SPECS comes from the plan job's fixed lists; it is split into words on purpose.
+            # shellcheck disable=SC2086
+            npx playwright test --workers=1 --trace retain-on-failure --reporter=list,json,html $GROUP_SPECS
           else
             # SUBSET_SPECS is a fixed list defined above; it is split into words on purpose.
             # shellcheck disable=SC2086
-            npx playwright test --workers=1 --reporter=list,json,html $SUBSET_SPECS
+            npx playwright test --workers=1 --trace retain-on-failure --reporter=list,json,html $SUBSET_SPECS
           fi
 
       # Nothing sensitive is expected in the diagnostics (the backend never logs its connection string); this proves it before they are uploaded.
@@ -238,7 +258,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      # Large: the HTML report, screenshots (on failure) and traces (on the first retry). For humans, not for the summary job.
+      # Large: the HTML report, screenshots (on failure) and traces (subset and groups: every failed attempt, with its console and network; full: the first retry). For humans, not for the summary job.
       - name: Upload the diagnostics
         if: always() && steps.scan.outcome == 'success'
         uses: actions/upload-artifact@v4.6.2
@@ -288,6 +308,7 @@ jobs:
           SHARDS_RESULT: ${{ needs.e2e.result }}
           BASELINE_RUN: ${{ needs.plan.outputs.baseline }}
           COMMIT: ${{ needs.plan.outputs.sha }}
+          EXPECTED_SPECS: ${{ needs.plan.outputs.expected_specs }}
         run: |
           mkdir -p merged
           node - <<'JS'
@@ -306,12 +327,30 @@ jobs:
           };
           const problems = [];
           const tests = [];
+          const shardRows = [];
+          const specShards = new Map(); // spec file -> shards that ran it
           const expected = Number(process.env.EXPECTED_SHARDS);
           for (let n = 1; n <= expected; n++) {
             const file = `shards/e2e-shard-${n}.json`;
             if (!fs.existsSync(file)) { problems.push(`shard ${n} produced no results file`); continue; }
-            try { tests.push(...read(file)); } catch (e) { problems.push(`shard ${n}: unreadable results (${e.message})`); }
+            try {
+              const json = JSON.parse(fs.readFileSync(file, 'utf8'));
+              const list = [];
+              for (const s of json.suites || []) walk(s, [], list);
+              tests.push(...list);
+              for (const t of list) { const f = t.key.split(' > ')[0]; if (!specShards.has(f)) specShards.set(f, new Set()); specShards.get(f).add(n); }
+              const st = json.stats || {};
+              shardRows.push({ n, total: list.length, passed: st.expected ?? 0, flaky: st.flaky ?? 0, failed: st.unexpected ?? 0, skipped: st.skipped ?? 0, ms: st.duration ?? 0, start: Date.parse(st.startTime) || 0 });
+            } catch (e) { problems.push(`shard ${n}: unreadable results (${e.message})`); }
           }
+          // every intended spec file ran, in exactly one shard (only when the plan named the list: scope=groups)
+          const wantSpecs = (process.env.EXPECTED_SPECS || '').split(/\s+/).filter(Boolean).map((p) => p.replace(/^e2e\//, ''));
+          for (const f of wantSpecs) {
+            const shards = specShards.get(f);
+            if (!shards) problems.push(`spec ${f} recorded no tests`);
+            else if (shards.size > 1) problems.push(`spec ${f} ran in more than one shard (${[...shards].join(', ')})`);
+          }
+          if (wantSpecs.length) for (const f of specShards.keys()) if (!wantSpecs.includes(f)) problems.push(`spec ${f} ran but is not in the plan`);
           if (process.env.SHARDS_RESULT !== 'success') problems.push(`the test shards finished as "${process.env.SHARDS_RESULT}" (failure, cancellation or skip)`);
           if (tests.length === 0) problems.push('no tests were recorded');
           const complete = !problems.some((p) => /produced no results|unreadable|no tests were recorded/.test(p));
@@ -323,6 +362,15 @@ jobs:
           const skipped = keysOf(tests, 'skipped');
           const out = [`## E2E results`, `Commit \`${process.env.COMMIT}\``, '', '| | passed | flaky | failed | skipped | total |', '|---|---|---|---|---|---|'];
           out.push(`| this run | ${count(tests, 'expected')} | ${flaky.size} | ${failed.size} | ${skipped.size} | ${tests.length} |`);
+          if (shardRows.length) {
+            const min = (ms) => (ms / 60000).toFixed(1);
+            out.push('', '### Per shard', '', '| shard | tests | passed | flaky | failed | skipped | test time (min) |', '|---|---|---|---|---|---|---|');
+            for (const r of shardRows) out.push(`| ${r.n} | ${r.total} | ${r.passed} | ${r.flaky} | ${r.failed} | ${r.skipped} | ${min(r.ms)} |`);
+            const runnerMs = shardRows.reduce((a, r) => a + r.ms, 0);
+            const startMs = Math.min(...shardRows.map((r) => r.start || Infinity));
+            const endMs = Math.max(...shardRows.map((r) => (r.start || 0) + r.ms));
+            out.push('', `Test time summed over shards (runner minutes spent testing): **${min(runnerMs)} min**; longest shard: **${min(Math.max(...shardRows.map((r) => r.ms)))} min**; wall clock from the first test to the last: **${isFinite(startMs) ? min(endMs - startMs) : 'n/a'} min**. Setup and teardown per job are not included.`);
+          }
           const list = (title, items) => out.push('', `### ${title} (${items.length})`, ...(items.length ? items.slice(0, 80).map((k) => `- ${k}`) : ['none']));
 
           if (process.env.BASELINE_RUN) {
