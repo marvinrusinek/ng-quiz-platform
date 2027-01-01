@@ -175,20 +175,60 @@ export async function waitForQuestionReady(
   const wantOptions: string[] = (expected.options ?? []).map((o: any) => norm(o.text));
   const describe = (s: { heading: string; options: string[] }) => `heading "${s.heading.slice(0, 50)}", ${s.options.length} options`;
   let last = { heading: '', options: [] as string[] };
-  await expect
-    .poll(
-      async () => {
-        last = await snapshotQuestion(page);
-        if (!norm(stripTags(last.heading)).startsWith(wantHeading)) return false;
-        if (last.options.length !== wantOptions.length) return false;
-        return last.options.every((raw) => {
-          const t = norm(stripLeadNumber(raw));
-          return wantOptions.some((w) => w !== '' && (t === w || t.startsWith(w)));
-        });
-      },
-      { message: `question ${questionNumber} must show its own heading and its own options before it is answered (last seen: ${describe(last)})`, timeout: 15_000 }
-    )
-    .toBe(true);
+  try {
+    await expect
+      .poll(
+        async () => {
+          last = await snapshotQuestion(page);
+          if (!norm(stripTags(last.heading)).startsWith(wantHeading)) return false;
+          if (last.options.length !== wantOptions.length) return false;
+          return last.options.every((raw) => {
+            const t = norm(stripLeadNumber(raw));
+            return wantOptions.some((w) => w !== '' && (t === w || t.startsWith(w)));
+          });
+        },
+        { timeout: 15_000 }
+      )
+      .toBe(true);
+  } catch (e) {
+    throw new Error(`question ${questionNumber} must show its own heading and its own options before it is answered (last seen: ${describe(last)})`, { cause: e });
+  }
+  return last;
+}
+
+/**
+ * The same readiness gate for a quiz whose QUESTION ORDER is shuffled (the question number cannot name the question): wait until the question on screen is a question of `quiz`
+ * (resolved by its heading) that differs from `previousHeading` (the one just answered; '' for the first) and its option rows are that question's own. Returns the snapshot.
+ */
+export async function waitForAnyQuestionReady(
+  page: Page,
+  quiz: any,
+  previousHeading = ''
+): Promise<{ heading: string; options: string[] }> {
+  const prev = norm(stripTags(previousHeading));
+  let last = { heading: '', options: [] as string[] };
+  try {
+    await expect
+      .poll(
+        async () => {
+          last = await snapshotQuestion(page);
+          const shown = norm(stripTags(last.heading));
+          if (!shown || (prev && shown === prev)) return false;
+          const q = findQuestionIn(quiz, last.heading);
+          if (!q) return false;
+          const want: string[] = (q.options ?? []).map((o: any) => norm(o.text));
+          if (last.options.length !== want.length) return false;
+          return last.options.every((raw) => {
+            const t = norm(stripLeadNumber(raw));
+            return want.some((w) => w !== '' && (t === w || t.startsWith(w)));
+          });
+        },
+        { timeout: 15_000 }
+      )
+      .toBe(true);
+  } catch (e) {
+    throw new Error(`the next question must show its own heading and its own options (previous: "${previousHeading.slice(0, 40)}"; last seen: heading "${last.heading.slice(0, 50)}", ${last.options.length} options)`, { cause: e });
+  }
   return last;
 }
 
