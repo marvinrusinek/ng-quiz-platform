@@ -2,6 +2,7 @@ import { test, expect, Page } from '@playwright/test';
 import {
   HEADING, NEXT_BTN, PREV_BTN, tsQuiz, diQuiz,
   correctRowsForHeading,
+  waitForQuestionReady
 } from './helpers';
 
 /**
@@ -55,8 +56,7 @@ test.describe('single-source heading (flag on)', () => {
 
     let correct: number[] = [];
     for (let pos = 0; pos < total; pos++) {
-      await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
-      const h = (await page.locator(HEADING).textContent()) ?? '';
+      const { heading: h } = await waitForQuestionReady(page, diQuiz, pos + 1);
       const c = await correctRowsForHeading(rows, diQuiz, h);
       const optCount = await rows.count();
       if (c.length >= 2 && optCount > c.length) { correct = c; break; }

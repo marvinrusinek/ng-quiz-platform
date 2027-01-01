@@ -1,7 +1,8 @@
 import { test, expect, Page } from '@playwright/test';
 import {
   diQuiz, HEADING, FEEDBACK, NEXT_BTN, RESULTS_BTN,
-  correctIndicesForHeading, correctRowsForHeading,
+  correctRowsForHeading,
+  waitForAnyQuestionReady, waitForQuestionReady
 } from './helpers';
 
 /**
@@ -34,18 +35,12 @@ async function startDi(page: Page, shuffle: boolean) {
  */
 async function playThroughDi(page: Page, wrongAt: Set<number>) {
   const total = diQuiz.questions.length;
+  let prevHeading = '';
   for (let pos = 0; pos < total; pos++) {
     const rows = page.locator('.option-row');
-    await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
-
-    // Wait until the heading resolves to a known DI question.
-    await expect
-      .poll(async () =>
-        correctIndicesForHeading(diQuiz, (await page.locator(HEADING).textContent()) ?? '').length,
-        { timeout: 8000 })
-      .toBeGreaterThan(0);
-
-    const heading = (await page.locator(HEADING).textContent()) ?? '';
+    // Wait for the NEXT question's own heading and rows (right after Next the previous question is still in the DOM; the question order may be shuffled).
+    const { heading } = await waitForAnyQuestionReady(page, diQuiz, prevHeading);
+    prevHeading = heading;
     const correct = await correctRowsForHeading(rows, diQuiz, heading);
     const optCount = await rows.count();
 
@@ -80,15 +75,10 @@ async function playThroughDi(page: Page, wrongAt: Set<number>) {
 async function walkToMultiAnswer(page: Page): Promise<number[]> {
   const rows = page.locator('.option-row');
   const total = diQuiz.questions.length;
+  let prevHeading = '';
   for (let pos = 0; pos < total; pos++) {
-    await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
-    await expect
-      .poll(async () =>
-        correctIndicesForHeading(diQuiz, (await page.locator(HEADING).textContent()) ?? '').length,
-        { timeout: 8000 })
-      .toBeGreaterThan(0);
-
-    const heading = (await page.locator(HEADING).textContent()) ?? '';
+    const { heading } = await waitForAnyQuestionReady(page, diQuiz, prevHeading);
+    prevHeading = heading;
     const correct = await correctRowsForHeading(rows, diQuiz, heading);
     const optCount = await rows.count();
 
@@ -145,8 +135,7 @@ test.describe('fixture-gadgets — multi-answer correctness (control, non-shuffl
     // Walk forward to the first multi-answer question.
     const total = diQuiz.questions.length;
     for (let pos = 0; pos < total; pos++) {
-      await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
-      const heading = (await page.locator(HEADING).textContent()) ?? '';
+      const { heading } = await waitForQuestionReady(page, diQuiz, pos + 1);
       const correct = await correctRowsForHeading(rows, diQuiz, heading);
 
       if (correct.length > 1) {

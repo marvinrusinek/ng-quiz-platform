@@ -1,6 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 import {
-  tsQuiz, HEADING, NEXT_BTN, RESULTS_BTN, correctRowsForHeading,
+  tsQuiz, NEXT_BTN, RESULTS_BTN, correctRowsForHeading,
+  waitForAnyQuestionReady
 } from './helpers';
 
 /**
@@ -32,16 +33,12 @@ async function startQuiz(page: Page, shuffle: boolean) {
  */
 async function playThroughShuffle(page: Page, wrongAt: Set<number>) {
   const total = tsQuiz.questions.length;
+  let prevHeading = '';
   for (let pos = 0; pos < total; pos++) {
     const rows = page.locator('.option-row');
-    await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
-    await expect
-      .poll(async () =>
-        (await correctRowsForHeading(rows, tsQuiz, (await page.locator(HEADING).textContent()) ?? '')).length,
-        { timeout: 8000 })
-      .toBeGreaterThan(0);
-
-    const heading = (await page.locator(HEADING).textContent()) ?? '';
+    // the NEXT question's own heading and rows (right after Next the previous question is still in the DOM; the question order is shuffled)
+    const { heading } = await waitForAnyQuestionReady(page, tsQuiz, prevHeading);
+    prevHeading = heading;
     const correct = await correctRowsForHeading(rows, tsQuiz, heading);
     const optCount = await rows.count();
 
