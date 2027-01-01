@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { HEADING, NEXT_BTN, RESULTS_BTN, tsQuiz, correctIndexForHeading, correctRowsForHeading } from './helpers';
+import { NEXT_BTN, RESULTS_BTN, tsQuiz, correctIndexForHeading, correctRowsForHeading, waitForQuestionReady } from './helpers';
 
 const PANEL_DETAILS = '.progress-summary';
 const GATED = '.achievements-summary-row';
@@ -65,14 +65,8 @@ async function answerFixtureWidgets(page: Page, wrongFirst = false): Promise<voi
   const total = tsQuiz.questions.length;
   for (let i = 0; i < total; i++) {
     const rows = page.locator('.option-row');
-    await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
-
-    await expect
-      .poll(async () => correctIndexForHeading((await page.locator(HEADING).textContent()) ?? ''),
-        { timeout: 8000 })
-      .toBeGreaterThanOrEqual(0);
-
-    const heading = (await page.locator(HEADING).textContent()) ?? '';
+    // THIS question's own heading and rows (right after Next the previous question is still in the DOM)
+    const { heading } = await waitForQuestionReady(page, tsQuiz, i + 1);
     const correct = correctIndexForHeading(heading);
 
     if (wrongFirst && i === 0) {
@@ -83,7 +77,7 @@ async function answerFixtureWidgets(page: Page, wrongFirst = false): Promise<voi
       const corrects = await correctRowsForHeading(rows, tsQuiz, heading);
       for (const idx of corrects) {
         await rows.nth(idx).click();
-        await page.waitForTimeout(250);
+        await expect(rows.nth(idx)).toHaveClass(/correct-option/, { timeout: 15_000 }); // the pick's own verdict
       }
     }
 

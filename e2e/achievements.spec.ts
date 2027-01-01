@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { HEADING, NEXT_BTN, RESULTS_BTN, diQuiz, correctRowsForHeading, startQuizViaUi } from './helpers';
+import { NEXT_BTN, RESULTS_BTN, diQuiz, correctRowsForHeading, startQuizViaUi, waitForQuestionReady } from './helpers';
 
 /**
  * End-to-end: completing a quiz with a perfect score unlocks the "Perfect Score"
@@ -28,16 +28,10 @@ test('perfect quiz unlocks an achievement on results, and it does not re-appear 
   // Answer every question with ALL its correct options (multi-answer aware) → 100%.
   for (let i = 0; i < total; i++) {
     const rows = page.locator('.option-row');
-    await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
-
-    let corrects: number[] = [];
-    await expect
-      .poll(async () => {
-        const heading = (await page.locator(HEADING).first().textContent()) ?? '';
-        corrects = await correctRowsForHeading(rows, diQuiz, heading);
-        return corrects.length;
-      }, { timeout: 8000 })
-      .toBeGreaterThan(0);
+    // THIS question's own heading and rows (right after Next the previous question is still in the DOM)
+    const { heading } = await waitForQuestionReady(page, diQuiz, i + 1);
+    const corrects = await correctRowsForHeading(rows, diQuiz, heading);
+    expect(corrects.length, `question ${i + 1}: no correct option resolved`).toBeGreaterThan(0);
 
     for (const idx of corrects) {
       await rows.nth(idx).click();
