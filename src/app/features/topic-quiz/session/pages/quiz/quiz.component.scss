@@ -459,22 +459,38 @@ mat-card {
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
 
       .quiz-progress__fill {
+        position: relative;
+        overflow: hidden; // clips the stripe layer below to the rounded bar (the stripes used to be the fill's own background)
         height: 100%;
         border-radius: 999px;
         background-color: vars.$green-angular-leaf;
-        background-image: linear-gradient(
-          45deg,
-          rgba(255, 255, 255, 0.2) 25%,
-          transparent 25%,
-          transparent 50%,
-          rgba(255, 255, 255, 0.2) 50%,
-          rgba(255, 255, 255, 0.2) 75%,
-          transparent 75%,
-          transparent
-        );
-        background-size: 1rem 1rem;
         transition: width 0.4s ease;
-        animation: quiz-progress-stripes 1s linear infinite;
+
+        // The stripes are their own layer so that they scroll with a TRANSFORM, which runs on the compositor. Animating the fill's background-position
+        // (the previous approach) cost a style recalculation and a repaint on the main thread on EVERY frame for as long as the quiz was open.
+        // The layer is one stripe period (the 1rem tile) wider than the bar and slides left by exactly that period each second, so every frame is
+        // identical to the old background-position 1rem -> 0 animation: same pattern, direction, speed and timing.
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 0;
+          width: calc(100% + 1rem);
+          background-image: linear-gradient(
+            45deg,
+            rgba(255, 255, 255, 0.2) 25%,
+            transparent 25%,
+            transparent 50%,
+            rgba(255, 255, 255, 0.2) 50%,
+            rgba(255, 255, 255, 0.2) 75%,
+            transparent 75%,
+            transparent
+          );
+          background-size: 1rem 1rem;
+          will-change: transform;
+          animation: quiz-progress-stripes 1s linear infinite;
+        }
       }
     }
 
@@ -488,6 +504,11 @@ mat-card {
         overflow: hidden;
         background-color: vars.$green; // brighter green
         animation: none; // settle the scrolling stripes
+
+        &::before {
+          animation: none; // (the stripes now live on this layer)
+          will-change: auto; // static: no compositor layer, so it paints exactly like the old background did
+        }
 
         &::after {
           content: '';
@@ -518,10 +539,10 @@ mat-card {
 
     @keyframes quiz-progress-stripes {
       from {
-        background-position: 1rem 0;
+        transform: translateX(0);
       }
       to {
-        background-position: 0 0;
+        transform: translateX(-1rem); // one stripe period (the layer is 1rem wider than the bar)
       }
     }
 
@@ -550,10 +571,14 @@ mat-card {
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .quiz-progress .quiz-progress__fill,
+      .quiz-progress .quiz-progress__fill::before,
       .quiz-progress.is-complete,
       .quiz-progress.is-complete .quiz-progress__fill::after {
         animation: none;
+      }
+
+      .quiz-progress .quiz-progress__fill::before {
+        will-change: auto; // static stripes: no compositor layer
       }
     }
   }
