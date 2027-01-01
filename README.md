@@ -460,3 +460,5 @@ npm install</code></pre>
 <p>This project is publicly available for educational viewing and portfolio demonstration purposes.</p>
 <p>Except as permitted by applicable law or GitHub's Terms of Service, no permission is granted to copy, modify, redistribute, or commercially use the original source code without prior written authorization from the copyright holder.</p>
 <p>Third-party dependencies and assets remain subject to their respective licenses.</p>
+
+![](https://komarev.com/ghpvc/?username=marvinrusinek&abbreviated=true)
