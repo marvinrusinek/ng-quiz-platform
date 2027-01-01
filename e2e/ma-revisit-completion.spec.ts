@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { NEXT_BTN, PREV_BTN, HEADING, diQuiz, correctRowsForHeading, findMultiAnswerQuestion, startQuizViaUi } from './helpers';
+import { NEXT_BTN, PREV_BTN, diQuiz, correctRowsForHeading, findMultiAnswerQuestion, startQuizViaUi, waitForQuestionReady } from './helpers';
 
 /**
  * Repro + regression guard for the "multi-answer completion lock on REVISIT" bug.
@@ -40,7 +40,8 @@ async function gotoMulti(page: Page) {
     await rows.first().waitFor({ state: 'visible' });
   }
 
-  const heading = (await page.locator(HEADING).first().textContent()) ?? '';
+  // the multi-answer question's own heading and rows, not the previous question's still in the DOM right after Next
+  const { heading } = await waitForQuestionReady(page, diQuiz, M);
   const corrects = await correctRowsForHeading(rows, diQuiz, heading);
   const count = await rows.count();
   const wrongs = [...Array(count).keys()].filter((i) => !corrects.includes(i));

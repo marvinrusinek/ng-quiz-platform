@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { NEXT_BTN, PREV_BTN, HEADING, diQuiz, correctRowsForHeading, startQuizViaUi } from './helpers';
+import { NEXT_BTN, PREV_BTN, diQuiz, correctRowsForHeading, startQuizViaUi, waitForQuestionReady } from './helpers';
 
 /**
  * Regression guard for revisit clickability — updated 2026-07-05 for the
@@ -25,9 +25,9 @@ test('revisit — remembered pick is read-only, unselected options stay clickabl
   await expect(page.locator(NEXT_BTN)).toBeEnabled();
   await page.locator(NEXT_BTN).click();
   await expect(page).toHaveURL(/\/2$/);
-  await rows.first().waitFor({ state: 'visible' });
+  // Q2's own heading and rows, not the previous question's still in the DOM right after Next
+  const { heading } = await waitForQuestionReady(page, diQuiz, 2);
 
-  const heading = (await page.locator(HEADING).first().textContent()) ?? '';
   const corrects = await correctRowsForHeading(rows, diQuiz, heading);
   const count = await rows.count();
   const wrongs = [...Array(count).keys()].filter((i) => !corrects.includes(i));
