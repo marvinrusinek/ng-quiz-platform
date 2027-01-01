@@ -30,6 +30,45 @@ import {
 export type IntroExposedTextMode = 'clone' | 'justify' | 'spread' | 'cover';
 
 /**
+ * Fits requested while a page settles (the first render of every directive, the ResizeObserver's first callback, fonts.ready) are queued and run
+ * AFTER the next paint, ONE directive per task, instead of all inside the task that renders the page. The exposed text is transparent and
+ * absolutely positioned, so nothing visible or in flow depends on it being fitted in the same frame, but every fit alternates style writes with
+ * layout reads: a page with several of them spent about 0.3 s of forced layout (Chromium trace, 4x CPU) in the task that paints the LCP element.
+ * Queued jobs are deduplicated per directive, so the several triggers of one settle cost one fit. A timer fallback runs the queue when the page is
+ * hidden (requestAnimationFrame does not fire in a background tab). Later text changes still fit right after their render (see the constructor).
+ */
+const fitQueue = new Set<() => void>();
+let fitQueueRunning = false;
+
+function runNextFit(): void {
+  const job = fitQueue.values().next().value as (() => void) | undefined;
+  if (!job) {
+    fitQueueRunning = false;
+    return;
+  }
+  fitQueue.delete(job);
+  try {
+    job();
+  } finally {
+    setTimeout(runNextFit, 0);
+  }
+}
+
+function scheduleFit(job: () => void): void {
+  fitQueue.add(job);
+  if (fitQueueRunning) return;
+  fitQueueRunning = true;
+  let started = false;
+  const start = (): void => {
+    if (started) return;
+    started = true;
+    runNextFit();
+  };
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => setTimeout(start, 0));
+  setTimeout(start, 300);
+}
+
+/**
  * The ONE text item a Narrator scan-mode stop on a group exposes.
  *
  * Narrator's scan mode did not stop on a group whose children were all hidden,
@@ -102,6 +141,26 @@ export class IntroExposedTextDirective {
   /** The inputs of the last fit that actually wrote to the DOM (see fit()). */
   private lastFitSignature = '';
   private destroyed = false;
+  /** The queued fit of this directive (one shared function, so the queue deduplicates it). */
+  private readonly fitJob = (): void => {
+    this.firstFitDone = true;
+    if (!this.destroyed) this.fit();
+  };
+  private firstFitDone = false;
+
+  /** A trigger that fires while a page settles: queue one shared fit, unless this directive resizes its group (fit now, as before). */
+  private requestFit(): void {
+    if (this.fitsWithRender()) this.fit();
+    else scheduleFit(this.fitJob);
+  }
+
+  /**
+   * Directives whose fit must stay in the render task, as before: one that sizes its group (fitGroupWidth) writes to the VISIBLE layout, and a clone is a
+   * text block whose unfitted height (it wraps at the containing block's width) registers as a layout shift (measured: CLS 0.007) when it is fitted after the paint.
+   */
+  private fitsWithRender(): boolean {
+    return this.fitGroupWidth() || this.mode() === 'clone';
+  }
 
   constructor() {
     // One text node, set directly: interpolation splitting would add nodes.
@@ -110,14 +169,16 @@ export class IntroExposedTextDirective {
       this.mode();
       // The host now holds the raw text again, so the next fit must run even if its inputs match the last one.
       this.lastFitSignature = '';
-      afterNextRender(() => this.fit(), { injector: this.injector });
+      // The first fit of a page load is queued (after the paint, one directive per task); a later text change fits right after its render.
+      if (this.firstFitDone || this.fitsWithRender()) afterNextRender(() => this.fit(), { injector: this.injector });
+      else scheduleFit(this.fitJob);
     });
 
     afterNextRender(() => {
       const group = this.host.parentElement;
       if (!group) return;
       if (typeof ResizeObserver !== 'undefined') {
-        this.observer = new ResizeObserver(() => this.fit());
+        this.observer = new ResizeObserver(() => this.requestFit());
         // Sizing the group ourselves would re-trigger an observer on the group.
         this.observer.observe(
           this.fitGroupWidth() && group.parentElement
@@ -128,12 +189,13 @@ export class IntroExposedTextDirective {
         if (visible) this.observer.observe(visible);
       }
       void document.fonts?.ready.then(() => {
-        if (!this.destroyed) this.fit();
+        if (!this.destroyed) this.requestFit();
       });
     });
 
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
+      fitQueue.delete(this.fitJob);
       this.observer?.disconnect();
       this.observer = null;
     });
@@ -146,6 +208,7 @@ export class IntroExposedTextDirective {
    * Rewrites the exposed text node, so only call it while the text is not in the accessibility tree or not being read.
    */
   refit(): void {
+    fitQueue.delete(this.fitJob);
     this.lastFitSignature = '';
     this.fit();
   }
