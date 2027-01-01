@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { HEADING, NEXT_BTN, correctRowsForHeading, startQuizViaUi, tsQuiz } from './helpers';
+import { HEADING, NEXT_BTN, answerQuestionCorrectly, correctRowsForHeading, startQuizViaUi, tsQuiz } from './helpers';
 
 /**
  * TODO #80: a typed / pasted URL (a full page load of type `navigate`) inside an attempt that is still in progress used to be treated as a FRESH start and wiped
@@ -9,17 +9,13 @@ import { HEADING, NEXT_BTN, correctRowsForHeading, startQuizViaUi, tsQuiz } from
 const dots = (page: Page) =>
   page.evaluate(() => Array.from(document.querySelectorAll('.paging-dots .dot')).map((d) => (/\bcorrect\b/.test(d.className) ? 'correct' : /\bwrong\b/.test(d.className) ? 'wrong' : 'other')));
 
-async function answerRight(page: Page): Promise<void> {
-  const rows = page.locator('.option-row');
-  await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
-  const heading = ((await page.locator(HEADING).textContent()) ?? '').trim();
-  for (const i of await correctRowsForHeading(rows, tsQuiz, heading)) { await rows.nth(i).click(); await page.waitForTimeout(700); }
-}
+// Waits for question `q` (its own heading and its own option rows), answers it correctly and returns once each pick's verdict is painted.
+const answerRight = (page: Page, q: number): Promise<void> => answerQuestionCorrectly(page, tsQuiz, q);
 
 async function attemptAtQ4(page: Page): Promise<void> {
   await startQuizViaUi(page, 'fixture-widgets', /fixture widgets/i);
   for (let q = 1; q <= 3; q++) {
-    await answerRight(page);
+    await answerRight(page, q);
     await page.locator(NEXT_BTN).click();
     await expect(page).toHaveURL(new RegExp(`/${q + 1}$`));
   }
@@ -101,7 +97,7 @@ test('a COMPLETED attempt keeps its existing behaviour: a typed question URL aft
   await startQuizViaUi(page, 'fixture-widgets', /fixture widgets/i);
   const total = tsQuiz.questions.length;
   for (let q = 1; q <= total; q++) {
-    await answerRight(page);
+    await answerRight(page, q);
     if (q < total) {
       await page.locator(NEXT_BTN).click();
       await expect(page).toHaveURL(new RegExp(`/${q + 1}$`));

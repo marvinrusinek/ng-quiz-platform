@@ -132,16 +132,84 @@ export async function correctRowsForHeading(
   headingText: string
 ): Promise<number[]> {
   const wanted = correctTextsForHeading(quiz, headingText);
-  const count = await rows.count();
+  // ONE read of every row's text (index-aligned), not a count followed by one textContent per row: a re-render between the two (the previous question's rows
+  // swapped for the next question's) left the loop waiting for a row that no longer exists.
+  const raws = await rows.evaluateAll((els) => els.map((e) => e.querySelector('.option-text')?.textContent ?? ''));
   const out: number[] = [];
-  for (let i = 0; i < count; i++) {
-    const raw = (await rows.nth(i).locator('.option-text').textContent()) ?? '';
+  for (let i = 0; i < raws.length; i++) {
+    const raw = raws[i];
     const text = norm(stripLeadNumber(raw));
     if (wanted.some((w) => w !== '' && (text === w || text.startsWith(w)))) {
       out.push(i);
     }
   }
   return out;
+}
+
+// ─── question-ready and answer helpers (deterministic, no sleeps) ──────────
+//
+// For a few milliseconds after Next the URL has already changed but the previous question's heading (or its answer explanation) and its option rows are still in
+// the DOM, and the new question renders after them. "Rows are visible" therefore does not prove the new question is on screen: a heading or option read in that
+// window matches no option, nothing is clicked and Next stays disabled until the 30 s question timer expires (the stale-read race already fixed in completeCodeQuiz).
+
+/** The question on screen as ONE atomic read: its heading text and the visible text of every option row (a re-render cannot land between the reads). */
+export async function snapshotQuestion(page: Page): Promise<{ heading: string; options: string[] }> {
+  return page.evaluate((headingSelector) => ({
+    heading: (document.querySelector(headingSelector)?.textContent ?? '').trim(),
+    options: Array.from(document.querySelectorAll('.option-row')).map((r) => r.querySelector('.option-text')?.textContent ?? '')
+  }), HEADING);
+}
+
+/**
+ * Wait until question number `questionNumber` (1-based, unshuffled question order, as every fixture quiz is) is the one on screen: its own heading text AND its own
+ * option rows (same count, every row one of that question's options). Returns that atomic snapshot. The timeout is the existing 15 s of the other navigation waits.
+ */
+export async function waitForQuestionReady(
+  page: Page,
+  quiz: any,
+  questionNumber: number
+): Promise<{ heading: string; options: string[] }> {
+  const expected = quiz?.questions?.[questionNumber - 1];
+  if (!expected) throw new Error(`waitForQuestionReady: the quiz has no question ${questionNumber}`);
+  const wantHeading = norm(stripTags(expected.questionText));
+  const wantOptions: string[] = (expected.options ?? []).map((o: any) => norm(o.text));
+  const describe = (s: { heading: string; options: string[] }) => `heading "${s.heading.slice(0, 50)}", ${s.options.length} options`;
+  let last = { heading: '', options: [] as string[] };
+  await expect
+    .poll(
+      async () => {
+        last = await snapshotQuestion(page);
+        if (!norm(stripTags(last.heading)).startsWith(wantHeading)) return false;
+        if (last.options.length !== wantOptions.length) return false;
+        return last.options.every((raw) => {
+          const t = norm(stripLeadNumber(raw));
+          return wantOptions.some((w) => w !== '' && (t === w || t.startsWith(w)));
+        });
+      },
+      { message: `question ${questionNumber} must show its own heading and its own options before it is answered (last seen: ${describe(last)})`, timeout: 15_000 }
+    )
+    .toBe(true);
+  return last;
+}
+
+/**
+ * Answer question `questionNumber` correctly and return once every correct pick has its verdict painted (the row carries `correct-option`): no sleep. The caller then
+ * presses Next (its click waits for the button to be enabled) or Show Results. Shuffle-immune for the OPTIONS (matched by text); the question order must be unshuffled.
+ */
+export async function answerQuestionCorrectly(page: Page, quiz: any, questionNumber: number): Promise<void> {
+  const snap = await waitForQuestionReady(page, quiz, questionNumber);
+  const wanted = correctTextsForHeading(quiz, snap.heading);
+  const corrects: number[] = [];
+  snap.options.forEach((raw, i) => {
+    const t = norm(stripLeadNumber(raw));
+    if (wanted.some((w) => w !== '' && (t === w || t.startsWith(w)))) corrects.push(i);
+  });
+  expect(corrects.length, `question ${questionNumber}: no correct option resolved for "${snap.heading.slice(0, 60)}"`).toBeGreaterThan(0);
+  const rows = page.locator('.option-row');
+  for (const i of corrects) {
+    await rows.nth(i).click();
+    await expect(rows.nth(i), `question ${questionNumber}: the verdict for option ${i + 1} never painted`).toHaveClass(/correct-option/, { timeout: 15_000 });
+  }
 }
 
 // ─── legitimate attempt/progression setup (direct-route bypass P1) ─────────
