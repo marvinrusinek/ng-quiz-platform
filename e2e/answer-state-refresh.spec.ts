@@ -1,5 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { HEADING, NEXT_BTN, correctRowsForHeading, startQuizViaUi, tsQuiz } from './helpers';
+import { HEADING, NEXT_BTN, answerQuestionCorrectly, correctRowsForHeading, startQuizViaUi, tsQuiz, waitForQuestionReady } from './helpers';
 
 /**
  * TODO #76: the colours of the answer options must SURVIVE A PAGE REFRESH: a single-answer question answered wrong and then right came back with the wrong option GRAY
@@ -65,7 +65,8 @@ async function split(page: Page): Promise<{ correct: number[]; wrong: number[] }
 
 async function click(page: Page, row: number): Promise<void> {
   await rowsOf(page).nth(row).click();
-  await page.waitForTimeout(700); // the verdict round trip
+  // the verdict round trip: the picked row is painted correct or incorrect (every pick here gets one of the two)
+  await expect(rowsOf(page).nth(row), `option ${row + 1}: the verdict never painted`).toHaveClass(/(?:in)?correct-option/, { timeout: 15_000 });
 }
 
 async function refresh(page: Page): Promise<void> {
@@ -79,15 +80,13 @@ async function start(page: Page): Promise<void> {
 }
 
 async function goTo(page: Page, question: number): Promise<void> {
-  // legitimate progression: answer each earlier question correctly (shuffle-immune) and press Next
+  // legitimate progression: answer each earlier question correctly (shuffle-immune, and only once that question's own heading and rows are on screen) and press Next
   for (let q = 1; q < question; q++) {
-    const rows = rowsOf(page);
-    await rows.first().waitFor({ state: 'visible', timeout: 20_000 });
-    for (const i of await correctRowsForHeading(rows, tsQuiz, await heading(page))) await click(page, i);
+    await answerQuestionCorrectly(page, tsQuiz, q);
     await page.locator(NEXT_BTN).click();
     await expect(page).toHaveURL(new RegExp(`/${q + 1}$`));
   }
-  await rowsOf(page).first().waitFor({ state: 'visible', timeout: 20_000 });
+  await waitForQuestionReady(page, tsQuiz, question);
 }
 
 test.describe('answer option colours survive a refresh: single answer (fixture-widgets Q1)', () => {
