@@ -660,8 +660,16 @@ export class SelectedOptionService {
     this.isAnsweredSig.set(isAnswered);
   }
 
-    private loadState(): void {
-    this.persistence.loadState(this as any, isExistingAttemptLoad(this.progression, this.finalResultStore));
+  /**
+   * Is this page load an attempt still IN PROGRESS in this tab: a typed / pasted / history URL (not a reload) of a question of a quiz with a valid progression record and no completed result
+   * (TODO #80)? It restores options, score and dots like a reload; the heading also asks it, so that a correctly answered question keeps showing its explanation after a typed URL.
+   */
+  isExistingAttemptLoad(): boolean {
+    return isExistingAttemptLoad(this.progression, this.finalResultStore);
+  }
+
+  private loadState(): void {
+    this.persistence.loadState(this as any, this.isExistingAttemptLoad());
   }
 
   saveState(): void {

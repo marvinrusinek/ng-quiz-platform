@@ -92,13 +92,21 @@ export interface HeadingInputs {
   /** The browser landed on THIS question by DIRECT URL ENTRY (typed, bookmarked or reloaded) and has not left it in the app.
    *  Existing verdicts and cached explanations must not replace the question text on arrival, so the heading shows the
    *  question; only a genuine answer completion or a live timeout during the current visit reveals the explanation. In-app
-   *  revisits (Next / Previous / dots) are unaffected. Optional: undefined behaves as `false`. */
+   *  revisits (Next / Previous / dots) are unaffected. The exceptions: a reload (`directEntryIsReload`) and a typed / history entry within an attempt
+   *  still in progress in this tab (`directEntryResumesAttempt`) keep the explanation of a question answered correctly. Optional: undefined behaves as `false`. */
   directEntry?: boolean;
 
   /** The direct entry is a browser RELOAD (refresh) of this question, not a typed / bookmarked / history URL. A reload of a question the
    *  verdict already says was ANSWERED CORRECTLY continues to show its explanation (the answer survived the reload, so does its reveal);
    *  every other direct entry still opens on the question text. Optional: undefined behaves as `false`. */
   directEntryIsReload?: boolean;
+
+  /** The direct entry is a typed / pasted / history URL (a full load of type `navigate` or `back_forward`) of a question in an attempt that is still IN PROGRESS in this tab: this quiz's
+   *  validated progression record exists and no completed result does (SelectedOptionService.isExistingAttemptLoad, the TODO #80 test that already restores options, score and dots for such a load).
+   *  Like a reload, it continues to show the explanation of a question the verdict already says was ANSWERED CORRECTLY; any other direct entry (a fresh tab, another quiz, a completed
+   *  attempt, a question that was not answered correctly) still opens on the question text. Separate from `directEntryIsReload`, which stays a statement about the browser reload.
+   *  Optional: undefined behaves as `false`. */
+  directEntryResumesAttempt?: boolean;
 }
 
 /**
@@ -132,12 +140,14 @@ export function shouldShowFet(i: HeadingInputs): boolean {
   }
   // DIRECT URL ENTRY shows the question text first, whatever the stored verdict or cache says. It yields to a genuine
   // interaction or a LIVE timeout during this visit (both are real reveals).
-  // EXCEPT a RELOAD of a question already answered correctly: its restored explanation is shown again, like an in-app revisit of one.
+  // EXCEPT a RELOAD, or a typed / history entry within an attempt that is still IN PROGRESS in this tab (the attempt restores like a reload: options, score, dots),
+  // of a question already answered correctly: its restored explanation is shown again, like an in-app revisit of one. (Before, only a reload was excepted, so the same
+  // question showed its explanation after Previous and after a refresh but not after a typed URL: the November 22 rule, now narrowed to entries with no attempt in progress.)
   if (
     i.directEntry === true &&
     !i.interactedThisVisit &&
     !i.isTimedOut &&
-    !(i.directEntryIsReload === true && i.verdictAnsweredCorrectly === true)
+    !((i.directEntryIsReload === true || i.directEntryResumesAttempt === true) && i.verdictAnsweredCorrectly === true)
   ) {
     return false;
   }

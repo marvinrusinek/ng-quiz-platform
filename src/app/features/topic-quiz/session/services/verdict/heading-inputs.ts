@@ -292,6 +292,12 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
       // is never silently blank when the formatter has not run.
       authorizedExplanation
   );
+  const directEntry = d.quizNavigationService.directEntryIndexSig?.() === idx;
+  const directEntryIsReload = loadedNavigationType() === 'reload';
+  // A typed / history entry (not a reload) of THIS question within an attempt still in progress in this tab: the selection service identifies it (the TODO #80 existing-attempt
+  // test: this quiz's validated progression record, no completed result). Asked only for a direct entry, so an in-app revisit never pays for it.
+  const directEntryResumesAttempt =
+    directEntry && !directEntryIsReload && d.selectedOptionService?.isExistingAttemptLoad?.() === true;
   return {
     questionHtml,
     fetHtml: _fetHtml,
@@ -339,7 +345,8 @@ export function buildHeadingInputs(d: HeadingInputDeps): HeadingInputs | null {
     verdictEarnedReveal,
     verdictAnsweredCorrectly,
     verdictExpired,
-    directEntry: d.quizNavigationService.directEntryIndexSig?.() === idx,
-    directEntryIsReload: loadedNavigationType() === 'reload'
+    directEntry,
+    directEntryIsReload,
+    directEntryResumesAttempt
   };
 }

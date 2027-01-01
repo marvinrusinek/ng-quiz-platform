@@ -702,6 +702,7 @@ describe('SelectedOptionService characterization: public API surface', () => {
     'getSelectionHistoryTextsForQuestion',
     'hasRefreshBackup',
     'hasRevisitDisplay',
+    'isExistingAttemptLoad',
     'isMultiAnswerQuestion',
     'isQuestionAnswered',
     'isSelectedOption',

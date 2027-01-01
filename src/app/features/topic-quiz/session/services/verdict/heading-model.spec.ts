@@ -576,7 +576,7 @@ describe('heading-model: RELOAD of a correctly answered question keeps showing i
     );
   });
 
-  it('a typed / bookmarked / history entry of the same question STILL opens on the question text (the Nov 22 rule is kept)', () => {
+  it('a typed / bookmarked / history entry with NO attempt in progress in this tab (fresh tab, another quiz, a completed attempt) STILL opens on the question text (the Nov 22 rule, narrowed: see the next describe)', () => {
     expect(shouldShowFet(reloaded({ directEntryIsReload: false }))).toBe(false);
     expect(shouldShowFet(reloaded({ directEntryIsReload: undefined }))).toBe(
       false
@@ -650,5 +650,43 @@ describe('heading-model: RELOAD of a correctly answered question keeps showing i
         })
       )
     ).toBe(true);
+  });
+});
+
+describe('heading-model: a direct entry within an attempt IN PROGRESS restores the reveal of a correctly answered question (typed URL, like Previous and reload)', () => {
+  const resumed = (over: Partial<HeadingInputs> = {}): HeadingInputs =>
+    inputs({
+      directEntry: true,
+      directEntryIsReload: false,
+      directEntryResumesAttempt: true,
+      verdictEarnedReveal: true,
+      verdictAnsweredCorrectly: true,
+      ...over
+    });
+
+  it('a typed / history entry of a question the verdict says was answered correctly, in an attempt still in progress, shows the explanation', () => {
+    expect(shouldShowFet(resumed())).toBe(true);
+    expect(deriveHeadingHtml(resumed())).toBe('Option 1 is correct because ...');
+  });
+
+  it('the reload flag keeps its own meaning: the resume flag alone does not turn a typed entry into a reload, and a reload needs no resume flag', () => {
+    expect(shouldShowFet(resumed({ directEntryResumesAttempt: false }))).toBe(false);
+    expect(shouldShowFet(resumed({ directEntryResumesAttempt: undefined }))).toBe(false);
+    expect(shouldShowFet(resumed({ directEntryResumesAttempt: false, directEntryIsReload: true }))).toBe(true);
+  });
+
+  it('a question that was NOT answered correctly still opens on the question text: unanswered, wrong, partial, server-expired', () => {
+    for (const over of [
+      { verdictEarnedReveal: false, verdictAnsweredCorrectly: false },
+      { verdictEarnedReveal: false, verdictAnsweredCorrectly: undefined },
+      { verdictEarnedReveal: true, verdictAnsweredCorrectly: false, verdictExpired: true }
+    ] as Array<Partial<HeadingInputs>>) {
+      expect(shouldShowFet(resumed(over))).toBe(false);
+    }
+  });
+
+  it('it does not override the Interview Mode deferral or the cold-load rule', () => {
+    expect(shouldShowFet(resumed({ deferFeedback: true }))).toBe(false);
+    expect(shouldShowFet(resumed({ optionsReady: false }))).toBe(false);
   });
 });
