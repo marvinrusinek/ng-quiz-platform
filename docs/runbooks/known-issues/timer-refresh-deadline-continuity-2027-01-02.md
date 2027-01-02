@@ -15,6 +15,12 @@ The Topic Quiz backend is stateless: `POST /questions/start` signs `{quizId, que
 - the attempt receipt is still requested on load (the finalization proof needs it), exactly as before.
 The existing invariant test "never writes the receipt to browser storage" is UNCHANGED and still passes: it runs with no active attempt id, where nothing is stored.
 
+## Client-side attempt isolation is NOT server-side receipt binding
+Two different things, easy to confuse:
+- **Client-side attempt isolation (this fix):** the browser stores the kept receipts under the quiz id and the active `currentAttemptId` and refuses to replay them for another quiz, another attempt, or a question they do not name. It is a convenience and hygiene rule of the client (so a new attempt never inherits an old deadline). It is not a security control: the client can be edited by its user, and the stored entry is only as trustworthy as the tab.
+- **Server-side receipt binding (unchanged, the only authority):** the signed question receipt is bound by the server to the QUIZ and the QUESTION (and carries its own deadline); it is NOT bound to an attempt (its payload has no attempt id). Only `/questions/start` requires an attempt receipt. `/check` verifies the signature, the quiz and the question, and decides expiry against the server clock.
+So the attempt id in the browser key never reaches, and is never checked by, the server.
+
 ## What this does and does not do
 It restores deadline CONTINUITY during normal use (refresh, typed URL, background tab, repeated refreshes). It does NOT prevent a deliberate new receipt: anyone can still call `POST /attempts` and `POST /questions/start` (no authentication, no server-side record) or clear the tab's storage. Preventing that needs server-side state (Option B: an idempotent per-attempt question start, a new table, Node AND Spring, a stable attempt id): deferred.
 
