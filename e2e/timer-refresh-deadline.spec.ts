@@ -23,6 +23,12 @@ async function reloadQuestion(page: Page, url?: string): Promise<void> {
   await expect(page.locator(TIMER).first()).toContainText(/\d+:\d{2}/);
 }
 
+/** The score on screen (e.g. 1/10), read on its own: the scoreboard area also holds the timer, which changes every second. */
+async function score(page: Page): Promise<string> {
+  const text = await page.locator('body').innerText();
+  return /Score\D*(\d+\s*\/\s*\d+)/i.exec(text)?.[1] ?? text.slice(0, 80);
+}
+
 /** Goes to the multi-answer question 2 of the fixture quiz and returns its two correct rows. */
 async function toMultiAnswer(page: Page): Promise<number[]> {
   await startQuizViaUi(page, 'fixture-gadgets', /fixture gadgets/i);
@@ -54,7 +60,7 @@ test('partly answered multi-answer question: refresh keeps the deadline, the pic
   await rows.nth(corrects[0]).click(); // only ONE of the two correct options
   await expect(rows.nth(corrects[0])).toHaveClass(/correct-option/);
   const before = await remaining(page);
-  const scoreBefore = await page.locator('.scoreboard').first().innerText();
+  const scoreBefore = await score(page);
   const sounds: string[] = [];
   page.on('request', (r) => {
     if (/\.(mp3|ogg|wav)(\?|$)/.test(r.url())) sounds.push(r.url());
@@ -62,7 +68,7 @@ test('partly answered multi-answer question: refresh keeps the deadline, the pic
   await reloadQuestion(page);
   expect(await remaining(page), 'partial pick: the timer continues, it does not reset').toBeLessThanOrEqual(before);
   await expect(rows.nth(corrects[0]), 'the partial pick is restored').toHaveClass(/correct-option/);
-  await expect(page.locator('.scoreboard').first(), 'the score is not credited early').toHaveText(scoreBefore);
+  expect(await score(page), 'the score is not credited early').toBe(scoreBefore);
   await expect(page.locator(HEADING).first()).not.toHaveText(/correct because/i);
   expect(sounds, 'no sound is replayed by the restore').toEqual([]);
 
