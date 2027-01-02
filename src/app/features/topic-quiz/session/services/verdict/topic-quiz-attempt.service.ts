@@ -28,11 +28,12 @@ import { apiContext } from '@core/http/api-target';
  *
  * ── Memory only ────────────────────────────────────────────────────
  *
- * Nothing here is persisted — not localStorage, not sessionStorage, not the
- * URL. A refresh legitimately starts a new attempt, which is cheaper than
- * reasoning about a stale receipt surviving in storage. The receipts are also
- * never logged: they are readable by design, but printing them invites copying
- * them somewhere durable.
+ * The receipts are held in memory; the one thing kept across a page REFRESH is
+ * each question's own signed receipt and its deadline, in THIS TAB's session
+ * storage (dropped by `clear`, i.e. with every start, restart and reset). Without
+ * it a refresh asked the stateless server for a new receipt and the question got
+ * a brand-new 30 seconds. They are never logged: they are readable by design,
+ * but printing them invites copying them somewhere durable.
  *
  * ── One receipt per question ───────────────────────────────────────
  *
@@ -173,27 +174,41 @@ export class TopicQuizAttemptService {
     const cached = this.questionReceipts.get(key);
     if (cached) return cached;
 
-    const request$ = this.attemptReceipt(quizId).pipe(
-      switchMap((attemptReceipt) =>
-        this.http.post<unknown>(
-          `${this.baseUrl(quizId)}/questions/start`,
-          { questionText },
-          {
-            context: apiContext('node'),
-            headers: { 'X-Attempt-Receipt': attemptReceipt }
-          }
-        )
-      ),
-      map((raw) => {
-        const body = parseQuestionStart(raw);
-        const activation: QuestionActivation = {
-          receipt: body.questionReceipt,
-          // Anchor the server's duration to the local clock at arrival. See the
-          // class docblock: this is what keeps the countdown from ending early
-          // when the two clocks disagree.
-          deadlineMs: Date.now() + Math.max(0, body.expiresAt - body.startedAt)
-        };
-        if (this.quizId === quizId) this.settledReceipts.set(key, activation);
+    // A page REFRESH: this question already has a receipt and a deadline from before it (kept in this tab's session storage). Replay them instead of asking the
+    // server for a new receipt, which would hand out a brand-new 30 seconds. The attempt receipt is still requested (the finalization proof needs it), exactly as
+    // before the refresh handling existed.
+    const kept = this.keptActivation(quizId, key);
+    const source$: Observable<QuestionActivation> = kept
+      ? this.attemptReceipt(quizId).pipe(map(() => kept))
+      : this.attemptReceipt(quizId).pipe(
+          switchMap((attemptReceipt) =>
+            this.http.post<unknown>(
+              `${this.baseUrl(quizId)}/questions/start`,
+              { questionText },
+              {
+                context: apiContext('node'),
+                headers: { 'X-Attempt-Receipt': attemptReceipt }
+              }
+            )
+          ),
+          map((raw) => {
+            const body = parseQuestionStart(raw);
+            return {
+              receipt: body.questionReceipt,
+              // Anchor the server's duration to the local clock at arrival. See the
+              // class docblock: this is what keeps the countdown from ending early
+              // when the two clocks disagree.
+              deadlineMs: Date.now() + Math.max(0, body.expiresAt - body.startedAt)
+            };
+          })
+        );
+
+    const request$ = source$.pipe(
+      map((activation) => {
+        if (this.quizId === quizId) {
+          this.settledReceipts.set(key, activation);
+          if (!kept) this.keepActivation(quizId, key, activation);
+        }
         return activation;
       }),
       catchError((err: unknown) => {
@@ -212,6 +227,84 @@ export class TopicQuizAttemptService {
 
     this.questionReceipts.set(key, request$);
     return request$;
+  }
+
+  // ── receipts kept across a page refresh ──────────────────────────
+  //
+  // Only THIS TAB's sessionStorage, never localStorage, and only the question receipt with its deadline: one record per quiz, bound to the ACTIVE attempt id
+  // (the id that survives a refresh and changes with every new attempt), holding one entry per question. Receipts are never logged. The server stays the authority:
+  // the replayed receipt carries its own signed deadline and /check still decides expiry against the server clock.
+
+  private questionReceiptsKey(quizId: string): string {
+    return `topicQuizQuestionReceipts:v1:${quizId}`;
+  }
+
+  /** The active attempt's id (the scoring service keeps it in this tab's session storage so that it survives a refresh). Empty when there is none: nothing is kept or replayed then. */
+  private activeAttemptId(): string {
+    try {
+      return sessionStorage.getItem('currentAttemptId') ?? '';
+    } catch {
+      return '';
+    }
+  }
+
+  /** The record for this quiz IF it belongs to the active attempt; anything else (another attempt, damaged, unreadable storage) reads as empty. */
+  private readKept(quizId: string): Record<string, unknown> {
+    try {
+      const attemptId = this.activeAttemptId();
+      if (!attemptId) return {};
+      const raw = sessionStorage.getItem(this.questionReceiptsKey(quizId));
+      const parsed = (raw ? JSON.parse(raw) : null) as { attemptId?: unknown; questions?: unknown } | null;
+      if (!parsed || parsed.attemptId !== attemptId) return {};
+      const q = parsed.questions;
+      return q && typeof q === 'object' && !Array.isArray(q) ? (q as Record<string, unknown>) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  /**
+   * The receipt and deadline issued for this question earlier in THIS attempt, or null (none, another attempt or quiz, damaged, not plausible, or a receipt that does not name
+   * this quiz and question). The payload is read only to refuse a mismatched entry; the server still verifies the signature on every use.
+   */
+  private keptActivation(quizId: string, key: string): QuestionActivation | null {
+    const e = this.readKept(quizId)[key] as { receipt?: unknown; deadlineMs?: unknown } | undefined;
+    if (!e || typeof e.receipt !== 'string' || e.receipt.length === 0) return null;
+    if (typeof e.deadlineMs !== 'number' || !Number.isFinite(e.deadlineMs)) return null;
+    if (e.deadlineMs - Date.now() > MAX_KEPT_DEADLINE_AHEAD_MS) return null;
+    if (!this.receiptNames(e.receipt, quizId, key)) return null;
+    return { receipt: e.receipt, deadlineMs: e.deadlineMs };
+  }
+
+  private receiptNames(receipt: string, quizId: string, key: string): boolean {
+    try {
+      const encoded = receipt.split('.')[0] ?? '';
+      const b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      const p = JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4))) as { quizId?: unknown; questionText?: unknown };
+      return p.quizId === quizId && typeof p.questionText === 'string' && this.cacheKey(p.questionText) === key;
+    } catch {
+      return false;
+    }
+  }
+
+  private keepActivation(quizId: string, key: string, activation: QuestionActivation): void {
+    try {
+      const attemptId = this.activeAttemptId();
+      if (!attemptId) return;
+      const questions = this.readKept(quizId);
+      questions[key] = { receipt: activation.receipt, deadlineMs: activation.deadlineMs };
+      sessionStorage.setItem(this.questionReceiptsKey(quizId), JSON.stringify({ attemptId, questions }));
+    } catch {
+      // Storage unavailable: a refresh then starts the question again, as before.
+    }
+  }
+
+  private dropKept(quizId: string): void {
+    try {
+      sessionStorage.removeItem(this.questionReceiptsKey(quizId));
+    } catch {
+      // nothing to do
+    }
   }
 
   /**
@@ -430,6 +523,8 @@ export class TopicQuizAttemptService {
           return body.finalizationReceipt;
         }),
         tap((finalization) => {
+          // The attempt is over: its question receipts are not needed again.
+          this.dropKept(quizId);
           try {
             sessionStorage.setItem(
               this.reviewKey(quizId),
@@ -514,6 +609,7 @@ export class TopicQuizAttemptService {
     if (this.quizId) {
       try {
         sessionStorage.removeItem(this.reviewKey(this.quizId));
+        this.dropKept(this.quizId);
       } catch {
         // nothing to do
       }
@@ -663,6 +759,9 @@ export class ReviewRevealRateLimitedError extends QuestionVerdictError {
     super('Rate limited');
   }
 }
+
+/** A question lasts 30 s; a kept deadline further ahead than this is damaged or from a changed clock and is ignored. */
+const MAX_KEPT_DEADLINE_AHEAD_MS = 120_000;
 
 /** Cached per question: the credential plus its local-clock deadline. */
 interface QuestionActivation {
