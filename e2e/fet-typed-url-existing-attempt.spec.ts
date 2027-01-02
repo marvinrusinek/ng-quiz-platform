@@ -34,6 +34,32 @@ test('THE BUG: answer Q1 correctly, go to Q2, type the Q1 URL: the explanation i
   await expect(page.locator(NEXT_BTN)).toBeEnabled();
 });
 
+// Non-adjacent backward URL navigation (reported after the first fix): the restore must depend on the TARGET question's own stored verdict, not on the question visited last.
+for (const target of [1, 2, 3]) {
+  test(`answer Q1, Q2 and Q3 correctly, stand on Q4, type the URL of Q${target}: its explanation is shown (no verdict request)`, async ({ page }) => {
+    await startQuizViaUi(page, 'fixture-widgets', /fixture widgets/i);
+    for (let q = 1; q <= 3; q++) {
+      await answerQuestionCorrectly(page, tsQuiz, q);
+      await page.locator(NEXT_BTN).click();
+      await expect(page).toHaveURL(new RegExp(`/${q + 1}$`));
+    }
+    await waitForQuestionReady(page, tsQuiz, 4);
+    const checks = await openTyped(page, page.url().replace(/\/4$/, `/${target}`));
+    await expect(page.locator(HEADING).first(), `Q${target} reached by a typed URL from Q4`).toHaveText(FET);
+    expect(checks, 'restoring the explanation makes no verdict request').toEqual([]);
+  });
+}
+
+test('Q2 to Q1 by a typed URL shows the explanation of Q1', async ({ page }) => {
+  await startQuizViaUi(page, 'fixture-widgets', /fixture widgets/i);
+  await answerQuestionCorrectly(page, tsQuiz, 1);
+  await page.locator(NEXT_BTN).click();
+  await expect(page).toHaveURL(/\/2$/);
+  await waitForQuestionReady(page, tsQuiz, 2);
+  await openTyped(page, page.url().replace(/\/2$/, '/1'));
+  await expect(page.locator(HEADING).first()).toHaveText(FET);
+});
+
 test('wrong first, then correct: the typed URL shows the explanation too', async ({ page }) => {
   await startQuizViaUi(page, 'fixture-widgets', /fixture widgets/i);
   const rows = page.locator('.option-row');
